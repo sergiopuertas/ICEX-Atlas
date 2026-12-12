@@ -128,9 +128,11 @@ jobs:
           python-version: '3.12'
       - name: Supabase local
         # Reintentos: la descarga de imágenes falla a veces por límite del registro.
+        # Sin imgproxy: la CLI actual le pasa IMGPROXY_USE_ETAG="/", que imgproxy v4 rechaza, y nunca
+        # arranca. Las pruebas no transforman imágenes.
         run: |
           for i in 1 2 3; do
-            supabase start -x studio,mailpit,logflare,vector,supavisor && exit 0
+            supabase start -x studio,mailpit,logflare,vector,supavisor,imgproxy && exit 0
             supabase stop --no-backup || true
             sleep $((i * 30))
           done
