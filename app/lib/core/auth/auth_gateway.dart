@@ -63,6 +63,10 @@ abstract interface class AuthGateway {
     int? promocion,
   });
 
+  /// Beta de invitados (`AUTH_MODE=guest`): entra sin cuenta, solo con un nombre visible.
+  /// Crea una sesión anónima; el backend la acepta únicamente en el modo `guest_beta`.
+  Future<void> signInAsGuest({required String name});
+
   /// Reenvía el correo de confirmación del alta.
   Future<void> resendConfirmation(String email);
 
@@ -142,6 +146,11 @@ class SupabaseAuthGateway implements AuthGateway {
       data: {'name': name, 'promocion': ?promocion?.toString()},
     );
     return r.session == null;
+  }
+
+  @override
+  Future<void> signInAsGuest({required String name}) async {
+    await _auth.signInAnonymously(data: {'name': name});
   }
 
   @override

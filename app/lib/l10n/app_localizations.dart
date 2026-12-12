@@ -1820,6 +1820,60 @@ abstract class AppLocalizations {
   /// **'Beta abierta: no hace falta ser socio. Más adelante podrás vincular tu cuenta de ICEX Alumni.'**
   String get betaPrivacyNote;
 
+  /// No description provided for @guestSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás probando la beta de la red profesional de ICEX Alumni. No necesitas cuenta: escribe tu nombre y entra.'**
+  String get guestSubtitle;
+
+  /// No description provided for @guestNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre (lo verán los demás probadores)'**
+  String get guestNameLabel;
+
+  /// No description provided for @guestNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 2 caracteres'**
+  String get guestNameTooShort;
+
+  /// No description provided for @guestEnter.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar a la beta'**
+  String get guestEnter;
+
+  /// No description provided for @guestNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Beta de prueba sin cuenta. Tu perfil vive solo en este móvil: si cierras sesión o desinstalas la app, no podrás recuperarlo. No publiques datos personales ni confidenciales.'**
+  String get guestNote;
+
+  /// No description provided for @authErrGuestClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'La beta de prueba no está abierta en este momento.'**
+  String get authErrGuestClosed;
+
+  /// No description provided for @guestSignOutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir de la beta?'**
+  String get guestSignOutTitle;
+
+  /// No description provided for @guestSignOutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste sin cuenta, así que no podrás volver a este perfil: al entrar de nuevo se creará uno nuevo.'**
+  String get guestSignOutBody;
+
+  /// No description provided for @guestSignOutConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get guestSignOutConfirm;
+
   /// No description provided for @authEmail.
   ///
   /// In es, this message translates to:

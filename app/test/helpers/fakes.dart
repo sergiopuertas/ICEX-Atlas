@@ -113,6 +113,16 @@ class FakeAuthGateway implements AuthGateway {
     return await onSignUp?.call(email) ?? true;
   }
 
+  /// Entrada de invitado: por defecto, éxito sin evento. Configurable.
+  Future<void> Function(String name)? onGuestSignIn;
+  String? lastGuestName;
+
+  @override
+  Future<void> signInAsGuest({required String name}) async {
+    lastGuestName = name;
+    await onGuestSignIn?.call(name);
+  }
+
   @override
   Future<void> resendConfirmation(String email) async => resends.add(email);
 

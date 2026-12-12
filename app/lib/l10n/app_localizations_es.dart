@@ -983,6 +983,36 @@ class AppLocalizationsEs extends AppLocalizations {
       'Beta abierta: no hace falta ser socio. Más adelante podrás vincular tu cuenta de ICEX Alumni.';
 
   @override
+  String get guestSubtitle =>
+      'Estás probando la beta de la red profesional de ICEX Alumni. No necesitas cuenta: escribe tu nombre y entra.';
+
+  @override
+  String get guestNameLabel => 'Tu nombre (lo verán los demás probadores)';
+
+  @override
+  String get guestNameTooShort => 'Escribe al menos 2 caracteres';
+
+  @override
+  String get guestEnter => 'Entrar a la beta';
+
+  @override
+  String get guestNote =>
+      'Beta de prueba sin cuenta. Tu perfil vive solo en este móvil: si cierras sesión o desinstalas la app, no podrás recuperarlo. No publiques datos personales ni confidenciales.';
+
+  @override
+  String get authErrGuestClosed => 'La beta de prueba no está abierta en este momento.';
+
+  @override
+  String get guestSignOutTitle => '¿Salir de la beta?';
+
+  @override
+  String get guestSignOutBody =>
+      'Entraste sin cuenta, así que no podrás volver a este perfil: al entrar de nuevo se creará uno nuevo.';
+
+  @override
+  String get guestSignOutConfirm => 'Salir';
+
+  @override
   String get authEmail => 'Correo electrónico';
 
   @override

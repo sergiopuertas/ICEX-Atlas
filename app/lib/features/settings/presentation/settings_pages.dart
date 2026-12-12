@@ -78,11 +78,37 @@ class SettingsPage extends ConsumerWidget {
             key: const Key('sign-out'),
             leading: const Icon(Icons.logout),
             title: Text(l.settingsSignOut),
-            onTap: () => ref.read(sessionControllerProvider.notifier).signOut(),
+            onTap: () => _signOut(context, ref),
           ),
         ],
       ),
     );
+  }
+
+  /// En la beta de invitados no hay cuenta a la que volver: se avisa antes de salir.
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final session = ref.read(sessionControllerProvider.notifier);
+    if (!ref.read(appEnvProvider).guestAuth) {
+      await session.signOut();
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.guestSignOutTitle),
+        content: Text(l.guestSignOutBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          FilledButton(
+            key: const Key('guest-sign-out-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.guestSignOutConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) await session.signOut();
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {

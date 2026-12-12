@@ -13,6 +13,7 @@ de la web de la asociación.
 | [`docs/arquitectura.md`](docs/arquitectura.md) | Arquitectura, módulos, flujos y rendimiento medido |
 | [`docs/decisiones.md`](docs/decisiones.md) | Decisiones técnicas (D-001…) y su justificación |
 | [`docs/runbook.md`](docs/runbook.md) | Despliegue a producción, rotación de claves, restauración de copias |
+| [`docs/beta-invitados.md`](docs/beta-invitados.md) | Beta sin autenticación (entrar solo con un nombre) y cómo publicarla en TestFlight y Google Play / Firebase |
 | [`docs/PARADAS_HUMANAS.md`](docs/PARADAS_HUMANAS.md) | Lo que debe hacer una persona: cuentas, contratos, WordPress, tiendas |
 | [`wordpress/README.md`](wordpress/README.md) | WordPress como proveedor OpenID Connect y endpoint de membresías |
 

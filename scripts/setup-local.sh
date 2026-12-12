@@ -91,6 +91,15 @@ else
   exit 1
 fi
 
+if [ "${AUTH_MODE:-}" = "guest" ]; then
+  echo "→ Beta de invitados: access.mode = guest_beta (entrar sin cuenta)"
+  psql "${DB_URL}" -v ON_ERROR_STOP=1 -q -o /dev/null <<SQL
+insert into config.app_config (key, value, descripcion)
+values ('access.mode', '"guest_beta"', 'alumni | open_beta (email y contraseña) | guest_beta (sin cuenta)')
+on conflict (key) do update set value = excluded.value;
+SQL
+fi
+
 echo "→ Configuración de la app (app/env/local.json)"
 cat > app/env/local.json <<JSON
 {
@@ -107,3 +116,4 @@ JSON
 echo "✓ Entorno local listo. Usuarios OIDC de prueba: ana, javier, laura (admin), nueva (alta nueva), pedro (no socio)."
 echo "  Acceso rápido sin navegador: botones «Modo desarrollo» en la portada (DEV_LOGIN=true)."
 echo "  Portada de la beta (registro con email): AUTH_MODE=password ./scripts/start-local.sh"
+echo "  Beta de invitados (sin cuenta):          AUTH_MODE=guest ./scripts/start-local.sh"

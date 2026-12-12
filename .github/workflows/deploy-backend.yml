@@ -52,7 +52,10 @@ jobs:
       - name: Configurar el proyecto (Auth, API, Vault, modo de acceso, secretos)
         env:
           # Por defecto: beta abierta en staging; solo socios en producción.
+          # guest_beta (entrar sin cuenta, docs/beta-invitados.md) se rechaza en producción.
           ACCESS_MODE: ${{ vars.ACCESS_MODE || (inputs.environment == 'production' && 'alumni' || 'open_beta') }}
+          DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+          ANONYMOUS_RATE_LIMIT_PER_HOUR: ${{ vars.ANONYMOUS_RATE_LIMIT_PER_HOUR }}
           EXTRA_REDIRECT_URLS: ${{ vars.EXTRA_REDIRECT_URLS }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -73,4 +76,6 @@ jobs:
           ADMIN_ALLOWED_ORIGINS: ${{ vars.ADMIN_ALLOWED_ORIGINS }}
         run: python3 scripts/deploy/configure_supabase.py
       - name: Prueba de humo (registro, login, feed, publicar, permisos)
+        env:
+          ACCESS_MODE: ${{ vars.ACCESS_MODE || (inputs.environment == 'production' && 'alumni' || 'open_beta') }}
         run: python3 scripts/deploy/smoke_test.py

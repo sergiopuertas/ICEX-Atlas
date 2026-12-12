@@ -24,6 +24,7 @@ String authErrorText(AppLocalizations l, String code) => switch (code) {
   AuthErrorCode.rateLimit => l.authErrRateLimit,
   AuthErrorCode.signupClosed => l.authErrSignupClosed,
   AuthErrorCode.samePassword => l.authErrSamePassword,
+  AuthErrorCode.guestClosed => l.authErrGuestClosed,
   _ => l.loginError,
 };
 

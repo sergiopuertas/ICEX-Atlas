@@ -46,6 +46,8 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
+      AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
       # Por defecto: un Pixel 6 físico y dos virtuales (pantalla normal y pequeña, Android 14 y 11).
       DEVICES: ${{ inputs.devices || vars.TEST_LAB_DEVICES || 'model=oriole,version=33;model=MediumPhone.arm,version=34;model=SmallPhone.arm,version=30' }}
       ROBO: ${{ inputs.robo }}

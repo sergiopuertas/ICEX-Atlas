@@ -32,21 +32,39 @@ FUNCTION_SECRETS = [
 SECRET_FIELDS = {"smtp_pass"}
 
 
+ACCESS_MODES = ("alumni", "open_beta", "guest_beta")
+
+
+def access_mode() -> str:
+    """Modo de acceso del proyecto. «guest_beta» (entrar sin cuenta) nunca en producción."""
+    mode = opt("ACCESS_MODE", "open_beta")
+    if mode not in ACCESS_MODES:
+        sys.exit(f"✗ ACCESS_MODE debe ser uno de {', '.join(ACCESS_MODES)}")
+    if mode == "guest_beta" and opt("DEPLOY_ENVIRONMENT") == "production":
+        sys.exit(f"✗ ACCESS_MODE={mode} no se permite en producción: solo socios (alumni).")
+    return mode
+
+
 def auth_config() -> dict:
     redirect = opt("AUTH_REDIRECT", "es.icexalumni.atlas://login-callback")
     extra = [u.strip() for u in opt("EXTRA_REDIRECT_URLS").split(",") if u.strip()]
-    access_mode = opt("ACCESS_MODE", "open_beta")
+    mode = access_mode()
+    guest = mode == "guest_beta"
     cfg = {
         "site_url": redirect,
         "uri_allow_list": ",".join([redirect, *extra]),
         # Email y contraseña: imprescindible en beta abierta; en «alumni» se cierra el registro.
+        # En la beta de invitados se entra con una sesión anónima; el email sigue activo para
+        # que las cuentas beta que ya existan puedan entrar, pero el hook cierra las altas nuevas.
         "external_email_enabled": True,
-        "disable_signup": access_mode != "open_beta",
+        "disable_signup": mode == "alumni",
         "mailer_autoconfirm": False,                 # hay que confirmar el correo
         "mailer_secure_email_change_enabled": True,
         "password_min_length": 8,
         "external_phone_enabled": False,
-        "external_anonymous_users_enabled": False,
+        # Sesión anónima solo en la beta de invitados (el hook la rechaza en los demás modos).
+        "external_anonymous_users_enabled": guest,
+        "rate_limit_anonymous_users": int(opt("ANONYMOUS_RATE_LIMIT_PER_HOUR", "30")),
         "security_refresh_token_reuse_interval": 10,
         "jwt_exp": 3600,
         # Hooks (funciones Postgres de las migraciones).
@@ -82,9 +100,7 @@ def postgrest_config() -> dict:
 
 
 def database_sql(p: Project, service_key: str) -> str:
-    access_mode = opt("ACCESS_MODE", "open_beta")
-    if access_mode not in ("open_beta", "alumni"):
-        sys.exit("✗ ACCESS_MODE debe ser open_beta o alumni")
+    mode = access_mode()
 
     def upsert_secret(name: str, value: str) -> str:
         return f"""
@@ -98,7 +114,7 @@ def database_sql(p: Project, service_key: str) -> str:
 begin{upsert_secret('project_url', p.url)}{upsert_secret('service_role_key', service_key)}
 end $$;
 insert into config.app_config (key, value, descripcion)
-values ('access.mode', to_jsonb({lit(access_mode)}::text), 'alumni | open_beta (registro con email y contraseña)')
+values ('access.mode', to_jsonb({lit(mode)}::text), 'alumni | open_beta (email y contraseña) | guest_beta (sin cuenta)')
 on conflict (key) do update set value = excluded.value, updated_at = now();
 select key, value from config.app_config where key = 'access.mode';"""
 
@@ -114,7 +130,7 @@ def main(argv: list[str]) -> int:
     print(f"→ Proyecto {p.ref} ({p.url})")
 
     auth = auth_config()
-    if not opt("SMTP_HOST"):
+    if not opt("SMTP_HOST") and access_mode() != "guest_beta":
         print("  ⚠ Sin SMTP propio: Supabase solo envía 2 correos/hora y solo a miembros del equipo.\n"
               "    Para la beta pública configura SMTP_* (p. ej. Resend o Brevo). Ver docs/beta.md.")
     secrets = [{"name": n, "value": opt(n)} for n in FUNCTION_SECRETS if opt(n)]
@@ -139,6 +155,7 @@ def main(argv: list[str]) -> int:
     # Comprobación: lo que ha quedado guardado.
     saved = p.mgmt("GET", "/config/auth")
     problems = [k for k in ("site_url", "external_email_enabled", "disable_signup", "mailer_autoconfirm",
+                            "external_anonymous_users_enabled",
                             "hook_before_user_created_enabled", "hook_custom_access_token_enabled")
                 if saved.get(k) != auth[k]]
     if problems:

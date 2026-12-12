@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icex_atlas/core/config/app_env.dart';
+import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/features/feed/presentation/home_page.dart';
+import 'package:icex_atlas/features/settings/data/account_repository.dart';
 import 'package:icex_atlas/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 
@@ -12,6 +16,9 @@ import 'package:integration_test/integration_test.dart';
 /// borra (`scripts/deploy/test_account.py`), y que llega como --dart-define:
 ///   TEST_EMAIL / TEST_PASSWORD
 /// Sin cuenta, solo comprueba la parte sin sesión (portada y formulario de registro).
+///
+/// En la beta de invitados (`AUTH_MODE=guest`) no hay cuenta: entra con un nombre, recorre
+/// las pestañas y borra después el perfil de prueba desde la propia app.
 const _email = String.fromEnvironment('TEST_EMAIL');
 const _password = String.fromEnvironment('TEST_PASSWORD');
 
@@ -30,6 +37,25 @@ Future<void> pumpUntil(
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  if (AppEnv.fromEnvironment().guestAuth) {
+    testWidgets('invitados: entra solo con un nombre, recorre las pestañas y se borra', (t) async {
+      await app.main();
+      await pumpUntil(t, find.byKey(const Key('guest-name')));
+      await t.enterText(find.byKey(const Key('guest-name')), 'Prueba en dispositivo');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.tap(find.byKey(const Key('guest-enter')));
+      await pumpUntil(t, find.byType(HomePage));
+      await pumpUntil(t, find.byType(NavigationBar));
+      await _visitTabs(t);
+      // No dejar perfiles de prueba en la beta.
+      final container = ProviderScope.containerOf(t.element(find.byType(NavigationBar)));
+      await container
+          .read(accountRepositoryProvider)
+          .deleteAccount(AccountRepository.deleteConfirmation);
+    });
+    return;
+  }
 
   testWidgets('arranca, deja registrarse y, con cuenta, entra y recorre las pestañas', (t) async {
     await app.main();
@@ -58,13 +84,17 @@ void main() {
     await pumpUntil(t, find.byType(HomePage));
     await pumpUntil(t, find.byType(NavigationBar));
 
-    // Cada pestaña principal pinta sin errores.
-    for (final tab in ['Red', 'Mapa', 'Mensajes', 'Inicio']) {
-      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
-      for (var i = 0; i < 12; i++) {
-        await t.pump(const Duration(milliseconds: 250));
-      }
-      expect(t.takeException(), isNull, reason: 'pestaña $tab');
-    }
+    await _visitTabs(t);
   });
+}
+
+/// Cada pestaña principal pinta sin errores.
+Future<void> _visitTabs(WidgetTester t) async {
+  for (final tab in ['Red', 'Mapa', 'Mensajes', 'Inicio']) {
+    await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 250));
+    }
+    expect(t.takeException(), isNull, reason: 'pestaña $tab');
+  }
 }

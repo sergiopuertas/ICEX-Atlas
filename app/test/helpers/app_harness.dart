@@ -278,6 +278,18 @@ const betaEnv = AppEnv(
   privacyUrl: 'https://example.org/privacidad',
 );
 
+/// Beta de invitados: sin autenticación (sesión anónima).
+const guestEnv = AppEnv(
+  supabaseUrl: 'http://x',
+  supabaseAnonKey: 'k',
+  oidcProvider: 'custom:icex-alumni',
+  authRedirect: 'x://y',
+  environment: 'beta',
+  mapTileUrl: '',
+  authMode: 'guest',
+  feedbackUrl: 'https://forms.example/beta',
+);
+
 /// Bombea la app a [size] y [textScale] y espera a que carguen sesión y datos.
 Future<void> pumpApp(
   WidgetTester t,

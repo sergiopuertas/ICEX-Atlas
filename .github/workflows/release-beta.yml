@@ -1,6 +1,7 @@
 # Builds de la BETA (entorno «staging»): Android → Firebase App Distribution.
 # Antes de enviarla, la prueba en móviles reales (device-test.yml) tiene que pasar.
-# La app se compila contra el Supabase de staging con registro por email (AUTH_MODE=password).
+# La app se compila contra el Supabase de staging con registro por email (AUTH_MODE=password) o,
+# si el entorno tiene ACCESS_MODE=guest_beta, sin autenticación (AUTH_MODE=guest, docs/beta-invitados.md).
 # Secretos y variables necesarios: docs/beta.md.
 # iOS (TestFlight) está preparado pero apagado en la beta inicial: se activa con la variable
 # IOS_BETA_ENABLED=true en el entorno «staging» y eligiendo «ios» o «both».
@@ -51,6 +52,8 @@ jobs:
       FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
       PRIVACY_URL: ${{ vars.PRIVACY_URL }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
+      AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
     steps:
       - uses: actions/checkout@v4
       - name: Secretos de firma presentes
@@ -138,6 +141,8 @@ jobs:
       FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
       PRIVACY_URL: ${{ vars.PRIVACY_URL }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
+      AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
     steps:
       - uses: actions/checkout@v4
       - name: Cuenta de Apple configurada
