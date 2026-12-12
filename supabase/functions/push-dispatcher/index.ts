@@ -6,7 +6,7 @@
 // un mensaje que falla siempre se descarta tras `maxReads` lecturas (no bloquea la cola).
 import { handle, HttpError, json, log } from '../_shared/http.ts';
 import { type Db, isServiceCall, serviceClient } from '../_shared/supabase.ts';
-import { type PushSender, pushFromEnv, renderPush } from '../_shared/push.ts';
+import { type PushSender, pushFromEnv, pushRoute, renderPush } from '../_shared/push.ts';
 
 type QueueMsg = { msg_id: number; read_ct: number; message: Record<string, unknown> };
 type Target = { user_id: string; online: boolean; wants: boolean; tokens: string[] };
@@ -133,7 +133,7 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
       if (!t || !t.wants || !t.tokens.length) return;
       const payload = (p.message.payload ?? {}) as Record<string, unknown>;
       const { title, body } = renderPush(tipo, names[String(p.message.actor_id)] ?? null, 1, payload);
-      const route = payload.post_id ? `/post/${payload.post_id}` : tipo === 'nuevo_seguidor' ? '/notificaciones' : '/';
+      const route = pushRoute(tipo, payload);
       await deliver(t, title, body, { tipo, route, notification_id: String(p.message.notification_id ?? '') },
         payload.post_id ? `${tipo}-${payload.post_id}` : undefined);
       stats.notificaciones++;

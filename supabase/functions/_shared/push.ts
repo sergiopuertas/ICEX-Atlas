@@ -91,6 +91,24 @@ export function pushFromEnv(): PushSender {
   return new MockPushSender();
 }
 
+const JUEGOS: Record<string, string> = {
+  sedes: 'Sedes', crucigrama: 'el crucigrama', sudoku: 'el sudoku', mercado: '¿Qué mercado es?',
+  memoria: 'Memoria', serpiente: 'Serpiente',
+};
+const juegoNombre = (j: unknown) => JUEGOS[String(j)] ?? 'un pasatiempo';
+/** «a» + nombre con la contracción del español («al sudoku», «a Sedes»). */
+const aJuego = (j: unknown) => {
+  const n = juegoNombre(j);
+  return n.startsWith('el ') ? `al ${n.slice(3)}` : `a ${n}`;
+};
+
+/** Ruta interna a la que lleva el push al tocarlo. */
+export function pushRoute(tipo: string, payload: Record<string, unknown>): string {
+  if (typeof payload.route === 'string' && payload.route.startsWith('/')) return payload.route;
+  if (payload.post_id) return `/post/${payload.post_id}`;
+  return tipo === 'nuevo_seguidor' ? '/notificaciones' : '/';
+}
+
 /** Textos de notificación (sin el contenido de mensajes privados en la pantalla de bloqueo). */
 export function renderPush(tipo: string, actorName: string | null, total: number, payload: Record<string, unknown>):
   { title: string; body: string } {
@@ -102,6 +120,13 @@ export function renderPush(tipo: string, actorName: string | null, total: number
     case 'recomendacion': return { title: 'Recomendación', body: `${quien}${mas} ${total > 1 ? 'recomendaron' : 'recomendó'} tu publicación` };
     case 'comentario': return { title: 'Comentario', body: `${quien}${mas} ${total > 1 ? 'comentaron' : 'comentó'} tu publicación` };
     case 'evento': return { title: 'Evento', body: String(payload.titulo ?? 'Novedades de tu club') };
+    case 'compartido': return { title: 'Han compartido tu publicación', body: `${quien}${mas} ${total > 1 ? 'compartieron' : 'compartió'} tu publicación` };
+    case 'evento_inscripcion': return { title: String(payload.titulo ?? 'Tu evento'), body: `${quien}${mas} se ${total > 1 ? 'han apuntado' : 'ha apuntado'} a tu evento` };
+    case 'evento_plaza': return { title: '¡Tienes plaza!', body: `Ya estás inscrito en «${String(payload.titulo ?? 'el evento')}»` };
+    case 'club_miembro': return { title: String(payload.nombre ?? 'Tu club'), body: `${quien}${mas} se ${total > 1 ? 'han unido' : 'ha unido'} al club` };
+    case 'reto': return { title: 'Te han retado', body: `${quien}${mas} te ${total > 1 ? 'retan' : 'reta'} ${aJuego(payload.juego)} de hoy` };
+    case 'reto_resultado': return { title: 'Resultado de tu reto', body: payload.supera
+        ? `${quien} ha superado tu marca en ${juegoNombre(payload.juego)}` : `${quien} ha jugado ${juegoNombre(payload.juego)}: sigues por delante` };
     case 'novedad': return { title: 'Novedad de la asociación', body: String(payload.titulo ?? 'Nuevo comunicado') };
     default: return { title: 'ICEX Alumni', body: 'Tienes novedades' };
   }
