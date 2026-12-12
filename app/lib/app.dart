@@ -5,6 +5,7 @@ import 'package:icex_atlas/core/presence/presence.dart';
 import 'package:icex_atlas/core/push/push_service.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/notifications/presentation/in_app_alert_host.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 
 class AtlasApp extends ConsumerWidget {
@@ -21,6 +22,7 @@ class AtlasApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: IcexTheme.light(),
       routerConfig: ref.watch(appRouterProvider),
+      builder: (_, child) => InAppAlertHost(child: child ?? const SizedBox.shrink()),
       locale: const Locale('es'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

@@ -134,14 +134,14 @@ class FakeAuthGateway implements AuthGateway {
 
 class FakeRealtime implements RealtimeGateway {
   final conversations = <String, StreamController<ConversationEvent>>{};
-  final users = <String, StreamController<String>>{};
+  final users = <String, StreamController<UserEvent>>{};
 
   @override
   Stream<ConversationEvent> conversation(String conversationId) =>
       (conversations[conversationId] ??= StreamController.broadcast()).stream;
 
   @override
-  Stream<String> userEvents(String userId) =>
+  Stream<UserEvent> userEvents(String userId) =>
       (users[userId] ??= StreamController.broadcast()).stream;
 }
 

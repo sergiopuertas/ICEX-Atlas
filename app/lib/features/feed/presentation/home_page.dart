@@ -10,6 +10,7 @@ import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/feed/presentation/composer.dart';
 import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/feed/presentation/post_card.dart';
+import 'package:icex_atlas/features/games/presentation/games_home_card.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
@@ -44,6 +45,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   /// para leer publicaciones: no se intercalan más bloques.
   static const _suggestionsAfter = 2;
 
+  /// Pasatiempos del día tras la primera publicación: a la vista, sin tapar el feed.
+  static const _gamesAfter = 0;
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -73,9 +77,14 @@ class _HomePageState extends ConsumerState<HomePage> {
               .toList()
         : const <Post>[];
 
-    Widget extrasAfter(int i) => i == _suggestionsAfter
-        ? const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: SuggestionsCarousel())
-        : const SizedBox(height: 8);
+    Widget extrasAfter(int i) => switch (i) {
+      _gamesAfter => const GamesHomeCard(),
+      _suggestionsAfter => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: SuggestionsCarousel(),
+      ),
+      _ => const SizedBox(height: 8),
+    };
 
     return RefreshIndicator(
       color: IcexColors.primary,
@@ -146,6 +155,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ),
                   ),
                 ),
+                // Feed corto (o vacío): los pasatiempos tampoco se pierden.
+                if (value.posts.length + (value.hasMore ? 1 : 0) - 1 <= _gamesAfter)
+                  const SliverToBoxAdapter(child: GamesHomeCard()),
                 // Feed corto: las sugerencias van al final si no hay hueco entre publicaciones.
                 if (value.posts.isNotEmpty &&
                     value.posts.length + (value.hasMore ? 1 : 0) - 1 <= _suggestionsAfter)

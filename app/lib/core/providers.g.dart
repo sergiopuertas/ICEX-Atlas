@@ -793,3 +793,45 @@ final class AccountRepositoryProvider
 }
 
 String _$accountRepositoryHash() => r'd6f9a21754bc2ca3ffc50cd8ba42ca03dbba6c68';
+
+@ProviderFor(gamesRepository)
+final gamesRepositoryProvider = GamesRepositoryProvider._();
+
+final class GamesRepositoryProvider
+    extends
+        $FunctionalProvider<GamesRepository, GamesRepository, GamesRepository>
+    with $Provider<GamesRepository> {
+  GamesRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'gamesRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$gamesRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<GamesRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GamesRepository create(Ref ref) {
+    return gamesRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GamesRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GamesRepository>(value),
+    );
+  }
+}
+
+String _$gamesRepositoryHash() => r'c80480297778794fd972e6bae2155bac901855d4';

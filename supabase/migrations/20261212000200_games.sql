@@ -262,7 +262,7 @@ as $$
 declare
   v_fecha date := coalesce(p_fecha, games.today());
   v_dow int := extract(isodow from v_fecha)::int;   -- 1 = lunes
-  v_numero int := v_fecha - date '2026-12-13';      -- n.º 1 = lunes 14/12/2026
+  v_numero int := v_fecha - date '2026-11-30';      -- n.º 1 = 1/12/2026 (siempre positivo)
   v_seed text := v_fecha::text;
   v_new int := 0;
   v_id uuid;
@@ -350,7 +350,7 @@ begin
   insert into games.daily_puzzles (juego, fecha, numero, tematica, dificultad, contenido)
   values ('serpiente', v_fecha, v_numero, false, 1,
           jsonb_build_object('cols', 15, 'rows', 19, 'seed', abs(hashtext(v_seed || ':serpiente')),
-                             'mapa', v_numero % 4))
+                             'mapa', ((v_numero % 4) + 4) % 4))
   on conflict (juego, fecha) do nothing;
 
   return v_new + 2;

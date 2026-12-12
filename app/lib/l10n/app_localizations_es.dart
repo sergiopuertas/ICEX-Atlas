@@ -1126,4 +1126,481 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editPromoHelp => 'Si eres alumni, indica tu promoción. Aparecerá en tu perfil.';
+
+  @override
+  String get navGames => 'Pasatiempos';
+
+  @override
+  String get gamesTitle => 'Pasatiempos';
+
+  @override
+  String get gamesSubtitle => 'Un rato de ingenio al día con tu red';
+
+  @override
+  String gamesProgress(int done, int total) {
+    return '$done de $total hechos';
+  }
+
+  @override
+  String gamesStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días seguidos',
+      one: '1 día seguido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesStreakNone => 'Empieza hoy tu racha';
+
+  @override
+  String gamesBestStreak(int days) {
+    return 'Mejor racha: $days';
+  }
+
+  @override
+  String get gamesPlay => 'Jugar';
+
+  @override
+  String get gamesContinue => 'Continuar';
+
+  @override
+  String get gamesPlayAgain => 'Otra partida';
+
+  @override
+  String get gamesPendingSend => 'Pendiente de enviar';
+
+  @override
+  String get gamesThemeBadge => 'Internacionalización';
+
+  @override
+  String gamesFollowedPlayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas de tu red han jugado',
+      one: '1 persona de tu red ha jugado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesBeFirst => 'Sé el primero de tu red';
+
+  @override
+  String get gamesRanking => 'Ranking de tu red';
+
+  @override
+  String get gamesRankingSubtitle => 'Tú y las personas que sigues';
+
+  @override
+  String get gamesRankingToday => 'Hoy';
+
+  @override
+  String get gamesRankingWeek => 'Esta semana';
+
+  @override
+  String get gamesRankingAll => 'Todos';
+
+  @override
+  String get gamesRankingEmpty => 'Cuando las personas que sigues jueguen, aparecerán aquí.';
+
+  @override
+  String get gamesRankingSeeAll => 'Ver ranking';
+
+  @override
+  String get gamesYou => 'Tú';
+
+  @override
+  String gamesPoints(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String get gamesMissions => 'Misiones de la semana';
+
+  @override
+  String get gamesMissionsHint =>
+      'Pequeños retos opcionales. Nunca te enviaremos avisos por ellas.';
+
+  @override
+  String get gamesMissionDone => 'Conseguida';
+
+  @override
+  String get gamesSettings => 'Ajustes de pasatiempos';
+
+  @override
+  String get gamesShowOnHome => 'Mostrar en Inicio';
+
+  @override
+  String get gamesShowMissions => 'Mostrar misiones semanales';
+
+  @override
+  String get gamesShowInRanking => 'Aparecer en el ranking de mi red';
+
+  @override
+  String get gamesShowInRankingHelp => 'Si lo desactivas, tus resultados solo los ves tú.';
+
+  @override
+  String get gamesOffline =>
+      'Sin conexión: puedes jugar y enviaremos tu resultado al volver la red.';
+
+  @override
+  String gamesChallengedBy(String name, String game) {
+    return '$name te reta en $game';
+  }
+
+  @override
+  String get gamesHomeTitle => 'Pasatiempos de hoy';
+
+  @override
+  String get gamesHomeHide => 'Ocultar de Inicio';
+
+  @override
+  String get gamesHomeHidden => 'Oculto. Puedes volver a mostrarlo desde Pasatiempos.';
+
+  @override
+  String get gamesHelp => 'Cómo se juega';
+
+  @override
+  String get gamesHelpOk => 'Entendido';
+
+  @override
+  String get gamesReset => 'Empezar de nuevo';
+
+  @override
+  String get gamesTime => 'Tiempo';
+
+  @override
+  String get gamesScore => 'Puntos';
+
+  @override
+  String get gamesPosition => 'En tu red';
+
+  @override
+  String gamesPositionValue(int pos, int total) {
+    return '$pos.º de $total';
+  }
+
+  @override
+  String get gamesSolvedTitle => '¡Resuelto!';
+
+  @override
+  String get gamesFailedTitle => '¡Casi!';
+
+  @override
+  String get gamesGameOver => 'Fin de la partida';
+
+  @override
+  String get gamesShareFeed => 'Compartir en el feed';
+
+  @override
+  String get gamesShareOut => 'Enviar';
+
+  @override
+  String get gamesChallenge => 'Retar';
+
+  @override
+  String get gamesChallengeTitle => 'Reta a tu red';
+
+  @override
+  String get gamesChallengeHint => 'Les llegará un aviso para jugar el de hoy.';
+
+  @override
+  String gamesChallengeSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retar a $count personas',
+      one: 'Retar a 1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesChallengeSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count retos enviados',
+      one: 'Reto enviado',
+      zero: 'Ya habían jugado todos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesChallengeEmpty => 'Sigue a alguien para poder retarle.';
+
+  @override
+  String get gamesSavedOffline => 'Guardado. Lo enviaremos cuando vuelva la conexión.';
+
+  @override
+  String get gamesComeBack => 'Mañana habrá uno nuevo.';
+
+  @override
+  String get gamesClose => 'Cerrar';
+
+  @override
+  String gamesNumber(int n) {
+    return 'n.º $n';
+  }
+
+  @override
+  String get gameSedes => 'Sedes';
+
+  @override
+  String get gameSedesTagline => 'Una oficina por región';
+
+  @override
+  String get gameSedesHelp =>
+      'Abre una Oficina Comercial en cada fila, en cada columna y en cada región de color.\n\nDos oficinas nunca pueden tocarse, ni siquiera en diagonal.\n\nToca una vez para marcar ✕ (descartada) y otra para colocar la oficina. Arrastra para marcar varias ✕ seguidas.';
+
+  @override
+  String get gameCrucigrama => 'Crucigrama';
+
+  @override
+  String get gameCrucigramaTagline => 'Comercio exterior en palabras';
+
+  @override
+  String get gameCrucigramaHelp =>
+      'Toca una casilla y escribe. Toca otra vez la misma casilla para cambiar entre horizontal y vertical.\n\nCada palabra se pone en verde cuando es correcta. Sin tildes: la Ñ sí cuenta.';
+
+  @override
+  String get gameSudoku => 'Sudoku';
+
+  @override
+  String get gameSudokuTagline => 'Lógica con números';
+
+  @override
+  String get gameSudokuHelp =>
+      'Completa el tablero para que cada fila, cada columna y cada caja tengan todos los números sin repetir.\n\nActiva «Notas» para apuntar candidatos a lápiz.';
+
+  @override
+  String get gameMercado => '¿Qué mercado es?';
+
+  @override
+  String get gameMercadoTagline => 'Adivina el país con pistas';
+
+  @override
+  String get gameMercadoHelp =>
+      'Adivina el país del día. Empiezas con una pista y cada fallo descubre la siguiente.\n\nCuantas menos pistas necesites, más puntos.';
+
+  @override
+  String get gameMemoria => 'Memoria';
+
+  @override
+  String get gameMemoriaTagline => 'Cada país con su capital';
+
+  @override
+  String get gameMemoriaHelp =>
+      'Da la vuelta a dos cartas: si son un país y su capital, se quedan descubiertas.\n\nCuantos menos movimientos, más puntos. Puedes jugar las veces que quieras: cuenta la mejor.';
+
+  @override
+  String get gameSerpiente => 'Serpiente';
+
+  @override
+  String get gameSerpienteTagline => 'Come, crece y no choques';
+
+  @override
+  String get gameSerpienteHelp =>
+      'Desliza el dedo para girar. Come para crecer y no choques con los bordes, los obstáculos ni contigo.\n\nPuedes jugar las veces que quieras: cuenta tu mejor partida del día.';
+
+  @override
+  String sedesPlaced(int placed, int total) {
+    return '$placed de $total oficinas';
+  }
+
+  @override
+  String get sedesConflict => 'Hay oficinas que se pisan: misma fila, columna, región o tocándose.';
+
+  @override
+  String sedesCellLabel(int row, int col, int region) {
+    return 'Fila $row, columna $col, región $region';
+  }
+
+  @override
+  String get sedesMarkSede => 'oficina';
+
+  @override
+  String get sedesMarkCross => 'descartada';
+
+  @override
+  String get sedesMarkEmpty => 'vacía';
+
+  @override
+  String get sudokuNotes => 'Notas';
+
+  @override
+  String get sudokuErase => 'Borrar';
+
+  @override
+  String sudokuCellLabel(int row, int col) {
+    return 'Fila $row, columna $col';
+  }
+
+  @override
+  String get crosswordAcross => 'Horizontal';
+
+  @override
+  String get crosswordDown => 'Vertical';
+
+  @override
+  String crosswordWords(int solved, int total) {
+    return '$solved de $total palabras';
+  }
+
+  @override
+  String mercadoHint(int n) {
+    return 'Pista $n';
+  }
+
+  @override
+  String get mercadoGuessHint => 'Escribe un país';
+
+  @override
+  String get mercadoTry => 'Probar';
+
+  @override
+  String mercadoTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te quedan $count intentos',
+      one: 'Te queda 1 intento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mercadoAnswer(String country) {
+    return 'Era $country';
+  }
+
+  @override
+  String get mercadoAlready => 'Ya lo has probado';
+
+  @override
+  String get mercadoUnknown => 'Elige un país de la lista';
+
+  @override
+  String memoryMoves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimientos',
+      one: '1 movimiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryPairs(int found, int total) {
+    return '$found de $total parejas';
+  }
+
+  @override
+  String memoryCardHidden(int n) {
+    return 'Carta $n, boca abajo';
+  }
+
+  @override
+  String get snakeStart => 'Toca para empezar';
+
+  @override
+  String get snakeSwipe => 'Desliza para girar';
+
+  @override
+  String snakeBest(int points) {
+    return 'Tu mejor hoy: $points';
+  }
+
+  @override
+  String snakeScore(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get snakePaused => 'En pausa';
+
+  @override
+  String notifShared(String name) {
+    return '$name compartió tu publicación';
+  }
+
+  @override
+  String notifSharedMany(String name, int others) {
+    return '$name y $others más compartieron tu publicación';
+  }
+
+  @override
+  String notifChallenge(String name, String game) {
+    return '$name te reta en $game';
+  }
+
+  @override
+  String notifChallengeMany(String name, int others, String game) {
+    return '$name y $others más te retan en $game';
+  }
+
+  @override
+  String notifChallengeWon(String name, String game) {
+    return '$name ha superado tu marca en $game';
+  }
+
+  @override
+  String notifChallengeLost(String name, String game) {
+    return '$name ha jugado $game: sigues por delante';
+  }
+
+  @override
+  String notifEventSignup(String name, String title) {
+    return '$name se ha apuntado a «$title»';
+  }
+
+  @override
+  String notifEventSignupMany(String name, int others, String title) {
+    return '$name y $others más se han apuntado a «$title»';
+  }
+
+  @override
+  String notifEventSpot(String title) {
+    return '¡Tienes plaza en «$title»!';
+  }
+
+  @override
+  String notifClubMember(String name, String club) {
+    return '$name se ha unido a $club';
+  }
+
+  @override
+  String notifClubMemberMany(String name, int others, String club) {
+    return '$name y $others más se han unido a $club';
+  }
+
+  @override
+  String alertMessageFrom(String name) {
+    return '$name te ha escrito';
+  }
+
+  @override
+  String get alertOpen => 'Abrir';
+
+  @override
+  String get prefPushGames => 'Retos de pasatiempos';
+
+  @override
+  String get prefInAppAlerts => 'Avisos dentro de la app';
+
+  @override
+  String get prefInAppAlertsHelp =>
+      'Mientras usas la app, un aviso discreto cuando alguien interactúa contigo.';
 }

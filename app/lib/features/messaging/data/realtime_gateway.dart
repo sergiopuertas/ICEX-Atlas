@@ -26,12 +26,24 @@ final class Resubscribed extends ConversationEvent {
   const Resubscribed();
 }
 
+/// Evento del canal personal `user:<id>`.
+///   kind = 'conversation'  no leídos de una conversación han cambiado
+///   kind = 'notification'  notificación nueva (payload: notification_id, tipo)
+///   kind = 'message'       mensaje nuevo para mí (payload: conversation_id, remitente_id,
+///                          nombre, preview); sirve para el aviso emergente dentro de la app
+final class UserEvent {
+  const UserEvent(this.kind, [this.payload = const {}]);
+
+  final String kind;
+  final Map<String, dynamic> payload;
+}
+
 /// Canales privados de Realtime Broadcast (autorizados por RLS en realtime.messages).
 abstract interface class RealtimeGateway {
   Stream<ConversationEvent> conversation(String conversationId);
 
-  /// Canal personal `user:<id>`: avisos de no leídos y notificaciones.
-  Stream<String> userEvents(String userId);
+  /// Canal personal `user:<id>`: avisos de no leídos, notificaciones y mensajes nuevos.
+  Stream<UserEvent> userEvents(String userId);
 }
 
 class SupabaseRealtimeGateway implements RealtimeGateway {
@@ -83,20 +95,26 @@ class SupabaseRealtimeGateway implements RealtimeGateway {
   }
 
   @override
-  Stream<String> userEvents(String userId) {
+  Stream<UserEvent> userEvents(String userId) {
     late final RealtimeChannel channel;
-    late final StreamController<String> controller;
-    controller = StreamController<String>(
+    late final StreamController<UserEvent> controller;
+    Map<String, dynamic> body(Map<String, dynamic> p) =>
+        Map<String, dynamic>.from(p['payload'] as Map? ?? p);
+    controller = StreamController<UserEvent>(
       onListen: () {
         channel = _client
             .channel('user:$userId', opts: const RealtimeChannelConfig(private: true))
             .onBroadcast(
               event: 'conversation.updated',
-              callback: (_) => controller.add('conversation'),
+              callback: (p) => controller.add(UserEvent('conversation', body(p))),
             )
             .onBroadcast(
               event: 'notification.created',
-              callback: (_) => controller.add('notification'),
+              callback: (p) => controller.add(UserEvent('notification', body(p))),
+            )
+            .onBroadcast(
+              event: 'message.incoming',
+              callback: (p) => controller.add(UserEvent('message', body(p))),
             )
             .subscribe();
       },

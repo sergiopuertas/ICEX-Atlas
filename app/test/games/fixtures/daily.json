@@ -1,0 +1,277 @@
+{
+    "sedes": {
+        "id": "01a26a78-b1d4-7744-9935-fe41b7e562a9",
+        "numero": 12,
+        "solucion": {
+            "queens": [
+                3,
+                5,
+                0,
+                4,
+                6,
+                1,
+                7,
+                2
+            ]
+        },
+        "contenido": {
+            "size": 8,
+            "regions": "aaabbbbbcabbbdebcababbebcaaaffeecgaaaaaecgaeaaaecggeaeeecgheeeee"
+        }
+    },
+    "sudoku": {
+        "id": "01a26a78-b1d8-7f7b-9a43-e6ec579584ae",
+        "numero": 12,
+        "solucion": {
+            "grid": "875342691193567482624819375536798124489231756712654938967425813351986247248173569"
+        },
+        "contenido": {
+            "size": 9,
+            "givens": "870340600093500000004810370030098004089030006010050908007420000050000247208100060",
+            "box_cols": 3,
+            "box_rows": 3
+        }
+    },
+    "memoria": {
+        "id": "01a26a78-b1da-76d4-b26d-10158d4d91cf",
+        "numero": 12,
+        "solucion": {
+        },
+        "contenido": {
+            "seed": 1511324404,
+            "pares": [
+                {
+                    "id": "memoria-ecuador",
+                    "pais": "Ecuador",
+                    "bandera": "🇪🇨",
+                    "capital": "Quito"
+                },
+                {
+                    "id": "memoria-kenia",
+                    "pais": "Kenia",
+                    "bandera": "🇰🇪",
+                    "capital": "Nairobi"
+                },
+                {
+                    "id": "memoria-alemania",
+                    "pais": "Alemania",
+                    "bandera": "🇩🇪",
+                    "capital": "Berlín"
+                },
+                {
+                    "id": "memoria-italia",
+                    "pais": "Italia",
+                    "bandera": "🇮🇹",
+                    "capital": "Roma"
+                },
+                {
+                    "id": "memoria-francia",
+                    "pais": "Francia",
+                    "bandera": "🇫🇷",
+                    "capital": "París"
+                },
+                {
+                    "id": "memoria-emiratos-arabes-unidos",
+                    "pais": "Emiratos Árabes Unidos",
+                    "bandera": "🇦🇪",
+                    "capital": "Abu Dabi"
+                },
+                {
+                    "id": "memoria-catar",
+                    "pais": "Catar",
+                    "bandera": "🇶🇦",
+                    "capital": "Doha"
+                },
+                {
+                    "id": "memoria-argentina",
+                    "pais": "Argentina",
+                    "bandera": "🇦🇷",
+                    "capital": "Buenos Aires"
+                }
+            ]
+        }
+    },
+    "mercado": {
+        "id": "01a26a78-b1d9-712c-b3db-106770b08a36",
+        "numero": 12,
+        "solucion": {
+            "alias": [
+                "EGIPTO"
+            ],
+            "nombre": "Egipto"
+        },
+        "contenido": {
+            "hashes": [
+                "cd881167282f38cc66b6fdca2b4537bee1c9d9e1fbf21cfbb6e67663e16f1d64"
+            ],
+            "pistas": [
+                "Noreste de África, atravesado por el Nilo",
+                "Idioma oficial: árabe",
+                "Moneda: libra egipcia",
+                "Controla el canal de Suez",
+                "Capital: El Cairo"
+            ],
+            "opciones": [
+                "Alemania",
+                "Arabia Saudí",
+                "Argelia",
+                "Argentina",
+                "Australia",
+                "Bélgica",
+                "Bolivia",
+                "Brasil",
+                "Canadá",
+                "Catar",
+                "Chile",
+                "China",
+                "Colombia",
+                "Corea del Sur",
+                "Costa Rica",
+                "Cuba",
+                "Ecuador",
+                "Egipto",
+                "Emiratos Árabes Unidos",
+                "Estados Unidos",
+                "Filipinas",
+                "Francia",
+                "Grecia",
+                "India",
+                "Indonesia",
+                "Irlanda",
+                "Italia",
+                "Japón",
+                "Kenia",
+                "Marruecos",
+                "México",
+                "Nigeria",
+                "Noruega",
+                "Países Bajos",
+                "Panamá",
+                "Paraguay",
+                "Perú",
+                "Polonia",
+                "Portugal",
+                "Reino Unido",
+                "República Dominicana",
+                "Senegal",
+                "Singapur",
+                "Sudáfrica",
+                "Suecia",
+                "Suiza",
+                "Turquía",
+                "Uruguay",
+                "Venezuela",
+                "Vietnam"
+            ],
+            "max_intentos": 5
+        }
+    },
+    "serpiente": {
+        "id": "01a26a78-b1da-7ac8-9485-c2dabb23372f",
+        "numero": 12,
+        "solucion": {
+        },
+        "contenido": {
+            "cols": 15,
+            "mapa": 0,
+            "rows": 19,
+            "seed": 531352867
+        }
+    },
+    "crucigrama": {
+        "id": "01a26a78-b1d8-75dd-b950-54b98498be43",
+        "numero": 12,
+        "solucion": {
+            "answers": [
+                "FRANCIA",
+                "TRATADO",
+                "PLAN",
+                "MALI",
+                "NEPAL",
+                "CATAR",
+                "DATO",
+                "OMAN"
+            ]
+        },
+        "contenido": {
+            "cols": 8,
+            "rows": 8,
+            "words": [
+                {
+                    "n": 2,
+                    "col": 1,
+                    "dir": "H",
+                    "len": 7,
+                    "row": 1,
+                    "clue": "Vecino del norte de España"
+                },
+                {
+                    "n": 6,
+                    "col": 0,
+                    "dir": "H",
+                    "len": 7,
+                    "row": 4,
+                    "clue": "Acuerdo entre países, por ejemplo de libre comercio"
+                },
+                {
+                    "n": 8,
+                    "col": 3,
+                    "dir": "H",
+                    "len": 4,
+                    "row": 7,
+                    "clue": "Programa de acciones"
+                },
+                {
+                    "n": 1,
+                    "col": 7,
+                    "dir": "V",
+                    "len": 4,
+                    "row": 0,
+                    "clue": "País africano de Tombuctú"
+                },
+                {
+                    "n": 3,
+                    "col": 4,
+                    "dir": "V",
+                    "len": 5,
+                    "row": 1,
+                    "clue": "País del Everest"
+                },
+                {
+                    "n": 4,
+                    "col": 0,
+                    "dir": "V",
+                    "len": 5,
+                    "row": 2,
+                    "clue": "Emirato del golfo Pérsico cuya capital es Doha"
+                },
+                {
+                    "n": 5,
+                    "col": 2,
+                    "dir": "V",
+                    "len": 4,
+                    "row": 3,
+                    "clue": "Información concreta"
+                },
+                {
+                    "n": 7,
+                    "col": 6,
+                    "dir": "V",
+                    "len": 4,
+                    "row": 4,
+                    "clue": "Sultanato de la península arábiga"
+                }
+            ],
+            "hashes": [
+                "4e2425e2188a9fd5ffa2ad11082af3121cb9ede8b35e0c09871279688995db4a",
+                "9050694f212fbe57e6fb900b60aa49c4bf7d255f8c1b4426621cc35ebd417016",
+                "29ae963035d5db5cdd623e3a6f65e8048b5df208aa398a997f73479943326443",
+                "8e86e3d64c09fbb471869c321765e43dd731b251ae321aae9fdbccd5e2341949",
+                "ed3a51fc7514bd0b8b3a3672d6f2c03900672745f7f7b5d52415c0bdaa7d138e",
+                "9efbe2bca0f4682d84332f9543385a31cf58e48f2414c89d852a3556678acaa2",
+                "cbb85a1a581d2cdc4475d2286681e135b59ff42067ba261383449a7630d0e49f",
+                "6c9d511bbbe0c6158c8bb65573dfe12d500dd1ff8c9e2d1f4e81387ec3766215"
+            ]
+        }
+    }
+}

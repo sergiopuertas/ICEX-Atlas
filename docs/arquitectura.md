@@ -59,6 +59,7 @@ flowchart LR
 | `notifications` | centro de notificaciones (agrupadas), preferencias, tokens push | `notify()`, colas `pgmq` (`push`, `message_events`, `embeddings`) |
 | `orientador` | `documents` (pgvector 384, HNSW), `queries` | Límite diario y borrado a los 30 días |
 | `moderation` | denuncias | Ocultar contenido, suspender socio |
+| `games` | banco de puzzles, pasatiempo diario por juego, resultados, rachas, retos, misiones semanales | `ensure_day()` (cron horario) genera el del día; la solución nunca sale de la base de datos (hashes); puntuación y ranking en el servidor (D-040) |
 | `config` | `app_config` (flags) | Límites, teselas del mapa, cifras oficiales de la comunidad |
 | `api` | funciones RPC | Única puerta de la app y del panel; `svc_*` solo para Edge Functions |
 
@@ -85,6 +86,20 @@ fijadas se devuelven aparte para el banner destacado.
 (publicaciones y perfiles que aceptan ser sugeridos, sin bloqueados). El proveedor de lenguaje redacta los pasos; si falla,
 responde un proveedor de respaldo determinista. Los alumni sugeridos salen siempre de la búsqueda, nunca del modelo.
 
+**Pasatiempos.** Seis juegos diarios, iguales para todos (día de Madrid): Sedes, Crucigrama, Sudoku, ¿Qué mercado
+es?, Memoria y Serpiente. `games.ensure_day()` elige un puzzle del banco (`scripts/games/generate_bank.py`,
+determinista) sin repetir hasta agotarlo y lo transforma (simetrías y permutaciones) para que no se reconozca.
+La app recibe `games_today()` con el contenido, nunca la solución: crucigrama y mercado se comprueban con
+SHA-256 en el dispositivo y el servidor valida el resultado en `games_submit()`, que calcula la puntuación, la racha,
+la posición entre la gente que sigues y el progreso de las misiones. La app guarda la partida a medias y los
+resultados sin conexión en Drift y los envía al volver la red.
+
+**Avisos de interacción.** Toda interacción con un socio (seguir, comentar, recomendar, compartir, retar, superar tu
+marca, apuntarse a tu evento, plaza en lista de espera, unirse a tu club, mensaje) crea una notificación y emite un
+evento Realtime en `user:<id>`. Con la app abierta se ve un aviso arriba (`InAppAlertHost`), salvo si ya se está en
+esa conversación o en el centro de notificaciones; fuera de la app llega el push según las preferencias. Las
+misiones nunca notifican.
+
 **Imágenes.** La subida pasa por `media-upload`, que valida el tipo real (*magic bytes*) y el tamaño y elimina
 EXIF/XMP con ubicación. Los buckets son privados y se leen con URL firmada y transformación de tamaño.
 
@@ -92,7 +107,7 @@ EXIF/XMP con ubicación. Los buckets son privados y se leen con URL firmada y tr
 
 `lib/core` (config, API, auth, router, tema, BD local, push, presencia, errores) ·
 `lib/features/<feature>/{domain,data,application,presentation}` · `lib/shared` (componentes de diseño).
-Usa Riverpod con generador, go_router con deep links (`/mensajes?to=`, `/post/:id`, `/perfil/:slug`, `/clubs/:id`)
+Usa Riverpod con generador, go_router con deep links (`/mensajes?to=`, `/post/:id`, `/perfil/:slug`, `/clubs/:id`, `/pasatiempos/:juego`)
 y textos en ARB (es; preparado para en). Las tipografías van empaquetadas (sin Google Fonts en tiempo de ejecución).
 Sentry está activo solo con DSN y se eliminan los datos personales antes de enviar.
 

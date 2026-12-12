@@ -5,6 +5,7 @@ import 'package:icex_atlas/core/db/app_database.dart';
 import 'package:icex_atlas/core/utils/ids.dart';
 import 'package:icex_atlas/features/directory/data/directory_repository.dart';
 import 'package:icex_atlas/features/feed/data/feed_repository.dart';
+import 'package:icex_atlas/features/games/data/games_repository.dart';
 import 'package:icex_atlas/features/map/data/map_repository.dart';
 import 'package:icex_atlas/features/messaging/data/message_outbox.dart';
 import 'package:icex_atlas/features/messaging/data/messaging_repository.dart';
@@ -93,3 +94,7 @@ OrientadorRepository orientadorRepository(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 AccountRepository accountRepository(Ref ref) => AccountRepository(ref.watch(apiClientProvider));
+
+@Riverpod(keepAlive: true)
+GamesRepository gamesRepository(Ref ref) =>
+    GamesRepository(ref.watch(apiClientProvider), ref.watch(appDatabaseProvider));
