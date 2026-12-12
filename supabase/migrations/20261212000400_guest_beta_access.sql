@@ -1,5 +1,5 @@
 -- =============================================================================
--- ICEX Atlas · 20261212-0100 · Beta de invitados: entrar sin autenticación
+-- ICEX Atlas · 20261212-0400 · Beta de invitados: entrar sin autenticación
 -- Para probar la app sin cuentas, correos ni contraseñas: la app inicia una sesión
 -- anónima de Supabase Auth (`signInAnonymously`) y la persona solo escribe su nombre.
 -- No hace falta SMTP (Mailrelay) ni el IdP de WordPress.

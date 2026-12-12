@@ -9,7 +9,7 @@ Es **el mismo código para iOS y Android**; el modo se elige al compilar y en el
 | Pieza | Qué hace |
 |---|---|
 | App (`AUTH_MODE=guest`) | La portada solo pide el nombre y llama a `signInAnonymously` de Supabase Auth. `AppEnv.guestAuth` **lo ignora en un build de producción** (`APP_ENV=production`), aunque se pase el define. |
-| Backend (`access.mode = guest_beta`) | El hook `identity.before_user_created` solo deja pasar sesiones anónimas en este modo, y el trigger las da de alta como socio de origen `beta` (migración `20261212000100_guest_beta_access.sql`). En `alumni` y `open_beta` se rechazan (`guest_access_closed`). |
+| Backend (`access.mode = guest_beta`) | El hook `identity.before_user_created` solo deja pasar sesiones anónimas en este modo, y el trigger las da de alta como socio de origen `beta` (migración `20261212000400_guest_beta_access.sql`). En `alumni` y `open_beta` se rechazan (`guest_access_closed`). |
 | Despliegue | `configure_supabase.py` activa la sesión anónima solo con `ACCESS_MODE=guest_beta` y **se niega a aplicarlo en producción**. *Release beta* y *Device test* compilan con `AUTH_MODE=guest` cuando el entorno tiene `ACCESS_MODE=guest_beta`: una sola variable gobierna app y backend. |
 
 Qué sigue igual: cada invitado es un usuario `authenticated` con su propio token, así que RLS, bloqueos, denuncias,
