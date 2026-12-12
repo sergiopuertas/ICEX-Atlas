@@ -141,7 +141,7 @@ jobs:
         run: supabase db reset
       - name: Ninguna migración pendiente de generar (sin cambios manuales)
         run: |
-          supabase db diff --local --schema api,identity,profiles,social,clubs,feed,messaging,notifications,orientador,moderation,config > /tmp/diff.sql 2> /tmp/diff.log
+          supabase db diff --local --schema api,identity,profiles,social,clubs,feed,messaging,notifications,orientador,moderation,config,games > /tmp/diff.sql 2> /tmp/diff.log
           cat /tmp/diff.log /tmp/diff.sql
           # Sin cambios = la salida estándar (el SQL de la diferencia) está vacía.
           # (Antes se buscaba un JSON que la CLI ya no imprime: el paso fallaba siempre.)
@@ -187,7 +187,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck -S warning scripts/*.sh scripts/lib/*.sh scripts/release/*.sh
-      - run: python3 -m pip install pyflakes && python3 -m pyflakes supabase/stress/*.py scripts/deploy/*.py scripts/load/*.py scripts/demo/*.py
+      - run: python3 -m pip install pyflakes && python3 -m pyflakes supabase/stress/*.py scripts/deploy/*.py scripts/load/*.py scripts/demo/*.py scripts/games/*.py
 
   secrets:
     name: Sin secretos en el repositorio

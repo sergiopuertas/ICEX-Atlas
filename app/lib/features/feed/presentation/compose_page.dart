@@ -15,11 +15,14 @@ import 'package:image_picker/image_picker.dart';
 
 /// Cómo se abre el compositor (tipo preseleccionado, abrir la galería, publicación citada).
 class ComposeArgs {
-  const ComposeArgs({this.tipo, this.pickImage = false, this.shared});
+  const ComposeArgs({this.tipo, this.pickImage = false, this.shared, this.text});
 
   final PostTipo? tipo;
   final bool pickImage;
   final SharedPost? shared;
+
+  /// Texto inicial (p. ej. el resultado de un pasatiempo, que se puede editar antes de publicar).
+  final String? text;
 }
 
 /// Crear publicación a pantalla completa (como LinkedIn o Instagram).
@@ -41,7 +44,7 @@ class ComposePage extends ConsumerStatefulWidget {
 class _ComposePageState extends ConsumerState<ComposePage> {
   static const _maxLength = 5000;
 
-  final _text = TextEditingController();
+  late final _text = TextEditingController(text: widget.args.text);
   late PostTipo _tipo = widget.args.tipo ?? PostTipo.general;
   Uint8List? _image;
   bool _busy = false;

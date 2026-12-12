@@ -7,6 +7,12 @@ enum NotificationTipo {
   mensaje,
   evento,
   novedad,
+  compartido,
+  reto,
+  retoResultado,
+  eventoInscripcion,
+  eventoPlaza,
+  clubMiembro,
   sistema,
 }
 
@@ -17,6 +23,12 @@ NotificationTipo _parseTipo(String? s) => switch (s) {
   'mensaje' => NotificationTipo.mensaje,
   'evento' => NotificationTipo.evento,
   'novedad' => NotificationTipo.novedad,
+  'compartido' => NotificationTipo.compartido,
+  'reto' => NotificationTipo.reto,
+  'reto_resultado' => NotificationTipo.retoResultado,
+  'evento_inscripcion' => NotificationTipo.eventoInscripcion,
+  'evento_plaza' => NotificationTipo.eventoPlaza,
+  'club_miembro' => NotificationTipo.clubMiembro,
   _ => NotificationTipo.sistema,
 };
 
@@ -63,8 +75,11 @@ class AppNotification {
     payload: payload,
   );
 
-  /// Ruta interna a la que lleva la notificación.
+  /// Ruta interna a la que lleva la notificación. Si el servidor indica una (retos,
+  /// clubs, eventos), manda esa.
   String get route => switch (tipo) {
+    _ when payload['route'] is String && (payload['route'] as String).startsWith('/') =>
+      payload['route'] as String,
     NotificationTipo.nuevoSeguidor when actores.isNotEmpty => '/perfil/${actores.first.slug}',
     NotificationTipo.mensaje when payload['conversation_id'] != null =>
       '/mensajes/${payload['conversation_id']}',
@@ -79,6 +94,7 @@ class NotificationPreferences {
     this.pushSocial = true,
     this.pushEventos = true,
     this.pushNovedades = true,
+    this.pushJuegos = true,
     this.emailNovedades = false,
     this.emailResumenSemanal = false,
     this.consentimientoComunicaciones = false,
@@ -89,6 +105,7 @@ class NotificationPreferences {
     pushSocial: j['push_social'] as bool? ?? true,
     pushEventos: j['push_eventos'] as bool? ?? true,
     pushNovedades: j['push_novedades'] as bool? ?? true,
+    pushJuegos: j['push_juegos'] as bool? ?? true,
     emailNovedades: j['email_novedades'] as bool? ?? false,
     emailResumenSemanal: j['email_resumen_semanal'] as bool? ?? false,
     consentimientoComunicaciones: j['consentimiento_comunicaciones'] as bool? ?? false,
@@ -98,6 +115,9 @@ class NotificationPreferences {
   final bool pushSocial;
   final bool pushEventos;
   final bool pushNovedades;
+
+  /// Retos de pasatiempos y su resultado.
+  final bool pushJuegos;
   final bool emailNovedades;
   final bool emailResumenSemanal;
   final bool consentimientoComunicaciones;
@@ -107,6 +127,7 @@ class NotificationPreferences {
     'push_social': pushSocial,
     'push_eventos': pushEventos,
     'push_novedades': pushNovedades,
+    'push_juegos': pushJuegos,
     'email_novedades': emailNovedades,
     'email_resumen_semanal': emailResumenSemanal,
     'consentimiento_comunicaciones': consentimientoComunicaciones,

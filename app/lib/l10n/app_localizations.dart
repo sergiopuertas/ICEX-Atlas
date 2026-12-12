@@ -2149,6 +2149,720 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Si eres alumni, indica tu promoción. Aparecerá en tu perfil.'**
   String get editPromoHelp;
+
+  /// No description provided for @navGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasatiempos'**
+  String get navGames;
+
+  /// No description provided for @gamesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasatiempos'**
+  String get gamesTitle;
+
+  /// No description provided for @gamesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un rato de ingenio al día con tu red'**
+  String get gamesSubtitle;
+
+  /// No description provided for @gamesProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} hechos'**
+  String gamesProgress(int done, int total);
+
+  /// No description provided for @gamesStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{1 día seguido} other{{days} días seguidos}}'**
+  String gamesStreak(int days);
+
+  /// No description provided for @gamesStreakNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza hoy tu racha'**
+  String get gamesStreakNone;
+
+  /// No description provided for @gamesBestStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor racha: {days}'**
+  String gamesBestStreak(int days);
+
+  /// No description provided for @gamesPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugar'**
+  String get gamesPlay;
+
+  /// No description provided for @gamesContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get gamesContinue;
+
+  /// No description provided for @gamesPlayAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra partida'**
+  String get gamesPlayAgain;
+
+  /// No description provided for @gamesPendingSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de enviar'**
+  String get gamesPendingSend;
+
+  /// No description provided for @gamesThemeBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Internacionalización'**
+  String get gamesThemeBadge;
+
+  /// No description provided for @gamesFollowedPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 persona de tu red ha jugado} other{{count} personas de tu red han jugado}}'**
+  String gamesFollowedPlayed(int count);
+
+  /// No description provided for @gamesBeFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Sé el primero de tu red'**
+  String get gamesBeFirst;
+
+  /// No description provided for @gamesRanking.
+  ///
+  /// In es, this message translates to:
+  /// **'Ranking de tu red'**
+  String get gamesRanking;
+
+  /// No description provided for @gamesRankingSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú y las personas que sigues'**
+  String get gamesRankingSubtitle;
+
+  /// No description provided for @gamesRankingToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get gamesRankingToday;
+
+  /// No description provided for @gamesRankingWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get gamesRankingWeek;
+
+  /// No description provided for @gamesRankingAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get gamesRankingAll;
+
+  /// No description provided for @gamesRankingEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando las personas que sigues jueguen, aparecerán aquí.'**
+  String get gamesRankingEmpty;
+
+  /// No description provided for @gamesRankingSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver ranking'**
+  String get gamesRankingSeeAll;
+
+  /// No description provided for @gamesYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get gamesYou;
+
+  /// No description provided for @gamesPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'{points} pts'**
+  String gamesPoints(int points);
+
+  /// No description provided for @gamesMissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Misiones de la semana'**
+  String get gamesMissions;
+
+  /// No description provided for @gamesMissionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeños retos opcionales. Nunca te enviaremos avisos por ellas.'**
+  String get gamesMissionsHint;
+
+  /// No description provided for @gamesMissionDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Conseguida'**
+  String get gamesMissionDone;
+
+  /// No description provided for @gamesSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes de pasatiempos'**
+  String get gamesSettings;
+
+  /// No description provided for @gamesShowOnHome.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar en Inicio'**
+  String get gamesShowOnHome;
+
+  /// No description provided for @gamesShowMissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar misiones semanales'**
+  String get gamesShowMissions;
+
+  /// No description provided for @gamesShowInRanking.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparecer en el ranking de mi red'**
+  String get gamesShowInRanking;
+
+  /// No description provided for @gamesShowInRankingHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Si lo desactivas, tus resultados solo los ves tú.'**
+  String get gamesShowInRankingHelp;
+
+  /// No description provided for @gamesOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: puedes jugar y enviaremos tu resultado al volver la red.'**
+  String get gamesOffline;
+
+  /// No description provided for @gamesChallengedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} te reta en {game}'**
+  String gamesChallengedBy(String name, String game);
+
+  /// No description provided for @gamesHomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasatiempos de hoy'**
+  String get gamesHomeTitle;
+
+  /// No description provided for @gamesHomeHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar de Inicio'**
+  String get gamesHomeHide;
+
+  /// No description provided for @gamesHomeHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto. Puedes volver a mostrarlo desde Pasatiempos.'**
+  String get gamesHomeHidden;
+
+  /// No description provided for @gamesHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se juega'**
+  String get gamesHelp;
+
+  /// No description provided for @gamesHelpOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get gamesHelpOk;
+
+  /// No description provided for @gamesReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar de nuevo'**
+  String get gamesReset;
+
+  /// No description provided for @gamesTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo'**
+  String get gamesTime;
+
+  /// No description provided for @gamesScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get gamesScore;
+
+  /// No description provided for @gamesPosition.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu red'**
+  String get gamesPosition;
+
+  /// No description provided for @gamesPositionValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{pos}.º de {total}'**
+  String gamesPositionValue(int pos, int total);
+
+  /// No description provided for @gamesSolvedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Resuelto!'**
+  String get gamesSolvedTitle;
+
+  /// No description provided for @gamesFailedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Casi!'**
+  String get gamesFailedTitle;
+
+  /// No description provided for @gamesGameOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin de la partida'**
+  String get gamesGameOver;
+
+  /// No description provided for @gamesShareFeed.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir en el feed'**
+  String get gamesShareFeed;
+
+  /// No description provided for @gamesShareOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get gamesShareOut;
+
+  /// No description provided for @gamesChallenge.
+  ///
+  /// In es, this message translates to:
+  /// **'Retar'**
+  String get gamesChallenge;
+
+  /// No description provided for @gamesChallengeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reta a tu red'**
+  String get gamesChallengeTitle;
+
+  /// No description provided for @gamesChallengeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Les llegará un aviso para jugar el de hoy.'**
+  String get gamesChallengeHint;
+
+  /// No description provided for @gamesChallengeSend.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Retar a 1 persona} other{Retar a {count} personas}}'**
+  String gamesChallengeSend(int count);
+
+  /// No description provided for @gamesChallengeSent.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ya habían jugado todos} =1{Reto enviado} other{{count} retos enviados}}'**
+  String gamesChallengeSent(int count);
+
+  /// No description provided for @gamesChallengeEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue a alguien para poder retarle.'**
+  String get gamesChallengeEmpty;
+
+  /// No description provided for @gamesSavedOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado. Lo enviaremos cuando vuelva la conexión.'**
+  String get gamesSavedOffline;
+
+  /// No description provided for @gamesComeBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana habrá uno nuevo.'**
+  String get gamesComeBack;
+
+  /// No description provided for @gamesClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get gamesClose;
+
+  /// No description provided for @gamesNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'n.º {n}'**
+  String gamesNumber(int n);
+
+  /// No description provided for @gameSedes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sedes'**
+  String get gameSedes;
+
+  /// No description provided for @gameSedesTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Una oficina por región'**
+  String get gameSedesTagline;
+
+  /// No description provided for @gameSedesHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre una Oficina Comercial en cada fila, en cada columna y en cada región de color.\n\nDos oficinas nunca pueden tocarse, ni siquiera en diagonal.\n\nToca una vez para marcar ✕ (descartada) y otra para colocar la oficina. Arrastra para marcar varias ✕ seguidas.'**
+  String get gameSedesHelp;
+
+  /// No description provided for @gameCrucigrama.
+  ///
+  /// In es, this message translates to:
+  /// **'Crucigrama'**
+  String get gameCrucigrama;
+
+  /// No description provided for @gameCrucigramaTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Comercio exterior en palabras'**
+  String get gameCrucigramaTagline;
+
+  /// No description provided for @gameCrucigramaHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una casilla y escribe. Toca otra vez la misma casilla para cambiar entre horizontal y vertical.\n\nCada palabra se pone en verde cuando es correcta. Sin tildes: la Ñ sí cuenta.'**
+  String get gameCrucigramaHelp;
+
+  /// No description provided for @gameSudoku.
+  ///
+  /// In es, this message translates to:
+  /// **'Sudoku'**
+  String get gameSudoku;
+
+  /// No description provided for @gameSudokuTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Lógica con números'**
+  String get gameSudokuTagline;
+
+  /// No description provided for @gameSudokuHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa el tablero para que cada fila, cada columna y cada caja tengan todos los números sin repetir.\n\nActiva «Notas» para apuntar candidatos a lápiz.'**
+  String get gameSudokuHelp;
+
+  /// No description provided for @gameMercado.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué mercado es?'**
+  String get gameMercado;
+
+  /// No description provided for @gameMercadoTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Adivina el país con pistas'**
+  String get gameMercadoTagline;
+
+  /// No description provided for @gameMercadoHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Adivina el país del día. Empiezas con una pista y cada fallo descubre la siguiente.\n\nCuantas menos pistas necesites, más puntos.'**
+  String get gameMercadoHelp;
+
+  /// No description provided for @gameMemoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Memoria'**
+  String get gameMemoria;
+
+  /// No description provided for @gameMemoriaTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada país con su capital'**
+  String get gameMemoriaTagline;
+
+  /// No description provided for @gameMemoriaHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Da la vuelta a dos cartas: si son un país y su capital, se quedan descubiertas.\n\nCuantos menos movimientos, más puntos. Puedes jugar las veces que quieras: cuenta la mejor.'**
+  String get gameMemoriaHelp;
+
+  /// No description provided for @gameSerpiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Serpiente'**
+  String get gameSerpiente;
+
+  /// No description provided for @gameSerpienteTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Come, crece y no choques'**
+  String get gameSerpienteTagline;
+
+  /// No description provided for @gameSerpienteHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza el dedo para girar. Come para crecer y no choques con los bordes, los obstáculos ni contigo.\n\nPuedes jugar las veces que quieras: cuenta tu mejor partida del día.'**
+  String get gameSerpienteHelp;
+
+  /// No description provided for @sedesPlaced.
+  ///
+  /// In es, this message translates to:
+  /// **'{placed} de {total} oficinas'**
+  String sedesPlaced(int placed, int total);
+
+  /// No description provided for @sedesConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay oficinas que se pisan: misma fila, columna, región o tocándose.'**
+  String get sedesConflict;
+
+  /// No description provided for @sedesCellLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fila {row}, columna {col}, región {region}'**
+  String sedesCellLabel(int row, int col, int region);
+
+  /// No description provided for @sedesMarkSede.
+  ///
+  /// In es, this message translates to:
+  /// **'oficina'**
+  String get sedesMarkSede;
+
+  /// No description provided for @sedesMarkCross.
+  ///
+  /// In es, this message translates to:
+  /// **'descartada'**
+  String get sedesMarkCross;
+
+  /// No description provided for @sedesMarkEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'vacía'**
+  String get sedesMarkEmpty;
+
+  /// No description provided for @sudokuNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get sudokuNotes;
+
+  /// No description provided for @sudokuErase.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get sudokuErase;
+
+  /// No description provided for @sudokuCellLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fila {row}, columna {col}'**
+  String sudokuCellLabel(int row, int col);
+
+  /// No description provided for @crosswordAcross.
+  ///
+  /// In es, this message translates to:
+  /// **'Horizontal'**
+  String get crosswordAcross;
+
+  /// No description provided for @crosswordDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Vertical'**
+  String get crosswordDown;
+
+  /// No description provided for @crosswordWords.
+  ///
+  /// In es, this message translates to:
+  /// **'{solved} de {total} palabras'**
+  String crosswordWords(int solved, int total);
+
+  /// No description provided for @mercadoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pista {n}'**
+  String mercadoHint(int n);
+
+  /// No description provided for @mercadoGuessHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un país'**
+  String get mercadoGuessHint;
+
+  /// No description provided for @mercadoTry.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar'**
+  String get mercadoTry;
+
+  /// No description provided for @mercadoTriesLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Te queda 1 intento} other{Te quedan {count} intentos}}'**
+  String mercadoTriesLeft(int count);
+
+  /// No description provided for @mercadoAnswer.
+  ///
+  /// In es, this message translates to:
+  /// **'Era {country}'**
+  String mercadoAnswer(String country);
+
+  /// No description provided for @mercadoAlready.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya lo has probado'**
+  String get mercadoAlready;
+
+  /// No description provided for @mercadoUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un país de la lista'**
+  String get mercadoUnknown;
+
+  /// No description provided for @memoryMoves.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 movimiento} other{{count} movimientos}}'**
+  String memoryMoves(int count);
+
+  /// No description provided for @memoryPairs.
+  ///
+  /// In es, this message translates to:
+  /// **'{found} de {total} parejas'**
+  String memoryPairs(int found, int total);
+
+  /// No description provided for @memoryCardHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Carta {n}, boca abajo'**
+  String memoryCardHidden(int n);
+
+  /// No description provided for @snakeStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para empezar'**
+  String get snakeStart;
+
+  /// No description provided for @snakeSwipe.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza para girar'**
+  String get snakeSwipe;
+
+  /// No description provided for @snakeBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor hoy: {points}'**
+  String snakeBest(int points);
+
+  /// No description provided for @snakeScore.
+  ///
+  /// In es, this message translates to:
+  /// **'{points, plural, =1{1 pieza} other{{points} piezas}}'**
+  String snakeScore(int points);
+
+  /// No description provided for @snakePaused.
+  ///
+  /// In es, this message translates to:
+  /// **'En pausa'**
+  String get snakePaused;
+
+  /// No description provided for @notifShared.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} compartió tu publicación'**
+  String notifShared(String name);
+
+  /// No description provided for @notifSharedMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más compartieron tu publicación'**
+  String notifSharedMany(String name, int others);
+
+  /// No description provided for @notifChallenge.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} te reta en {game}'**
+  String notifChallenge(String name, String game);
+
+  /// No description provided for @notifChallengeMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más te retan en {game}'**
+  String notifChallengeMany(String name, int others, String game);
+
+  /// No description provided for @notifChallengeWon.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ha superado tu marca en {game}'**
+  String notifChallengeWon(String name, String game);
+
+  /// No description provided for @notifChallengeLost.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ha jugado {game}: sigues por delante'**
+  String notifChallengeLost(String name, String game);
+
+  /// No description provided for @notifEventSignup.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} se ha apuntado a «{title}»'**
+  String notifEventSignup(String name, String title);
+
+  /// No description provided for @notifEventSignupMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más se han apuntado a «{title}»'**
+  String notifEventSignupMany(String name, int others, String title);
+
+  /// No description provided for @notifEventSpot.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Tienes plaza en «{title}»!'**
+  String notifEventSpot(String title);
+
+  /// No description provided for @notifClubMember.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} se ha unido a {club}'**
+  String notifClubMember(String name, String club);
+
+  /// No description provided for @notifClubMemberMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más se han unido a {club}'**
+  String notifClubMemberMany(String name, int others, String club);
+
+  /// No description provided for @alertMessageFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} te ha escrito'**
+  String alertMessageFrom(String name);
+
+  /// No description provided for @alertOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get alertOpen;
+
+  /// No description provided for @prefPushGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Retos de pasatiempos'**
+  String get prefPushGames;
+
+  /// No description provided for @prefInAppAlerts.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos dentro de la app'**
+  String get prefInAppAlerts;
+
+  /// No description provided for @prefInAppAlertsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras usas la app, un aviso discreto cuando alguien interactúa contigo.'**
+  String get prefInAppAlertsHelp;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

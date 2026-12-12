@@ -65,7 +65,7 @@ void main() {
       final convs0 = count(api, 'list_conversations');
       final events = rt.users['u-1']!;
       for (var i = 0; i < 10; i++) {
-        events.add('mensaje');
+        events.add(const UserEvent('conversation'));
         await t.pump(const Duration(milliseconds: 30));
       }
       await settleData(t, frames: 20);

@@ -7,6 +7,8 @@ import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/games/presentation/games_hub_page.dart';
+import 'package:icex_atlas/features/notifications/application/in_app_alerts.dart';
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/settings/data/account_repository.dart';
@@ -46,6 +48,11 @@ class SettingsPage extends ConsumerWidget {
             title: Text(l.settingsBlocked),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('${Routes.settings}/bloqueados'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.extension_outlined),
+            title: Text(l.gamesSettings),
+            onTap: () => showGamesSettingsSheet(context),
           ),
           if (env.feedbackUrl.isNotEmpty)
             ListTile(
@@ -178,6 +185,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       bool? ps,
       bool? pe,
       bool? pn,
+      bool? pj,
       bool? en,
       bool? ed,
       bool? consent,
@@ -186,6 +194,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       pushSocial: ps ?? p!.pushSocial,
       pushEventos: pe ?? p!.pushEventos,
       pushNovedades: pn ?? p!.pushNovedades,
+      pushJuegos: pj ?? p!.pushJuegos,
       emailNovedades: en ?? p!.emailNovedades,
       emailResumenSemanal: ed ?? p!.emailResumenSemanal,
       consentimientoComunicaciones: consent ?? p!.consentimientoComunicaciones,
@@ -218,6 +227,20 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
                   title: Text(l.prefPushNews),
                   value: p.pushNovedades,
                   onChanged: (v) => _save(copy(pn: v)),
+                ),
+                SwitchListTile(
+                  title: Text(l.prefPushGames),
+                  value: p.pushJuegos,
+                  onChanged: (v) => _save(copy(pj: v)),
+                ),
+                const Divider(),
+                Consumer(
+                  builder: (context, ref, _) => SwitchListTile(
+                    title: Text(l.prefInAppAlerts),
+                    subtitle: Text(l.prefInAppAlertsHelp),
+                    value: ref.watch(inAppAlertsEnabledProvider).value ?? true,
+                    onChanged: (v) => ref.read(inAppAlertsEnabledProvider.notifier).set(enabled: v),
+                  ),
                 ),
                 const Divider(),
                 ListTile(

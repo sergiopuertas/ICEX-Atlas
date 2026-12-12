@@ -9,6 +9,10 @@ import 'package:icex_atlas/features/feed/presentation/compose_page.dart';
 import 'package:icex_atlas/features/feed/presentation/home_page.dart';
 import 'package:icex_atlas/features/feed/presentation/news_page.dart';
 import 'package:icex_atlas/features/feed/presentation/post_detail_page.dart';
+import 'package:icex_atlas/features/games/domain/daily_games.dart';
+import 'package:icex_atlas/features/games/presentation/game_page.dart';
+import 'package:icex_atlas/features/games/presentation/games_hub_page.dart';
+import 'package:icex_atlas/features/games/presentation/leaderboard_page.dart';
 import 'package:icex_atlas/features/map/presentation/club_page.dart';
 import 'package:icex_atlas/features/map/presentation/map_page.dart';
 import 'package:icex_atlas/features/messaging/presentation/chat_page.dart';
@@ -45,6 +49,10 @@ abstract final class Routes {
   static const settings = '/ajustes';
   static const editProfile = '/perfil/editar';
   static const compose = '/publicar';
+  static const games = '/pasatiempos';
+  static const gamesRanking = '/pasatiempos/ranking';
+
+  static String game(GameKind kind) => '/pasatiempos/${kind.code}';
 
   static String profile(String slug) => '/perfil/$slug';
   static String chat(String conversationId) => '/mensajes/$conversationId';
@@ -146,6 +154,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.compose,
         builder: (_, s) => ComposePage(initial: s.extra),
+      ),
+      GoRoute(
+        path: Routes.games,
+        builder: (_, _) => const GamesHubPage(),
+        routes: [
+          GoRoute(
+            path: 'ranking',
+            builder: (_, s) =>
+                LeaderboardPage(initialKind: GameKind.parse(s.uri.queryParameters['juego'])),
+          ),
+          GoRoute(
+            path: ':juego',
+            builder: (_, s) => switch (GameKind.parse(s.pathParameters['juego'])) {
+              final kind? => GamePage(kind: kind),
+              null => const GamesHubPage(),
+            },
+          ),
+        ],
       ),
       GoRoute(path: Routes.news, builder: (_, _) => const NewsPage()),
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsPage()),
