@@ -79,6 +79,11 @@ class GamesRepository {
 
   Future<void> clearProgress(String puzzleId) => _delete(_progressKey(puzzleId));
 
+  /// Si el usuario ya vio las instrucciones de este juego en este dispositivo.
+  Future<bool> helpSeen(GameKind kind) async => await _get('games:help-seen:${kind.name}') != null;
+
+  Future<void> markHelpSeen(GameKind kind) => _put('games:help-seen:${kind.name}', const {'v': 1});
+
   Future<void> savePending(GameSubmission s) => _put(_pendingKey(s.puzzleId), s.toJson());
 
   Future<void> clearPending(String puzzleId) => _delete(_pendingKey(puzzleId));

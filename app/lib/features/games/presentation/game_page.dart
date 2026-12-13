@@ -7,6 +7,7 @@ import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/games/application/games_controller.dart';
+import 'package:icex_atlas/features/games/data/games_repository.dart';
 import 'package:icex_atlas/features/games/domain/daily_games.dart';
 import 'package:icex_atlas/features/games/domain/engines/common.dart';
 import 'package:icex_atlas/features/games/presentation/boards/crossword_board.dart';
@@ -79,9 +80,13 @@ class _GamePageState extends ConsumerState<GamePage> {
   late final AppLifecycleListener _lifecycle;
   int _resetCount = 0;
 
+  /// Guardado aparte: en dispose() ya no se puede usar `ref`.
+  late final GamesRepository _repo;
+
   @override
   void initState() {
     super.initState();
+    _repo = ref.read(gamesRepositoryProvider);
     _lifecycle = AppLifecycleListener(
       onHide: () {
         _session?.pause();
@@ -104,12 +109,25 @@ class _GamePageState extends ConsumerState<GamePage> {
     super.dispose();
   }
 
+  /// Último tablero guardado (o el recuperado al entrar), para guardar el reloj aunque no
+  /// se haya movido ficha.
+  Map<String, dynamic>? _lastBoard;
+
   void _flushSave() {
     _saveDebounce?.cancel();
-    final p = _pendingSave;
     final id = _loadedFor;
-    if (p != null && id != null) {
-      unawaited(ref.read(gamesRepositoryProvider).saveProgress(id, p));
+    final session = _session;
+    if (id == null) return;
+    var p = _pendingSave;
+    // Antes solo se guardaba el tiempo al mover ficha: quien entraba, miraba el tablero y
+    // salía volvía a empezar de cero (y podía pensar la solución sin reloj). Ahora el tiempo
+    // jugado se guarda siempre al salir.
+    if (p == null && session != null && !session.finished && !widget.kind.replayable) {
+      p = {'board': ?_lastBoard, 'elapsed_ms': session.elapsed.inMilliseconds};
+    }
+    if (p != null) {
+      if (p['board'] is Map) _lastBoard = Map<String, dynamic>.from(p['board'] as Map);
+      unawaited(_repo.saveProgress(id, p));
       _pendingSave = null;
     }
   }
@@ -122,6 +140,7 @@ class _GamePageState extends ConsumerState<GamePage> {
     final start = Duration(milliseconds: (saved?['elapsed_ms'] as num?)?.toInt() ?? 0);
     setState(() {
       _saved = saved?['board'] is Map ? Map<String, dynamic>.from(saved!['board'] as Map) : null;
+      _lastBoard = _saved;
       _session = GameSession._(
         (state) {
           _pendingSave = state;
@@ -132,6 +151,22 @@ class _GamePageState extends ConsumerState<GamePage> {
         game.kind == GameKind.serpiente ? Duration.zero : start,
       )..start();
     });
+    if (!game.played) await _maybeShowHelp();
+  }
+
+  /// La primera vez que se abre cada juego se explican las reglas, con el reloj parado.
+  Future<void> _maybeShowHelp() async {
+    final repo = _repo;
+    if (await repo.helpSeen(widget.kind) || !mounted) return;
+    await repo.markHelpSeen(widget.kind);
+    if (mounted) await _showHelp();
+  }
+
+  Future<void> _showHelp() async {
+    final s = _session;
+    s?.pause();
+    await showGameHelp(context, widget.kind);
+    if (mounted) s?.start();
   }
 
   Future<void> _finish(DailyGame game, GameSubmission s) async {
@@ -153,6 +188,7 @@ class _GamePageState extends ConsumerState<GamePage> {
     if (!mounted) return;
     setState(() {
       _saved = null;
+      _lastBoard = null;
       _resetCount++;
       _session = GameSession._(_session!._onSave, _session!._onFinish, _session!.elapsed)..start();
     });
@@ -203,19 +239,19 @@ class _GamePageState extends ConsumerState<GamePage> {
                 ),
               ),
             ),
-          PopupMenuButton<String>(
+          IconButton(
             tooltip: l.gamesHelp,
-            icon: const Icon(Icons.more_vert),
-            onSelected: (v) {
-              if (v == 'help') unawaited(showGameHelp(context, widget.kind));
-              if (v == 'reset' && game != null) unawaited(_reset(game));
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'help', child: Text(l.gamesHelp)),
-              if (!done && widget.kind != GameKind.serpiente)
-                PopupMenuItem(value: 'reset', child: Text(l.gamesReset)),
-            ],
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => unawaited(_showHelp()),
           ),
+          if (!done && widget.kind != GameKind.serpiente && game != null)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
+              onSelected: (v) {
+                if (v == 'reset') unawaited(_reset(game));
+              },
+              itemBuilder: (_) => [PopupMenuItem(value: 'reset', child: Text(l.gamesReset))],
+            ),
         ],
       ),
       body: switch (games) {

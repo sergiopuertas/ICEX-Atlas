@@ -133,6 +133,10 @@ void main() {
     testWidgets('se abre ${kind.code} sin errores', (t) async {
       await pumpApp(t, appHarness(gamesApi()), location: '/pasatiempos/${kind.code}');
       expect(t.takeException(), isNull);
+      // La primera vez se explican las reglas; luego quedan a mano en el botón de ayuda.
+      expect(find.text('Entendido'), findsOneWidget);
+      await dismissHelp(t);
+      expect(find.text('Entendido'), findsNothing);
       expect(find.byTooltip('Cómo se juega'), findsOneWidget);
     });
   }
@@ -140,6 +144,7 @@ void main() {
   testWidgets('Sedes: colocar la solución envía el resultado y celebra', (t) async {
     final api = gamesApi();
     await pumpApp(t, appHarness(api), location: '/pasatiempos/sedes');
+    await dismissHelp(t);
     final board = SedesBoard.fromJson(contenido('sedes'));
     final queens = (solucion('sedes')['queens'] as List).cast<int>();
     for (var r = 0; r < queens.length; r++) {
@@ -161,6 +166,7 @@ void main() {
   testWidgets('¿Qué mercado es?: un fallo desvela otra pista y el acierto termina', (t) async {
     final api = gamesApi();
     await pumpApp(t, appHarness(api), location: '/pasatiempos/mercado');
+    await dismissHelp(t);
     final nombre = solucion('mercado')['nombre'] as String;
     final wrong = (contenido('mercado')['opciones'] as List).cast<String>().firstWhere(
       (o) => o != nombre,
@@ -268,4 +274,10 @@ void main() {
       expect(find.text('Javier Martín te reta en Sudoku'), findsNothing);
     });
   });
+}
+
+/// Cierra las instrucciones que salen la primera vez que se abre un juego.
+Future<void> dismissHelp(WidgetTester t) async {
+  await t.tap(find.text('Entendido'));
+  await settleData(t);
 }
