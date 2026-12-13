@@ -7,6 +7,7 @@ import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/profiles/application/profile_controller.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
+import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
 import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
@@ -16,7 +17,6 @@ import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/expandable_text.dart';
 import 'package:icex_atlas/shared/widgets/follow_button.dart';
-import 'package:intl/intl.dart';
 
 /// Perfil propio y ajeno, con la estructura de LinkedIn: portada, avatar superpuesto,
 /// titular, cifras, acciones principales lado a lado, «Acerca de», trayectoria en línea de
@@ -91,7 +91,7 @@ class ProfilePage extends ConsumerWidget {
                   child: Column(
                     children: [
                       for (final (i, e) in value.experiences.indexed)
-                        _ExperienceTile(e, last: i == value.experiences.length - 1),
+                        ExperienceTile(e, last: i == value.experiences.length - 1),
                     ],
                   ),
                 ),
@@ -368,66 +368,4 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Experiencia en línea de tiempo (icono + línea vertical que une los puestos).
-class _ExperienceTile extends StatelessWidget {
-  const _ExperienceTile(this.e, {required this.last});
-
-  final Experience e;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final f = DateFormat('MMM y', 'es');
-    final t = Theme.of(context).textTheme;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: e.isCurrent
-                      ? IcexColors.primary.withValues(alpha: 0.08)
-                      : IcexColors.muted,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.business_center_outlined,
-                  size: 20,
-                  color: e.isCurrent ? IcexColors.primary : IcexColors.mutedForeground,
-                ),
-              ),
-              if (!last)
-                const Expanded(
-                  child: VerticalDivider(width: 40, thickness: 1, color: IcexColors.border),
-                ),
-            ],
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(e.cargo, style: t.titleSmall),
-                  Text(e.empresa, style: t.bodyMedium),
-                  Text(
-                    '${f.format(e.desde)} – ${e.hasta == null ? l.profileCurrent : f.format(e.hasta!)}',
-                    style: t.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'ICEX Alumni';
+  String get appTitle => 'ICEX Atlas';
 
   @override
   String get loginTitle => 'Tu red profesional ICEX';
@@ -81,7 +81,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Comunidad de demostración · Perfiles, publicaciones, oportunidades y conversaciones ficticios.';
 
   @override
-  String get homeTitle => 'Inicio · ICEX Alumni';
+  String get homeTitle => 'Inicio · ICEX Atlas';
 
   @override
   String get followers => 'Seguidores';
@@ -527,6 +527,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get addExperience => 'Añadir experiencia';
+
+  @override
+  String get editExperience => 'Editar experiencia';
+
+  @override
+  String get experienceCurrent => 'Trabajo aquí actualmente';
+
+  @override
+  String get experienceEmpty => 'Añade tus puestos para que otros socios conozcan tu trayectoria.';
+
+  @override
+  String get choose => 'Elegir';
+
+  @override
+  String durationMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationYearsMonths(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years años',
+      one: '1 año',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return '$_temp0 y $_temp1';
+  }
 
   @override
   String get changePhoto => 'Cambiar foto';

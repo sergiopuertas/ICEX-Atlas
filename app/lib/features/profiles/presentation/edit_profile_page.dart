@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/features/profiles/application/profile_controller.dart';
 import 'package:icex_atlas/features/profiles/data/profiles_repository.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
-import 'package:icex_atlas/shared/widgets/dialogs.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Edición del perfil propio (datos, foto y trayectoria).
@@ -58,6 +59,27 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     for (final c in _c.values) {
       c.addListener(_onEdit);
     }
+    unawaited(_loadExperiences());
+  }
+
+  /// `me()` no trae la trayectoria: se pide el perfil completo para que aparezcan los puestos
+  /// ya guardados (antes solo salían al añadir uno nuevo).
+  Future<void> _loadExperiences() async {
+    final me = _me;
+    if (me == null) return;
+    try {
+      final full = await ref.read(profilesRepositoryProvider).getProfile(userId: me.card.userId);
+      if (mounted) setState(() => _me = me.withExperiences(full.experiences));
+    } on Object {
+      // Sin red se queda la lista que hubiera; al guardar un puesto llega la completa.
+    }
+  }
+
+  /// La página del perfil propio sigue en la pila: que muestre la trayectoria nueva al volver.
+  void _experiencesChanged() {
+    final me = _me;
+    if (me != null) ref.invalidate(profileControllerProvider(me.card.slug));
+    unawaited(ref.read(sessionControllerProvider.notifier).refreshMe());
   }
 
   bool _wasDirty = false;
@@ -151,21 +173,23 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     }
   }
 
-  Future<void> _addExperience() async {
+  /// Añade un puesto o edita [initial].
+  Future<void> _editExperience([Experience? initial]) async {
     final l = AppLocalizations.of(context);
-    final e = await showAddExperienceDialog(context);
+    final e = await showExperienceEditor(context, initial: initial);
     if (e == null || !mounted) return;
     try {
       final p = await ref
           .read(profilesRepositoryProvider)
           .upsertExperience(
-            id: ref.read(idGeneratorProvider).next(),
+            id: initial?.id ?? ref.read(idGeneratorProvider).next(),
             empresa: e.empresa,
             cargo: e.cargo,
             desde: e.desde,
+            hasta: e.hasta,
           );
-      if (mounted) setState(() => _me = p);
-      unawaited(ref.read(sessionControllerProvider.notifier).refreshMe());
+      if (mounted) setState(() => _me = _me?.withExperiences(p.experiences) ?? p);
+      _experiencesChanged();
     } on Object catch (err) {
       if (mounted) showSnack(context, ErrorView.messageFor(l, err));
     }
@@ -179,7 +203,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     setState(() => _me = me.withExperiences(me.experiences.where((x) => x.id != e.id).toList()));
     try {
       await ref.read(profilesRepositoryProvider).deleteExperience(e.id);
-      unawaited(ref.read(sessionControllerProvider.notifier).refreshMe());
+      _experiencesChanged();
     } on Object catch (err) {
       if (!mounted) return;
       setState(() => _me = me);
@@ -203,6 +227,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   }
 
   Widget _buildScaffold(BuildContext context, AppLocalizations l, ProfileDetail me) {
+    // Lo más reciente primero, como en el perfil.
+    final experiences = [...me.experiences]..sort((a, b) => b.desde.compareTo(a.desde));
     String? required(String? v) => (v ?? '').trim().isEmpty ? l.requiredField : null;
     Widget field(String key, String label, {int lines = 1, String? Function(String?)? validator}) =>
         Padding(
@@ -282,19 +308,28 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             field('bio', l.fieldBio, lines: 4),
             const SizedBox(height: 8),
             Text(l.profileTrajectory, style: Theme.of(context).textTheme.titleMedium),
-            for (final e in me.experiences)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(e.cargo),
-                subtitle: Text(e.empresa),
+            const SizedBox(height: 12),
+            if (experiences.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(l.experienceEmpty, style: Theme.of(context).textTheme.bodySmall),
+              ),
+            for (final (i, e) in experiences.indexed)
+              ExperienceTile(
+                e,
+                key: ValueKey(e.id),
+                last: i == experiences.length - 1,
+                onTap: () => _editExperience(e),
                 trailing: IconButton(
                   tooltip: l.delete,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => _deleteExperience(e),
                 ),
               ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: _addExperience,
+              key: const Key('exp-add'),
+              onPressed: _editExperience,
               icon: const Icon(Icons.add),
               label: Text(l.addExperience),
             ),

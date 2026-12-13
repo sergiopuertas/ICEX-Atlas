@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appTitle": "ICEX Alumni",
+  "appTitle": "ICEX Atlas",
 
   "loginTitle": "Tu red profesional ICEX",
   "loginSubtitle": "La comunidad privada de becarios y alumni de todas las promociones.",
@@ -27,7 +27,7 @@
 
   "demoBanner": "Comunidad de demostración · Perfiles, publicaciones, oportunidades y conversaciones ficticios.",
 
-  "homeTitle": "Inicio · ICEX Alumni",
+  "homeTitle": "Inicio · ICEX Atlas",
   "followers": "Seguidores",
   "following": "Siguiendo",
   "followersEmpty": "Aún no tiene seguidores.",
@@ -179,6 +179,16 @@
   "fieldFrom": "Desde",
   "fieldTo": "Hasta",
   "addExperience": "Añadir experiencia",
+  "editExperience": "Editar experiencia",
+  "experienceCurrent": "Trabajo aquí actualmente",
+  "experienceEmpty": "Añade tus puestos para que otros socios conozcan tu trayectoria.",
+  "choose": "Elegir",
+  "durationMonths": "{count, plural, =1{1 mes} other{{count} meses}}",
+  "@durationMonths": {"placeholders": {"count": {"type": "int"}}},
+  "durationYears": "{count, plural, =1{1 año} other{{count} años}}",
+  "@durationYears": {"placeholders": {"count": {"type": "int"}}},
+  "durationYearsMonths": "{years, plural, =1{1 año} other{{years} años}} y {months, plural, =1{1 mes} other{{months} meses}}",
+  "@durationYearsMonths": {"placeholders": {"years": {"type": "int"}, "months": {"type": "int"}}},
   "changePhoto": "Cambiar foto",
   "save": "Guardar",
   "saved": "Cambios guardados",

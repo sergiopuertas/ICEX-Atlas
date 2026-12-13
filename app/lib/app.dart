@@ -18,7 +18,7 @@ class AtlasApp extends ConsumerWidget {
       ..watch(presenceProvider)
       ..watch(pushServiceProvider);
     return MaterialApp.router(
-      title: 'ICEX Alumni',
+      title: 'ICEX Atlas',
       debugShowCheckedModeBanner: false,
       theme: IcexTheme.light(),
       routerConfig: ref.watch(appRouterProvider),

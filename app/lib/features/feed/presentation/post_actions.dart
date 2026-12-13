@@ -153,7 +153,7 @@ Future<void> _guard(BuildContext context, AppLocalizations l, Future<void> f) as
 void _shareExternal(Post post) {
   final excerpt = post.texto.length > 280 ? '${post.texto.substring(0, 280)}…' : post.texto;
   unawaited(
-    SharePlus.instance.share(ShareParams(text: '${post.autor.nombre} en ICEX Alumni:\n\n$excerpt')),
+    SharePlus.instance.share(ShareParams(text: '${post.autor.nombre} en ICEX Atlas:\n\n$excerpt')),
   );
 }
 

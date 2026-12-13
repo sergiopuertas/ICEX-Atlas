@@ -95,7 +95,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In es, this message translates to:
-  /// **'ICEX Alumni'**
+  /// **'ICEX Atlas'**
   String get appTitle;
 
   /// No description provided for @loginTitle.
@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTitle.
   ///
   /// In es, this message translates to:
-  /// **'Inicio · ICEX Alumni'**
+  /// **'Inicio · ICEX Atlas'**
   String get homeTitle;
 
   /// No description provided for @followers.
@@ -991,6 +991,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir experiencia'**
   String get addExperience;
+
+  /// No description provided for @editExperience.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar experiencia'**
+  String get editExperience;
+
+  /// No description provided for @experienceCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo aquí actualmente'**
+  String get experienceCurrent;
+
+  /// No description provided for @experienceEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade tus puestos para que otros socios conozcan tu trayectoria.'**
+  String get experienceEmpty;
+
+  /// No description provided for @choose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get choose;
+
+  /// No description provided for @durationMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 mes} other{{count} meses}}'**
+  String durationMonths(int count);
+
+  /// No description provided for @durationYears.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 año} other{{count} años}}'**
+  String durationYears(int count);
+
+  /// No description provided for @durationYearsMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'{years, plural, =1{1 año} other{{years} años}} y {months, plural, =1{1 mes} other{{months} meses}}'**
+  String durationYearsMonths(int years, int months);
 
   /// No description provided for @changePhoto.
   ///
