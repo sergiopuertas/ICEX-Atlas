@@ -45,11 +45,12 @@ jobs:
       - name: Migraciones pendientes (revisar en el log antes de aprobar producción)
         run: supabase db push --remote --dry-run
       - name: Aplicar migraciones
-        run: supabase db push --remote
+        # La CLI 3 pide confirmación y en CI no hay terminal: --yes (la aprobación es el entorno de GitHub).
+        run: supabase db push --remote --yes
       - name: Edge Functions
         run: |
           for fn in orientador orientador-indexer push-dispatcher media-upload account-delete membership-sync; do
-            supabase functions deploy "$fn" --project-ref "$PROJECT_REF"
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --yes
           done
       - name: Configurar el proyecto (Auth, API, Vault, modo de acceso, secretos)
         env:
