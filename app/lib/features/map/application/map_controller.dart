@@ -83,11 +83,32 @@ class ClubController extends _$ClubController {
   @override
   Future<Club> build(String id) => ref.watch(clubsRepositoryProvider).get(id);
 
-  Future<void> toggleMembership() async {
+  /// Unirse (o pedir entrar con [mensaje]) / salir / retirar la solicitud.
+  Future<void> toggleMembership({String? mensaje}) async {
     final c = state.value;
     if (c == null) return;
     final repo = ref.read(clubsRepositoryProvider);
-    state = AsyncData(c.isMember ? await repo.leave(id) : await repo.join(id));
+    final next = c.isMember
+        ? await repo.leave(id)
+        : c.solicitudPendiente
+        ? await repo.cancelRequest(id)
+        : await repo.join(id, mensaje: mensaje);
+    if (!ref.mounted) return;
+    state = AsyncData(next);
+    ref.invalidate(clubsListProvider);
+  }
+
+  Future<void> edit({String? descripcion, bool? requiereAprobacion}) async {
+    final c = await ref
+        .read(clubsRepositoryProvider)
+        .update(id, descripcion: descripcion, requiereAprobacion: requiereAprobacion);
+    if (ref.mounted) state = AsyncData(c);
+  }
+
+  /// Tras aceptar solicitudes o cambiar roles (cambian contadores y admins).
+  Future<void> reload() async {
+    final c = await ref.read(clubsRepositoryProvider).get(id);
+    if (ref.mounted) state = AsyncData(c);
   }
 
   Future<void> toggleRegistration(ClubEvent e) async {
@@ -100,3 +121,15 @@ class ClubController extends _$ClubController {
     state = AsyncData(await repo.get(id));
   }
 }
+
+/// Todos los clubs (búsqueda en el dispositivo: son pocos).
+@riverpod
+Future<List<Club>> clubsList(Ref ref) => ref.watch(clubsRepositoryProvider).list();
+
+@riverpod
+Future<List<ClubRequest>> clubRequests(Ref ref, String clubId) =>
+    ref.watch(clubsRepositoryProvider).requests(clubId);
+
+@riverpod
+Future<List<ClubMember>> clubMembers(Ref ref, String clubId) =>
+    ref.watch(clubsRepositoryProvider).members(clubId);

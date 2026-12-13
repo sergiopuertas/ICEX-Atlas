@@ -650,6 +650,234 @@ abstract class AppLocalizations {
   /// **'No hay eventos programados.'**
   String get clubNoEvents;
 
+  /// No description provided for @clubsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clubes'**
+  String get clubsTitle;
+
+  /// No description provided for @clubsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos locales de alumni: quedadas, afterworks y eventos en tu ciudad.'**
+  String get clubsSubtitle;
+
+  /// No description provided for @clubsSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre, ciudad o país'**
+  String get clubsSearch;
+
+  /// No description provided for @clubsMine.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis clubes'**
+  String get clubsMine;
+
+  /// No description provided for @clubsAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los clubes'**
+  String get clubsAll;
+
+  /// No description provided for @clubsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay clubes. ¡Crea el primero!'**
+  String get clubsEmpty;
+
+  /// No description provided for @clubsNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún club coincide con la búsqueda.'**
+  String get clubsNoResults;
+
+  /// No description provided for @clubCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear club'**
+  String get clubCreate;
+
+  /// No description provided for @clubCreateHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Serás admin del club: aceptarás a quien pida entrar y podrás nombrar a otros admins.'**
+  String get clubCreateHelp;
+
+  /// No description provided for @clubName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del club'**
+  String get clubName;
+
+  /// No description provided for @clubCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get clubCity;
+
+  /// No description provided for @clubCountry.
+  ///
+  /// In es, this message translates to:
+  /// **'País'**
+  String get clubCountry;
+
+  /// No description provided for @clubDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (qué hacéis, cada cuánto quedáis…)'**
+  String get clubDescription;
+
+  /// No description provided for @clubLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación en el mapa'**
+  String get clubLocation;
+
+  /// No description provided for @clubLocationHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el mapa para situar el club.'**
+  String get clubLocationHelp;
+
+  /// No description provided for @clubLocationMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el mapa para situar el club'**
+  String get clubLocationMissing;
+
+  /// No description provided for @clubApproval.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir aprobación para entrar'**
+  String get clubApproval;
+
+  /// No description provided for @clubApprovalHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Un admin acepta cada solicitud. Si lo desactivas, cualquiera entra directamente.'**
+  String get clubApprovalHelp;
+
+  /// No description provided for @clubRequestJoin.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitar unirme'**
+  String get clubRequestJoin;
+
+  /// No description provided for @clubRequestSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud enviada'**
+  String get clubRequestSent;
+
+  /// No description provided for @clubRequestCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar solicitud'**
+  String get clubRequestCancel;
+
+  /// No description provided for @clubRequestMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje para los admins (opcional)'**
+  String get clubRequestMessage;
+
+  /// No description provided for @clubRequestDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir entrar en {club}'**
+  String clubRequestDialogTitle(String club);
+
+  /// No description provided for @clubRequestDialogBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Un admin del club revisará tu solicitud y te avisaremos.'**
+  String get clubRequestDialogBody;
+
+  /// No description provided for @clubSendRequest.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar solicitud'**
+  String get clubSendRequest;
+
+  /// No description provided for @clubYouAreAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Eres admin'**
+  String get clubYouAreAdmin;
+
+  /// No description provided for @clubAdmins.
+  ///
+  /// In es, this message translates to:
+  /// **'Admins'**
+  String get clubAdmins;
+
+  /// No description provided for @clubRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes'**
+  String get clubRequests;
+
+  /// No description provided for @clubRequestsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Solicitudes} =1{1 solicitud} other{{count} solicitudes}}'**
+  String clubRequestsCount(int count);
+
+  /// No description provided for @clubRequestsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay solicitudes pendientes.'**
+  String get clubRequestsEmpty;
+
+  /// No description provided for @clubAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get clubAccept;
+
+  /// No description provided for @clubReject.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazar'**
+  String get clubReject;
+
+  /// No description provided for @clubMembersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros'**
+  String get clubMembersTitle;
+
+  /// No description provided for @clubMakeAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer admin'**
+  String get clubMakeAdmin;
+
+  /// No description provided for @clubRemoveAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar admin'**
+  String get clubRemoveAdmin;
+
+  /// No description provided for @clubEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar club'**
+  String get clubEdit;
+
+  /// No description provided for @clubOpenBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto'**
+  String get clubOpenBadge;
+
+  /// No description provided for @clubApprovalBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Con aprobación'**
+  String get clubApprovalBadge;
+
   /// No description provided for @eventRegister.
   ///
   /// In es, this message translates to:
@@ -3097,6 +3325,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name} y {others} más se han unido a {club}'**
   String notifClubMemberMany(String name, int others, String club);
+
+  /// No description provided for @notifClubRequest.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} quiere entrar en {club}'**
+  String notifClubRequest(String name, String club);
+
+  /// No description provided for @notifClubRequestMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others, plural, =1{1 persona más} other{{others} personas más}} quieren entrar en {club}'**
+  String notifClubRequestMany(String name, int others, String club);
+
+  /// No description provided for @notifClubAccepted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya eres miembro de {club}'**
+  String notifClubAccepted(String club);
 
   /// No description provided for @alertMessageFrom.
   ///

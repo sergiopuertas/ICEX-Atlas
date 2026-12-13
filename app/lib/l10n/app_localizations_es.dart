@@ -340,6 +340,134 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clubNoEvents => 'No hay eventos programados.';
 
   @override
+  String get clubsTitle => 'Clubes';
+
+  @override
+  String get clubsSubtitle =>
+      'Grupos locales de alumni: quedadas, afterworks y eventos en tu ciudad.';
+
+  @override
+  String get clubsSearch => 'Buscar por nombre, ciudad o país';
+
+  @override
+  String get clubsMine => 'Mis clubes';
+
+  @override
+  String get clubsAll => 'Todos los clubes';
+
+  @override
+  String get clubsEmpty => 'Aún no hay clubes. ¡Crea el primero!';
+
+  @override
+  String get clubsNoResults => 'Ningún club coincide con la búsqueda.';
+
+  @override
+  String get clubCreate => 'Crear club';
+
+  @override
+  String get clubCreateHelp =>
+      'Serás admin del club: aceptarás a quien pida entrar y podrás nombrar a otros admins.';
+
+  @override
+  String get clubName => 'Nombre del club';
+
+  @override
+  String get clubCity => 'Ciudad';
+
+  @override
+  String get clubCountry => 'País';
+
+  @override
+  String get clubDescription => 'Descripción (qué hacéis, cada cuánto quedáis…)';
+
+  @override
+  String get clubLocation => 'Ubicación en el mapa';
+
+  @override
+  String get clubLocationHelp => 'Toca el mapa para situar el club.';
+
+  @override
+  String get clubLocationMissing => 'Toca el mapa para situar el club';
+
+  @override
+  String get clubApproval => 'Pedir aprobación para entrar';
+
+  @override
+  String get clubApprovalHelp =>
+      'Un admin acepta cada solicitud. Si lo desactivas, cualquiera entra directamente.';
+
+  @override
+  String get clubRequestJoin => 'Solicitar unirme';
+
+  @override
+  String get clubRequestSent => 'Solicitud enviada';
+
+  @override
+  String get clubRequestCancel => 'Retirar solicitud';
+
+  @override
+  String get clubRequestMessage => 'Mensaje para los admins (opcional)';
+
+  @override
+  String clubRequestDialogTitle(String club) {
+    return 'Pedir entrar en $club';
+  }
+
+  @override
+  String get clubRequestDialogBody => 'Un admin del club revisará tu solicitud y te avisaremos.';
+
+  @override
+  String get clubSendRequest => 'Enviar solicitud';
+
+  @override
+  String get clubYouAreAdmin => 'Eres admin';
+
+  @override
+  String get clubAdmins => 'Admins';
+
+  @override
+  String get clubRequests => 'Solicitudes';
+
+  @override
+  String clubRequestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count solicitudes',
+      one: '1 solicitud',
+      zero: 'Solicitudes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubRequestsEmpty => 'No hay solicitudes pendientes.';
+
+  @override
+  String get clubAccept => 'Aceptar';
+
+  @override
+  String get clubReject => 'Rechazar';
+
+  @override
+  String get clubMembersTitle => 'Miembros';
+
+  @override
+  String get clubMakeAdmin => 'Hacer admin';
+
+  @override
+  String get clubRemoveAdmin => 'Quitar admin';
+
+  @override
+  String get clubEdit => 'Editar club';
+
+  @override
+  String get clubOpenBadge => 'Abierto';
+
+  @override
+  String get clubApprovalBadge => 'Con aprobación';
+
+  @override
   String get eventRegister => 'Inscribirme';
 
   @override
@@ -1806,6 +1934,27 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String notifClubMemberMany(String name, int others, String club) {
     return '$name y $others más se han unido a $club';
+  }
+
+  @override
+  String notifClubRequest(String name, String club) {
+    return '$name quiere entrar en $club';
+  }
+
+  @override
+  String notifClubRequestMany(String name, int others, String club) {
+    String _temp0 = intl.Intl.pluralLogic(
+      others,
+      locale: localeName,
+      other: '$others personas más',
+      one: '1 persona más',
+    );
+    return '$name y $_temp0 quieren entrar en $club';
+  }
+
+  @override
+  String notifClubAccepted(String club) {
+    return 'Ya eres miembro de $club';
   }
 
   @override

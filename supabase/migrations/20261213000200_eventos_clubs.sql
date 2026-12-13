@@ -488,7 +488,8 @@ begin
   for o in select cm.user_id from clubs.club_members cm
             where cm.club_id = new.club_id and cm.rol = 'organizador' loop
     perform notifications.notify(o.user_id, 'club_solicitud', new.user_id,
-      jsonb_build_object('club_id', new.club_id, 'nombre', v_nombre, 'route', '/clubs/' || new.club_id),
+      jsonb_build_object('club_id', new.club_id, 'nombre', v_nombre,
+                         'route', '/clubs/' || new.club_id || '/solicitudes'),
       'club_req:' || new.club_id::text);
   end loop;
   return null;

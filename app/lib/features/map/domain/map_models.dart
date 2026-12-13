@@ -33,6 +33,10 @@ class Club {
     this.descripcion,
     this.miRol,
     this.proximosEventos = const [],
+    this.requiereAprobacion = false,
+    this.solicitudPendiente = false,
+    this.solicitudesCount,
+    this.organizadores = const [],
   });
 
   factory Club.fromJson(Map<String, dynamic> j) => Club(
@@ -48,6 +52,12 @@ class Club {
     proximosEventos: (j['proximos_eventos'] as List? ?? const [])
         .map((e) => ClubEvent.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList(),
+    requiereAprobacion: j['requiere_aprobacion'] as bool? ?? false,
+    solicitudPendiente: j['solicitud_pendiente'] as bool? ?? false,
+    solicitudesCount: (j['solicitudes_count'] as num?)?.toInt(),
+    organizadores: (j['organizadores'] as List? ?? const [])
+        .map((e) => ProfileCard.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList(),
   );
 
   final String id;
@@ -61,8 +71,62 @@ class Club {
   final String? miRol;
   final List<ClubEvent> proximosEventos;
 
+  /// Unirse crea una solicitud que aprueba un admin del club.
+  final bool requiereAprobacion;
+
+  /// La persona que mira ya ha pedido entrar.
+  final bool solicitudPendiente;
+
+  /// Solicitudes por revisar (solo lo reciben los admins del club).
+  final int? solicitudesCount;
+
+  /// Admins del club (rol organizador).
+  final List<ProfileCard> organizadores;
+
   bool get isMember => miRol != null;
+
+  /// Admin del club: acepta solicitudes, nombra admins y edita el club.
+  bool get isAdmin => miRol == 'organizador';
 }
+
+/// Solicitud de entrada a un club.
+class ClubRequest {
+  const ClubRequest({required this.user, required this.createdAt, this.mensaje});
+
+  factory ClubRequest.fromJson(Map<String, dynamic> j) => ClubRequest(
+    user: ProfileCard.fromJson(Map<String, dynamic>.from(j['user'] as Map)),
+    mensaje: j['mensaje'] as String?,
+    createdAt: DateTime.parse(j['created_at'] as String),
+  );
+
+  final ProfileCard user;
+  final String? mensaje;
+  final DateTime createdAt;
+}
+
+/// Miembro de un club con su rol.
+class ClubMember {
+  const ClubMember({required this.user, required this.isAdmin});
+
+  factory ClubMember.fromJson(Map<String, dynamic> j) => ClubMember(
+    user: ProfileCard.fromJson(Map<String, dynamic>.from(j['user'] as Map)),
+    isAdmin: j['rol'] == 'organizador',
+  );
+
+  final ProfileCard user;
+  final bool isAdmin;
+}
+
+/// Datos para crear un club.
+typedef NewClub = ({
+  String nombre,
+  String ciudad,
+  String pais,
+  double lat,
+  double lng,
+  String? descripcion,
+  bool requiereAprobacion,
+});
 
 enum Inscripcion { ninguna, inscrito, listaEspera }
 

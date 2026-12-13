@@ -13,6 +13,8 @@ enum NotificationTipo {
   eventoInscripcion,
   eventoPlaza,
   clubMiembro,
+  clubSolicitud,
+  clubAceptado,
   sistema,
 }
 
@@ -29,6 +31,8 @@ NotificationTipo _parseTipo(String? s) => switch (s) {
   'evento_inscripcion' => NotificationTipo.eventoInscripcion,
   'evento_plaza' => NotificationTipo.eventoPlaza,
   'club_miembro' => NotificationTipo.clubMiembro,
+  'club_solicitud' => NotificationTipo.clubSolicitud,
+  'club_aceptado' => NotificationTipo.clubAceptado,
   _ => NotificationTipo.sistema,
 };
 
