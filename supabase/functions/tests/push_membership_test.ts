@@ -16,6 +16,8 @@ Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', (
   strictEqual(pushRoute('nuevo_seguidor', { route: 'https://malicioso' }), '/notificaciones');
   strictEqual(renderPush('reto_resultado', 'Beto', 1, { juego: 'sedes', supera: true }).body, 'Beto ha superado tu marca en Sedes');
   strictEqual(renderPush('evento_plaza', null, 1, { titulo: 'Afterwork' }).body, 'Ya estás inscrito en «Afterwork»');
+  strictEqual(renderPush('club_solicitud', 'Ana', 1, { nombre: 'Club Lisboa' }).body, 'Ana quiere entrar en el club');
+  strictEqual(renderPush('club_aceptado', null, 1, { nombre: 'Club Lisboa' }).title, 'Club Lisboa');
   strictEqual(renderPush('club_miembro', 'Ana', 2, { nombre: 'Club Lima' }).body, 'Ana y 1 más se han unido al club');
 });
 

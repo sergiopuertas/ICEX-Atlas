@@ -248,6 +248,8 @@ void main() {
     await repo.markRead('c1', 'm2');
     await repo.setCategory('c1', Categoria.networking);
     await repo.heartbeat();
+    await repo.heartbeat(online: false);
+    expect(api.last('heartbeat').params, {'p_online': false});
     expect(
       api.calls.map((c) => c.name),
       containsAll(['mark_read', 'set_conversation_category', 'heartbeat']),
