@@ -173,7 +173,7 @@ final class SuggestionsProvider
   Suggestions create() => Suggestions();
 }
 
-String _$suggestionsHash() => r'586b4cac4dbab02d5a760015d2df468bb7ab8f09';
+String _$suggestionsHash() => r'49da1ba612af28b49a25b60a70f297529d698e48';
 
 abstract class _$Suggestions extends $AsyncNotifier<List<ProfileCard>> {
   FutureOr<List<ProfileCard>> build();

@@ -8,6 +8,7 @@ import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/profiles/application/profile_controller.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
@@ -128,7 +129,6 @@ class _FollowsListState extends ConsumerState<_FollowsList> with AutomaticKeepAl
   Future<void> _toggle(ProfileCard p) async {
     if (!_busy.add(p.userId)) return; // un toque a la vez por persona
     final l = AppLocalizations.of(context);
-    final social = ref.read(socialRepositoryProvider);
     void replace(ProfileCard c) {
       final i = _people.indexWhere((x) => x.userId == c.userId);
       if (i >= 0) setState(() => _people[i] = c);
@@ -136,7 +136,7 @@ class _FollowsListState extends ConsumerState<_FollowsList> with AutomaticKeepAl
 
     replace(p.copyWith(isFollowing: !p.isFollowing)); // optimista
     try {
-      p.isFollowing ? await social.unfollow(p.userId) : await social.follow(p.userId);
+      await ref.read(followSyncProvider.notifier).setFollowing(p.userId, follow: !p.isFollowing);
       // Los números de mi perfil (y del que estoy viendo) han cambiado.
       ref.invalidate(profileControllerProvider(widget.slug));
     } on Object catch (e) {
@@ -178,7 +178,7 @@ class _FollowsListState extends ConsumerState<_FollowsList> with AutomaticKeepAl
                 child: Center(child: CircularProgressIndicator()),
               );
             }
-            final p = _people[i];
+            final p = applyFollow(ref.watch(followSyncProvider), _people[i]);
             return ListTile(
               minTileHeight: 64,
               leading: Avatar.of(p),

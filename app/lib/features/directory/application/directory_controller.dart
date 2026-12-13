@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/features/directory/data/directory_repository.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'directory_controller.g.dart';
@@ -117,22 +118,7 @@ class DirectoryController extends _$DirectoryController {
 
   /// Seguir / dejar de seguir con actualización optimista.
   Future<void> toggleFollow(ProfileCard p) async {
-    final next = !p.isFollowing;
-    _replace(p.copyWith(isFollowing: next));
-    try {
-      final social = ref.read(socialRepositoryProvider);
-      final r = next ? await social.follow(p.userId) : await social.unfollow(p.userId);
-      _replace(p.copyWith(isFollowing: r.isFollowing, seguidoresCount: r.seguidoresCount));
-    } on Object {
-      _replace(p);
-      rethrow;
-    }
+    final shown = applyFollow(ref.read(followSyncProvider), p);
+    await ref.read(followSyncProvider.notifier).setFollowing(p.userId, follow: !shown.isFollowing);
   }
-
-  void _replace(ProfileCard p) => state = state.copyWith(
-    items: [
-      for (final x in state.items)
-        if (x.userId == p.userId) p else x,
-    ],
-  );
 }

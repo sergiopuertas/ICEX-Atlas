@@ -14,6 +14,7 @@ import 'package:icex_atlas/features/games/presentation/games_home_card.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/app_shell.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
@@ -323,7 +324,7 @@ class SuggestionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final p = person;
+    final p = applyFollow(ref.watch(followSyncProvider), person);
     final notifier = ref.read(suggestionsProvider.notifier);
     return SizedBox(
       width: 160,

@@ -5,6 +5,7 @@ import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/features/feed/application/post_interactions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'feed_controller.g.dart';
@@ -164,26 +165,14 @@ class Suggestions extends _$Suggestions {
 
   /// Seguir / dejar de seguir desde la tarjeta de sugerencia (optimista).
   Future<void> toggleFollow(ProfileCard p) async {
-    final next = !p.isFollowing;
-    _replace(p.copyWith(isFollowing: next));
-    try {
-      final social = ref.read(socialRepositoryProvider);
-      next ? await social.follow(p.userId) : await social.unfollow(p.userId);
-    } on Object {
-      if (ref.mounted) _replace(p);
-      rethrow;
-    }
+    final shown = applyFollow(ref.read(followSyncProvider), p);
+    await ref.read(followSyncProvider.notifier).setFollowing(p.userId, follow: !shown.isFollowing);
   }
 
   /// Descartar una sugerencia (solo en este dispositivo, hasta la próxima recarga).
   void dismiss(ProfileCard p) => state = AsyncData([
     for (final x in state.value ?? const <ProfileCard>[])
       if (x.userId != p.userId) x,
-  ]);
-
-  void _replace(ProfileCard p) => state = AsyncData([
-    for (final x in state.value ?? const <ProfileCard>[])
-      if (x.userId == p.userId) p else x,
   ]);
 }
 

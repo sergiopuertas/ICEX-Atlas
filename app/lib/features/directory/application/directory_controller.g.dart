@@ -42,7 +42,7 @@ final class DirectoryControllerProvider
 }
 
 String _$directoryControllerHash() =>
-    r'7f25eaf44fca4c5f455b6560af3de99f3ee1111a';
+    r'9a8e467173de398d7c4edc152bef5c42d1730f7f';
 
 abstract class _$DirectoryController extends $Notifier<DirectoryState> {
   DirectoryState build();

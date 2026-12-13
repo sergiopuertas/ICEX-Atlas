@@ -9,6 +9,7 @@ import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
 import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
@@ -168,7 +169,7 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final c = p.card;
+    final c = applyFollow(ref.watch(followSyncProvider), p.card);
     Widget stat(int n, String label, {String? opens}) {
       final text = Text.rich(
         TextSpan(
