@@ -72,15 +72,10 @@ def auth_config() -> dict:
         "hook_before_user_created_uri": "pg-functions://postgres/identity/before_user_created",
         "hook_custom_access_token_enabled": True,
         "hook_custom_access_token_uri": "pg-functions://postgres/identity/custom_access_token",
-        # Correos en español.
-        "mailer_subjects_confirmation": "Activa tu cuenta de ICEX Atlas",
-        "mailer_templates_confirmation_content": (TEMPLATES / "confirmacion.html").read_text(),
-        "mailer_subjects_recovery": "Elige una contraseña nueva para ICEX Atlas",
-        "mailer_templates_recovery_content": (TEMPLATES / "recuperar.html").read_text(),
-        "mailer_subjects_email_change": "Confirma tu nuevo correo en ICEX Atlas",
-        "mailer_templates_email_change_content": (TEMPLATES / "cambio_email.html").read_text(),
     }
     if opt("SMTP_HOST"):
+        # SMTP propio y correos en español. En el plan gratuito, Supabase solo deja cambiar las
+        # plantillas con SMTP propio; la beta de invitados no envía correos y no los necesita.
         cfg |= {
             "smtp_host": opt("SMTP_HOST"),
             "smtp_port": opt("SMTP_PORT", "587"),
@@ -90,6 +85,12 @@ def auth_config() -> dict:
             "smtp_sender_name": opt("SMTP_SENDER_NAME", "ICEX Atlas"),
             # Con SMTP propio hay que subir el límite explícitamente (si no, sigue en 2/h).
             "rate_limit_email_sent": int(opt("EMAIL_RATE_LIMIT_PER_HOUR", "100")),
+            "mailer_subjects_confirmation": "Activa tu cuenta de ICEX Atlas",
+            "mailer_templates_confirmation_content": (TEMPLATES / "confirmacion.html").read_text(),
+            "mailer_subjects_recovery": "Elige una contraseña nueva para ICEX Atlas",
+            "mailer_templates_recovery_content": (TEMPLATES / "recuperar.html").read_text(),
+            "mailer_subjects_email_change": "Confirma tu nuevo correo en ICEX Atlas",
+            "mailer_templates_email_change_content": (TEMPLATES / "cambio_email.html").read_text(),
         }
     return cfg
 
