@@ -25,7 +25,8 @@ class FakeApiClient implements ApiClient {
 
   Object? _respond(String name, Map<String, dynamic> params) {
     calls.add(Call(name, params));
-    final r = responders[name];
+    // El feed «General» responde como el de «Siguiendo» salvo que el test diga otra cosa.
+    final r = responders[name] ?? (name == 'get_feed_general' ? responders['get_feed'] : null);
     if (r == null) throw StateError('Sin respuesta para $name');
     return r(params);
   }

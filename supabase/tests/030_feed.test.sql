@@ -1,7 +1,7 @@
 -- feed: RLS de posts/comentarios/recomendaciones, novedades, contadores, timeline keyset.
 begin;
 \ir helpers.inc
-select plan(30);
+select plan(34);
 
 select tests.create_member('Autora') as autora \gset
 select tests.create_member('Lectora') as lectora \gset
@@ -84,6 +84,24 @@ select is((with p1 as (select api.get_feed(null, 10) j),
 select ok((with p1 as (select api.get_feed(null, 10) j)
            select (j -> 'items' -> 0 ->> 'created_at')::timestamptz >= (j -> 'items' -> 9 ->> 'created_at')::timestamptz from p1),
   'get_feed: orden cronológico descendente');
+
+-- feed «General»: también lo de quien no sigues
+select tests.authenticate_as(:'extrano');
+select api.create_post('01900000-0000-7000-8000-0000000000e1', 'Hola desde fuera de tu red');
+select tests.authenticate_as(:'lectora');
+select ok(not ((api.get_feed(null, 50) -> 'items') @> '[{"id": "01900000-0000-7000-8000-0000000000e1"}]'::jsonb),
+  'get_feed (Siguiendo): no trae a quien no sigues');
+select ok((api.get_feed_general(null, 50) -> 'items') @> '[{"id": "01900000-0000-7000-8000-0000000000e1"}]'::jsonb,
+  'get_feed_general: trae publicaciones de toda la comunidad');
+select is((with p1 as (select api.get_feed_general(null, 10) j),
+               p2 as (select api.get_feed_general((select j ->> 'next_cursor' from p1), 10) j)
+           select count(*)::int from (
+             select jsonb_array_elements(j -> 'items') ->> 'id' id from p1
+             intersect select jsonb_array_elements(j -> 'items') ->> 'id' from p2) x), 0,
+  'get_feed_general: el cursor no repite elementos');
+select api.block(:'extrano');
+select ok(not ((api.get_feed_general(null, 50) -> 'items') @> '[{"id": "01900000-0000-7000-8000-0000000000e1"}]'::jsonb),
+  'get_feed_general (negativo): sin publicaciones de quien has bloqueado');
 
 select * from finish();
 rollback;

@@ -222,3 +222,6 @@ class FeedPage {
 
   bool get hasMore => nextCursor != null;
 }
+
+/// Las dos pestañas de Inicio.
+enum FeedScope { siguiendo, general }

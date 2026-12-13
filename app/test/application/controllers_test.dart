@@ -185,25 +185,31 @@ void main() {
         'media-upload': (_) => {'path': 'u-1/x.jpg'},
       });
       final c = container(api);
-      final s = await c.read(feedControllerProvider.future);
+      final s = await c.read(feedControllerProvider(FeedScope.siguiendo).future);
       expect(s.posts.map((p) => p.id), ['p1', 'p2']);
       expect(s.destacadas.single.id, 'n1');
 
-      await c.read(feedControllerProvider.notifier).loadMore();
-      expect(c.read(feedControllerProvider).value!.posts.map((p) => p.id), ['p1', 'p2', 'p3']);
-      expect(c.read(feedControllerProvider).value!.hasMore, isFalse);
-      await c.read(feedControllerProvider.notifier).loadMore(); // sin más páginas: no llama
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts.map((p) => p.id), [
+        'p1',
+        'p2',
+        'p3',
+      ]);
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.hasMore, isFalse);
+      await c
+          .read(feedControllerProvider(FeedScope.siguiendo).notifier)
+          .loadMore(); // sin más páginas: no llama
 
       // Recomendar / comentar / borrar viven en el estado compartido (PostOverrides): la
       // misma publicación se ve igual en Inicio, perfil y detalle.
       Post shown(Post p) => c.read(postOverridesProvider).resolve(p)!;
-      final p1 = c.read(feedControllerProvider).value!.posts.first;
+      final p1 = c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts.first;
       await c.read(postOverridesProvider.notifier).toggleRecommend(p1);
       expect(shown(p1).recomendado, isTrue);
       expect(shown(p1).recomendacionesCount, 77);
 
       recommendFails = true;
-      final p2 = c.read(feedControllerProvider).value!.posts[1];
+      final p2 = c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts[1];
       await expectLater(
         c.read(postOverridesProvider.notifier).toggleRecommend(p2),
         throwsA(isA<NetworkFailure>()),
@@ -211,9 +217,9 @@ void main() {
       expect(shown(p2).recomendado, isFalse, reason: 'revertido');
 
       final created = await c
-          .read(feedControllerProvider.notifier)
+          .read(feedControllerProvider(FeedScope.siguiendo).notifier)
           .publish(texto: 'Nuevo', tipo: PostTipo.logro);
-      expect(c.read(feedControllerProvider).value!.posts.first.id, created.id);
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts.first.id, created.id);
       expect(api.last('create_post').params['p_id'], '01900000-0000-7000-8000-000000000001');
       expect(api.last('create_post').params['p_media'], isEmpty);
 
@@ -244,12 +250,12 @@ void main() {
         },
       });
       final c = container(api);
-      await c.read(feedControllerProvider.future);
-      await c.read(feedControllerProvider.notifier).loadMore();
-      await c.read(feedControllerProvider.notifier).loadMore();
-      await c.read(feedControllerProvider.notifier).loadMore();
+      await c.read(feedControllerProvider(FeedScope.siguiendo).future);
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
       expect(calls, 1, reason: 'pausa tras el fallo');
-      expect(c.read(feedControllerProvider).value!.loadingMore, isFalse);
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.loadingMore, isFalse);
     });
 
     test('toques repetidos en Recomendar mientras hay una petición en curso: una sola', () async {
@@ -261,7 +267,7 @@ void main() {
         'recommend': (_) => {'recomendado': true, 'recomendaciones_count': 1},
       });
       final c = container(api);
-      final p1 = (await c.read(feedControllerProvider.future)).posts.single;
+      final p1 = (await c.read(feedControllerProvider(FeedScope.siguiendo).future)).posts.single;
       final n = c.read(postOverridesProvider.notifier);
       await Future.wait([n.toggleRecommend(p1), n.toggleRecommend(p1)]);
       expect(api.calls.where((x) => x.name == 'recommend'), hasLength(1));

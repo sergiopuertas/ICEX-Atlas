@@ -103,6 +103,8 @@
   "mapSubtitle": "{alumni} alumni · {clubs} clubs en esta vista",
   "@mapSubtitle": { "placeholders": { "alumni": { "type": "int" }, "clubs": { "type": "int" } } },
   "mapYou": "Tú",
+  "feedTabGeneral": "General",
+  "feedTabFollowing": "Siguiendo",
   "mapAddCity": "Pon tu ciudad y tu país en el perfil para salir en el mapa.",
   "mapAddCityAction": "Añadir",
   "mapFilters": "Filtros",

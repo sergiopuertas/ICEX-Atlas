@@ -596,6 +596,18 @@ abstract class AppLocalizations {
   /// **'Tú'**
   String get mapYou;
 
+  /// No description provided for @feedTabGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get feedTabGeneral;
+
+  /// No description provided for @feedTabFollowing.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiendo'**
+  String get feedTabFollowing;
+
   /// No description provided for @mapAddCity.
   ///
   /// In es, this message translates to:

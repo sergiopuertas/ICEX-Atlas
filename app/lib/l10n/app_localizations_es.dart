@@ -303,6 +303,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapYou => 'Tú';
 
   @override
+  String get feedTabGeneral => 'General';
+
+  @override
+  String get feedTabFollowing => 'Siguiendo';
+
+  @override
   String get mapAddCity => 'Pon tu ciudad y tu país en el perfil para salir en el mapa.';
 
   @override

@@ -28,7 +28,7 @@ void main() {
     testWidgets('Inicio pide cada dato una sola vez', (t) async {
       final api = fullDemoApi();
       await pumpApp(t, appHarness(api));
-      for (final rpc in ['me', 'get_feed', 'unread_counts']) {
+      for (final rpc in ['me', 'get_feed_general', 'unread_counts']) {
         expect(count(api, rpc), 1, reason: '$rpc duplicada al arrancar');
       }
       // Las sugerencias se piden al llegar a ellas (tras la 3.ª publicación), no al abrir.
@@ -48,7 +48,7 @@ void main() {
       await goTo(t, '/red');
       await goTo(t, '/mensajes');
       await goTo(t, '/');
-      expect(count(api, 'get_feed'), 1);
+      expect(count(api, 'get_feed_general'), 1);
       await goTo(t, '/red');
       expect(count(api, 'search_directory'), 1, reason: 'la Red conserva sus resultados');
     });
@@ -119,6 +119,8 @@ void main() {
       final api = fullDemoApi()
         ..responders['recommend'] = (_) => {'recomendado': true, 'recomendaciones_count': 77};
       await pumpApp(t, appHarness(api));
+      await t.ensureVisible(find.bySemanticsLabel('Recomendar').first);
+      await t.pump();
       var rebuilt = 0;
       debugOnRebuildDirtyWidget = (e, _) {
         if (e.widget is PostCard) rebuilt++;

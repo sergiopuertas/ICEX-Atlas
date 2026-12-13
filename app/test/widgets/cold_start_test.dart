@@ -20,6 +20,7 @@ void main() {
     ) async {
       final api = coldApi();
       await pumpApp(t, appHarness(api));
+      await showFollowingTab(t);
       expect(find.byKey(const Key('cold-start-intro')), findsOneWidget);
       expect(find.text('Sigue a otros alumni para ver aquí sus publicaciones.'), findsNothing);
       expect(find.text('Personas que quizá conozcas'), findsOneWidget);
@@ -47,6 +48,7 @@ void main() {
     testWidgets('feed corto: lo destacado va debajo y sin repetir publicaciones', (t) async {
       final api = coldApi(posts: 2);
       await pumpApp(t, appHarness(api));
+      await showFollowingTab(t);
       expect(find.byKey(const Key('cold-start-intro')), findsNothing);
       await t.scrollUntilVisible(
         find.byKey(const Key('highlights-header')),
@@ -131,4 +133,12 @@ void main() {
       expect(find.byKey(const Key('profile-completion-dismiss')), findsNothing);
     });
   });
+}
+
+/// Lo destacado de la comunidad completa la pestaña «Siguiendo» (la «General» ya lo trae todo).
+Future<void> showFollowingTab(WidgetTester t) async {
+  await t.tap(
+    find.descendant(of: find.byKey(const Key('feed-scope')), matching: find.text('Siguiendo')),
+  );
+  await settleData(t);
 }

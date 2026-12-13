@@ -10,8 +10,21 @@ class FeedRepository {
 
   final ApiClient _api;
 
-  Future<FeedPage> feed({String? cursor, int limit = 20}) async =>
-      FeedPage.fromJson(await _api.rpcJson('get_feed', {'p_cursor': cursor, 'p_limit': limit}));
+  /// [FeedScope.siguiendo]: tú, a quien sigues, tus clubes y las novedades.
+  /// [FeedScope.general]: toda la comunidad.
+  Future<FeedPage> feed({
+    String? cursor,
+    int limit = 20,
+    FeedScope scope = FeedScope.siguiendo,
+  }) async => FeedPage.fromJson(
+    await _api.rpcJson(
+      switch (scope) {
+        FeedScope.siguiendo => 'get_feed',
+        FeedScope.general => 'get_feed_general',
+      },
+      {'p_cursor': cursor, 'p_limit': limit},
+    ),
+  );
 
   /// Lo más interesante de los últimos días de gente a la que aún no sigues (arranque en frío).
   Future<List<Post>> highlights({int limit = 10}) async =>

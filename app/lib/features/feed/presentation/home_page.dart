@@ -59,7 +59,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     listenScrollToTop(ref, AppTab.home, _scroll);
     final l = AppLocalizations.of(context);
-    final feed = ref.watch(feedControllerProvider);
+    final scope = ref.watch(feedScopeSelectionProvider);
+    final provider = feedControllerProvider(scope);
+    final feed = ref.watch(provider);
     final session = ref.watch(sessionControllerProvider);
     final me = session is SignedIn ? session.me : null;
     final showDemo = ref.watch(appEnvProvider).showDemoBanner;
@@ -67,6 +69,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final showCompletion =
         (completion?.worthNudgingOnHome ?? false) &&
         ref.watch(profileCompletionDismissedProvider).value == false;
+    // Feed con poca cosa (sobre todo «Siguiendo» al llegar): se completa con lo destacado.
     final cold = switch (feed) {
       AsyncValue(:final value?) => !value.hasMore && value.posts.length < coldFeedThreshold,
       _ => false,
@@ -89,11 +92,11 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return RefreshIndicator(
       color: IcexColors.primary,
-      onRefresh: () => ref.read(feedControllerProvider.notifier).refresh(),
+      onRefresh: () => ref.read(provider.notifier).refresh(),
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.extentAfter < 800) {
-            ref.read(feedControllerProvider.notifier).loadMore().ignore();
+            ref.read(provider.notifier).loadMore().ignore();
           }
           return false;
         },
@@ -109,6 +112,30 @@ class _HomePageState extends ConsumerState<HomePage> {
                   bottom: Composer(me: me.profile.card, floating: true),
                 ),
               ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: SegmentedButton<FeedScope>(
+                  key: const Key('feed-scope'),
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: FeedScope.general,
+                      icon: const Icon(Icons.public, size: 18),
+                      label: Text(l.feedTabGeneral),
+                    ),
+                    ButtonSegment(
+                      value: FeedScope.siguiendo,
+                      icon: const Icon(Icons.people_outline, size: 18),
+                      label: Text(l.feedTabFollowing),
+                    ),
+                  ],
+                  selected: {scope},
+                  onSelectionChanged: (v) =>
+                      ref.read(feedScopeSelectionProvider.notifier).scope = v.first,
+                ),
+              ),
+            ),
             if (showDemo) const SliverToBoxAdapter(child: DemoBanner()),
             if (showCompletion && completion != null)
               SliverPadding(
@@ -183,10 +210,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               AsyncValue(:final error?) => [
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: ErrorView(
-                    error: error,
-                    onRetry: () => ref.invalidate(feedControllerProvider),
-                  ),
+                  child: ErrorView(error: error, onRetry: () => ref.invalidate(provider)),
                 ),
               ],
               _ => [

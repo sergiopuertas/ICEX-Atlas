@@ -149,7 +149,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       _pendingId ??= ref.read(idGeneratorProvider).next();
       final texto = _text.text.trim();
       await ref
-          .read(feedControllerProvider.notifier)
+          .read(feedControllerProvider(ref.read(feedScopeSelectionProvider)).notifier)
           .publish(
             texto: texto.isEmpty && _isShare ? l.shareDefaultText : texto,
             tipo: _tipo,

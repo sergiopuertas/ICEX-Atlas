@@ -53,19 +53,41 @@ class FeedState {
 /// notificación, y sin pausa un fallo de red se convertía en una ráfaga de reintentos.
 const _retryCooldown = Duration(seconds: 5);
 
-/// Feed de Inicio. Se mantiene vivo mientras dura la sesión (no se recarga ni pierde la
-/// paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al cambiar
-/// de usuario.
+/// Pestaña elegida en Inicio: «General» (toda la comunidad) por defecto.
+@Riverpod(keepAlive: true)
+class FeedScopeSelection extends _$FeedScopeSelection {
+  @override
+  FeedScope build() {
+    ref.watch(sessionUserIdProvider);
+    return FeedScope.general;
+  }
+
+  FeedScope get scope => state;
+
+  set scope(FeedScope value) => state = value;
+}
+
+/// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+/// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+/// cambiar de usuario.
 @Riverpod(keepAlive: true)
 class FeedController extends _$FeedController {
   DateTime? _failedAt;
 
   @override
-  Future<FeedState> build() async {
+  Future<FeedState> build(FeedScope scope) async {
     ref.watch(sessionUserIdProvider);
     _failedAt = null;
-    final page = await ref.watch(feedRepositoryProvider).feed();
+    final page = await ref.watch(feedRepositoryProvider).feed(scope: scope);
     return FeedState(posts: page.items, destacadas: page.destacadas, nextCursor: page.nextCursor);
+  }
+
+  /// Añade arriba una publicación recién creada (desde la otra pestaña).
+  void prepend(Post post) {
+    final s = state.value;
+    if (s != null) {
+      state = AsyncData(s.copyWith(posts: [post, ...s.posts.where((p) => p.id != post.id)]));
+    }
   }
 
   Future<void> loadMore() async {
@@ -75,7 +97,7 @@ class FeedController extends _$FeedController {
     if (failed != null && DateTime.now().difference(failed) < _retryCooldown) return;
     state = AsyncData(s.copyWith(loadingMore: true));
     try {
-      final page = await ref.read(feedRepositoryProvider).feed(cursor: s.nextCursor);
+      final page = await ref.read(feedRepositoryProvider).feed(cursor: s.nextCursor, scope: scope);
       if (!ref.mounted) return;
       _failedAt = null;
       final known = s.posts.map((p) => p.id).toSet();
@@ -130,9 +152,10 @@ class FeedController extends _$FeedController {
             activity: activity,
           );
     if (tipo == PostTipo.novedadOficial) ref.invalidate(newsControllerProvider);
-    final s = state.value;
-    if (s != null) {
-      state = AsyncData(s.copyWith(posts: [post, ...s.posts.where((p) => p.id != post.id)]));
+    prepend(post);
+    for (final other in FeedScope.values) {
+      final p = feedControllerProvider(other);
+      if (other != scope && ref.read(p.exists)) ref.read(p.notifier).prepend(post);
     }
     return post;
   }
