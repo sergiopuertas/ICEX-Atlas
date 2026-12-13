@@ -44,7 +44,10 @@ class GamesHubPage extends ConsumerWidget {
       body: switch (state) {
         AsyncValue(:final value?) => RefreshIndicator(
           color: IcexColors.primary,
-          onRefresh: () => ref.read(gamesControllerProvider.notifier).refresh(),
+          onRefresh: () {
+            ref.invalidate(gamesLeaderboardProvider);
+            return ref.read(gamesControllerProvider.notifier).refresh();
+          },
           child: _HubBody(data: value),
         ),
         AsyncValue(:final error?) => ErrorView(

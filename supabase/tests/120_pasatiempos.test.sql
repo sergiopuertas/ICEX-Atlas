@@ -2,7 +2,7 @@
 -- entre seguidos, retos, misiones discretas y avisos de toda interacción.
 begin;
 \ir helpers.inc
-select plan(60);
+select plan(61);
 
 select tests.create_member('Ana Juega') as ana \gset
 select tests.create_member('Beto Seguido') as beto \gset
@@ -125,6 +125,10 @@ select ok(not (:'dani'::uuid = any (pg_temp.board_ids('sedes'))), 'Ranking (nega
 select is((select (i ->> 'racha')::int from jsonb_array_elements(api.games_leaderboard('sedes') -> 'items') i
             where i -> 'perfil' ->> 'user_id' = :'beto'), 5, 'El ranking muestra la racha');
 select ok(array_length(pg_temp.board_ids(null, 'semana'), 1) = 2, 'Ranking semanal (todos los juegos)');
+select tests.authenticate_as(:'beto');
+select ok(:'ana'::uuid = any (pg_temp.board_ids('sedes')),
+  'Ranking: también sale quien te sigue aunque tú no le sigas (todos ven la misma red)');
+select tests.authenticate_as(:'ana');
 select is((select count(*)::int from games.results where user_id = :'beto'), 1, 'results_read: veo los resultados de quien sigo');
 select is((select count(*)::int from games.results where user_id = :'carla'), 0, 'results_read (negativo): ni de quien no sigo');
 select is((select count(*)::int from games.results where user_id = :'dani'), 0, 'results_read (negativo): ni de quien se oculta');

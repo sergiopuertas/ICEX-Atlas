@@ -86,10 +86,19 @@ class LeaderboardList extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final provider = gamesLeaderboardProvider(kind, period);
     return switch (ref.watch(provider)) {
-      AsyncValue(:final value?) when value.length <= 1 && !value.any((e) => !e.yo) => EmptyState(
-        message: l.gamesRankingEmpty,
-        icon: Icons.emoji_events_outlined,
-      ),
+      AsyncValue(:final value?) when value.length <= 1 && !value.any((e) => !e.yo) =>
+        RefreshIndicator(
+          onRefresh: () => ref.refresh(provider.future),
+          child: LayoutBuilder(
+            builder: (_, c) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: SizedBox(
+                height: c.maxHeight,
+                child: EmptyState(message: l.gamesRankingEmpty, icon: Icons.emoji_events_outlined),
+              ),
+            ),
+          ),
+        ),
       AsyncValue(:final value?) => RefreshIndicator(
         onRefresh: () => ref.refresh(provider.future),
         child: ListView.separated(

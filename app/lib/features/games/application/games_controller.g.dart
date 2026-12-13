@@ -42,7 +42,7 @@ final class GamesControllerProvider
   GamesController create() => GamesController();
 }
 
-String _$gamesControllerHash() => r'8c423ad2aa08594c0220fb3c74453b1f0c41c404';
+String _$gamesControllerHash() => r'eac88faeef583c8b52c62c91e7ea6c0e0b5f200b';
 
 /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
 /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
@@ -66,12 +66,14 @@ abstract class _$GamesController extends $AsyncNotifier<DailyGames> {
   }
 }
 
-/// Ranking entre las personas que sigues (y tú).
+/// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
+/// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
 
 @ProviderFor(gamesLeaderboard)
 final gamesLeaderboardProvider = GamesLeaderboardFamily._();
 
-/// Ranking entre las personas que sigues (y tú).
+/// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
+/// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
 
 final class GamesLeaderboardProvider
     extends
@@ -83,7 +85,8 @@ final class GamesLeaderboardProvider
     with
         $FutureModifier<List<LeaderboardEntry>>,
         $FutureProvider<List<LeaderboardEntry>> {
-  /// Ranking entre las personas que sigues (y tú).
+  /// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
+  /// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
   GamesLeaderboardProvider._({
     required GamesLeaderboardFamily super.from,
     required (GameKind?, LeaderboardPeriod) super.argument,
@@ -128,9 +131,10 @@ final class GamesLeaderboardProvider
   }
 }
 
-String _$gamesLeaderboardHash() => r'029b1100a0f8fb8090fde25924efda9537078eb4';
+String _$gamesLeaderboardHash() => r'94f822eb5791de57240c309083d0c953aa1e1a24';
 
-/// Ranking entre las personas que sigues (y tú).
+/// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
+/// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
 
 final class GamesLeaderboardFamily extends $Family
     with
@@ -147,7 +151,8 @@ final class GamesLeaderboardFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Ranking entre las personas que sigues (y tú).
+  /// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
+  /// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
 
   GamesLeaderboardProvider call(GameKind? kind, LeaderboardPeriod period) =>
       GamesLeaderboardProvider._(argument: (kind, period), from: this);

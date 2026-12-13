@@ -83,6 +83,7 @@ class GamesController extends _$GamesController {
         unawaited(repo.cacheToday(next));
         // Misiones y «quién ha jugado» cambian en el servidor: recarga discreta.
         unawaited(refresh());
+        ref.invalidate(gamesLeaderboardProvider);
       }
       return out;
     } on NetworkFailure {
@@ -128,10 +129,11 @@ class GamesController extends _$GamesController {
   }
 }
 
-/// Ranking entre las personas que sigues (y tú).
+/// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
+/// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
 @riverpod
-Future<List<LeaderboardEntry>> gamesLeaderboard(
-  Ref ref,
-  GameKind? kind,
-  LeaderboardPeriod period,
-) => ref.read(gamesRepositoryProvider).leaderboard(kind: kind, period: period);
+Future<List<LeaderboardEntry>> gamesLeaderboard(Ref ref, GameKind? kind, LeaderboardPeriod period) {
+  final t = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(t.cancel);
+  return ref.read(gamesRepositoryProvider).leaderboard(kind: kind, period: period);
+}
