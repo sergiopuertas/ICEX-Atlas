@@ -12,7 +12,8 @@ part of 'post_interactions.dart';
 @ProviderFor(PostOverrides)
 final postOverridesProvider = PostOverridesProvider._();
 
-final class PostOverridesProvider extends $NotifierProvider<PostOverrides, PostOverridesState> {
+final class PostOverridesProvider
+    extends $NotifierProvider<PostOverrides, PostOverridesState> {
   PostOverridesProvider._()
     : super(
         from: null,
@@ -40,7 +41,7 @@ final class PostOverridesProvider extends $NotifierProvider<PostOverrides, PostO
   }
 }
 
-String _$postOverridesHash() => r'c2ba482823de457fb97f5415ad7ddab1e8998ada';
+String _$postOverridesHash() => r'7aa45370d1c5138d8fa81d76bbdd410cfc8c422d';
 
 abstract class _$PostOverrides extends $Notifier<PostOverridesState> {
   PostOverridesState build();

@@ -183,7 +183,7 @@ final class ClubControllerProvider
   }
 }
 
-String _$clubControllerHash() => r'501ec3df0a82724b2c928f733042bd460727d73f';
+String _$clubControllerHash() => r'9f0b27ca89f80dbe91f0099998eecda748347dcb';
 
 final class ClubControllerFamily extends $Family
     with
