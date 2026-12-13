@@ -17,6 +17,7 @@ import 'package:icex_atlas/features/messaging/application/chat_controller.dart';
 import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 import 'package:icex_atlas/features/messaging/domain/messaging.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 
 import '../helpers/fakes.dart';
 
@@ -285,7 +286,7 @@ void main() {
       );
       final list = await c.read(suggestionsProvider.future);
       await c.read(suggestionsProvider.notifier).toggleFollow(list.single);
-      expect(c.read(suggestionsProvider).value!.single.isFollowing, isTrue);
+      expect(applyFollow(c.read(followSyncProvider), list.single).isFollowing, isTrue);
       c.read(suggestionsProvider.notifier).dismiss(list.single);
       expect(c.read(suggestionsProvider).value, isEmpty);
       expect((await c.read(communityStatsProvider.future)).alumni, 6340);
@@ -355,8 +356,9 @@ void main() {
 
     final first = c.read(directoryControllerProvider).items.first;
     await c.read(directoryControllerProvider.notifier).toggleFollow(first);
-    expect(c.read(directoryControllerProvider).items.first.isFollowing, isTrue);
-    expect(c.read(directoryControllerProvider).items.first.seguidoresCount, 5);
+    final synced = applyFollow(c.read(followSyncProvider), first);
+    expect(synced.isFollowing, isTrue);
+    expect(synced.seguidoresCount, first.seguidoresCount + 1);
   });
 
   group('Chat', () {
