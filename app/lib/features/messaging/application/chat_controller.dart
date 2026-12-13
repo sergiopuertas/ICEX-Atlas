@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/errors/failure.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/utils/debouncer.dart';
 import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 import 'package:icex_atlas/features/messaging/domain/messaging.dart';
@@ -223,6 +224,7 @@ class ChatController extends _$ChatController {
       categoria: s.isNew ? s.categoria : null,
     );
     if (!ref.mounted) return;
+    ref.read(uiSoundsProvider).play(UiSound.send);
     final now = state.value ?? s;
     state = AsyncData(now.copyWith(messages: mergeMessages(now.messages, [local])));
     await _deliver(id);

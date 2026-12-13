@@ -643,6 +643,8 @@
   "@alertMessageFrom": {"placeholders": {"name": {"type": "String"}}},
   "alertOpen": "Abrir",
   "prefPushGames": "Retos de pasatiempos",
+  "prefSounds": "Sonidos",
+  "prefSoundsHelp": "Al enviar un mensaje, recomendar, apuntarte o terminar un pasatiempo. Respetan el modo silencio.",
   "prefInAppAlerts": "Avisos dentro de la app",
   "prefInAppAlertsHelp": "Mientras usas la app, un aviso discreto cuando alguien interactúa contigo."
 }

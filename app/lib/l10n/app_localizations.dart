@@ -3362,6 +3362,18 @@ abstract class AppLocalizations {
   /// **'Retos de pasatiempos'**
   String get prefPushGames;
 
+  /// No description provided for @prefSounds.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonidos'**
+  String get prefSounds;
+
+  /// No description provided for @prefSoundsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Al enviar un mensaje, recomendar, apuntarte o terminar un pasatiempo. Respetan el modo silencio.'**
+  String get prefSoundsHelp;
+
   /// No description provided for @prefInAppAlerts.
   ///
   /// In es, this message translates to:

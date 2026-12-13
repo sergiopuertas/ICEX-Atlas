@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/db/app_database.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 
@@ -149,6 +150,7 @@ class InAppAlerts extends Notifier<InAppAlert?> {
   void _show(InAppAlert a) {
     if (!_seen.add(a.key)) return;
     state = a;
+    ref.read(uiSoundsProvider).play(UiSound.notify);
   }
 
   void dismiss() => state = null;

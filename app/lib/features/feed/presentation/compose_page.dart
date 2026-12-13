@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/feed/application/feed_controller.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
@@ -157,6 +158,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
             compartidoDe: widget.args.shared?.id,
             activity: _activity,
           );
+      ref.read(uiSoundsProvider).play(UiSound.success);
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (e) {
       if (mounted) {

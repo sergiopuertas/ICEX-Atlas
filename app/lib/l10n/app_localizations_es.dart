@@ -1969,6 +1969,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefPushGames => 'Retos de pasatiempos';
 
   @override
+  String get prefSounds => 'Sonidos';
+
+  @override
+  String get prefSoundsHelp =>
+      'Al enviar un mensaje, recomendar, apuntarte o terminar un pasatiempo. Respetan el modo silencio.';
+
+  @override
   String get prefInAppAlerts => 'Avisos dentro de la app';
 
   @override

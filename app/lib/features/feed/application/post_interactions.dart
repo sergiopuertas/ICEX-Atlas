@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -47,6 +48,7 @@ class PostOverrides extends _$PostOverrides {
     if (!_inFlight.add(post.id)) return;
     final optimistic = current.toggleRecommendation();
     _put(optimistic);
+    if (optimistic.recomendado) ref.read(uiSoundsProvider).play(UiSound.like);
     try {
       final r = await ref
           .read(feedRepositoryProvider)
@@ -72,6 +74,7 @@ class PostOverrides extends _$PostOverrides {
     try {
       final repo = ref.read(feedRepositoryProvider);
       final fresh = next ? await repo.signup(post.id) : await repo.cancelSignup(post.id);
+      if (next) ref.read(uiSoundsProvider).play(UiSound.success);
       if (ref.mounted) _put(fresh);
     } on Object {
       if (ref.mounted) _put(current);

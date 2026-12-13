@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/games/presentation/games_hub_page.dart';
 import 'package:icex_atlas/features/notifications/application/in_app_alerts.dart';
@@ -240,6 +243,18 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
                     subtitle: Text(l.prefInAppAlertsHelp),
                     value: ref.watch(inAppAlertsEnabledProvider).value ?? true,
                     onChanged: (v) => ref.read(inAppAlertsEnabledProvider.notifier).set(enabled: v),
+                  ),
+                ),
+                Consumer(
+                  builder: (context, ref, _) => SwitchListTile(
+                    key: const Key('pref-sounds'),
+                    title: Text(l.prefSounds),
+                    subtitle: Text(l.prefSoundsHelp),
+                    value: ref.watch(uiSoundsEnabledProvider).value ?? true,
+                    onChanged: (v) {
+                      unawaited(ref.read(uiSoundsEnabledProvider.notifier).set(enabled: v));
+                      if (v) ref.read(uiSoundsProvider).play(UiSound.like);
+                    },
                   ),
                 ),
                 const Divider(),

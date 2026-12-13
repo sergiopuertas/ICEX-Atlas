@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/features/map/data/map_repository.dart';
 import 'package:icex_atlas/features/map/domain/map_models.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
@@ -94,6 +95,7 @@ class ClubController extends _$ClubController {
         ? await repo.cancelRequest(id)
         : await repo.join(id, mensaje: mensaje);
     if (!ref.mounted) return;
+    if (!c.isMember && !c.solicitudPendiente) ref.read(uiSoundsProvider).play(UiSound.success);
     state = AsyncData(next);
     ref.invalidate(clubsListProvider);
   }

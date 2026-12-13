@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/map/application/map_controller.dart';
 import 'package:icex_atlas/features/map/domain/map_models.dart';
@@ -22,6 +23,7 @@ class ClubRequestsPage extends ConsumerWidget {
     Future<void> resolve(ClubRequest r, {required bool accept}) async {
       try {
         await ref.read(clubsRepositoryProvider).resolve(clubId, r.user.userId, accept: accept);
+        if (accept) ref.read(uiSoundsProvider).play(UiSound.success);
         ref
           ..invalidate(clubRequestsProvider(clubId))
           ..invalidate(clubMembersProvider(clubId))

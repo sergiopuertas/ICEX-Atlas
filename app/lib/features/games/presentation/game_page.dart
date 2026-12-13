@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/games/application/games_controller.dart';
 import 'package:icex_atlas/features/games/domain/daily_games.dart';
@@ -139,6 +140,7 @@ class _GamePageState extends ConsumerState<GamePage> {
     try {
       final out = await ref.read(gamesControllerProvider.notifier).submit(s);
       if (!mounted) return;
+      ref.read(uiSoundsProvider).play(out.completado ? UiSound.win : UiSound.finish);
       if (game.kind == GameKind.serpiente) return; // la serpiente muestra su propio final
       await showCompletionSheet(context, kind: game.kind, outcome: out, submission: s);
     } on Object catch (e) {
