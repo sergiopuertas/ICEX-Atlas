@@ -19,7 +19,19 @@ enum PostTipo {
 
   /// Badge del mockup (las publicaciones generales no llevan badge).
   bool get hasBadge => this != general;
+
+  /// Eventos y ofertas: llevan título, fecha/lugar y admiten inscripción («Me apunto»).
+  bool get isActivity => this == evento || this == oportunidadLaboral;
 }
+
+/// Datos de un evento u oferta al publicarlo.
+typedef ActivityDetails = ({
+  String? titulo,
+  DateTime? fechaInicio,
+  String? lugar,
+  int? plazas,
+  bool inscripcion,
+});
 
 class SharedPost {
   const SharedPost({required this.id, required this.texto, required this.autor});
@@ -52,6 +64,13 @@ class Post {
     this.recomendado = false,
     this.clubId,
     this.compartido,
+    this.mediaDespues = const [],
+    this.fechaInicio,
+    this.lugar,
+    this.plazas,
+    this.inscripcion = false,
+    this.inscritosCount = 0,
+    this.inscrito = false,
   });
 
   factory Post.fromJson(Map<String, dynamic> j) => Post(
@@ -72,6 +91,13 @@ class Post {
     compartido: j['compartido'] == null
         ? null
         : SharedPost.fromJson(Map<String, dynamic>.from(j['compartido'] as Map)),
+    mediaDespues: (j['media_despues'] as List? ?? const []).cast<String>(),
+    fechaInicio: j['fecha_inicio'] == null ? null : DateTime.parse(j['fecha_inicio'] as String),
+    lugar: j['lugar'] as String?,
+    plazas: (j['plazas'] as num?)?.toInt(),
+    inscripcion: j['inscripcion'] as bool? ?? false,
+    inscritosCount: (j['inscritos_count'] as num?)?.toInt() ?? 0,
+    inscrito: j['inscrito'] as bool? ?? false,
   );
 
   final String id;
@@ -90,13 +116,43 @@ class Post {
   final String? clubId;
   final SharedPost? compartido;
 
+  /// Eventos: fotos del «después» (las de [media] son el «antes»).
+  final List<String> mediaDespues;
+  final DateTime? fechaInicio;
+  final String? lugar;
+
+  /// Plazas totales (`null` = sin límite).
+  final int? plazas;
+
+  /// Admite «Me apunto».
+  final bool inscripcion;
+  final int inscritosCount;
+
+  /// La persona que mira está apuntada.
+  final bool inscrito;
+
+  int? get plazasLibres => plazas == null ? null : (plazas! - inscritosCount).clamp(0, plazas!);
+
+  bool get completo => plazasLibres == 0;
+
+  /// El evento ya empezó (no se puede apuntar; sí añadir las fotos del después).
+  bool hasStarted([DateTime? now]) =>
+      fechaInicio != null && fechaInicio!.isBefore(now ?? DateTime.now());
+
   /// Recomendación optimista (se corrige con la respuesta del servidor).
   Post toggleRecommendation() => copyWith(
     recomendado: !recomendado,
     recomendacionesCount: recomendacionesCount + (recomendado ? -1 : 1),
   );
 
-  Post copyWith({bool? recomendado, int? recomendacionesCount, int? comentariosCount}) => Post(
+  Post copyWith({
+    bool? recomendado,
+    int? recomendacionesCount,
+    int? comentariosCount,
+    bool? inscrito,
+    int? inscritosCount,
+    List<String>? mediaDespues,
+  }) => Post(
     id: id,
     tipo: tipo,
     texto: texto,
@@ -112,6 +168,13 @@ class Post {
     recomendado: recomendado ?? this.recomendado,
     clubId: clubId,
     compartido: compartido,
+    mediaDespues: mediaDespues ?? this.mediaDespues,
+    fechaInicio: fechaInicio,
+    lugar: lugar,
+    plazas: plazas,
+    inscripcion: inscripcion,
+    inscritosCount: inscritosCount ?? this.inscritosCount,
+    inscrito: inscrito ?? this.inscrito,
   );
 }
 

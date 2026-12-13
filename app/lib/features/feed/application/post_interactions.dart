@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
@@ -57,6 +59,44 @@ class PostOverrides extends _$PostOverrides {
     } finally {
       _inFlight.remove(post.id);
     }
+  }
+
+  /// «Me apunto» / «Ya no voy». Optimista; el servidor manda la versión buena (plazas).
+  Future<void> toggleSignup(Post post) async {
+    final current = state.updated[post.id] ?? post;
+    if (!_inFlight.add('signup:${post.id}')) return;
+    final next = !current.inscrito;
+    _put(
+      current.copyWith(inscrito: next, inscritosCount: current.inscritosCount + (next ? 1 : -1)),
+    );
+    try {
+      final repo = ref.read(feedRepositoryProvider);
+      final fresh = next ? await repo.signup(post.id) : await repo.cancelSignup(post.id);
+      if (ref.mounted) _put(fresh);
+    } on Object {
+      if (ref.mounted) _put(current);
+      rethrow;
+    } finally {
+      _inFlight.remove('signup:${post.id}');
+    }
+  }
+
+  /// Sube las fotos del «después» y las añade a las que ya hubiera.
+  Future<void> addAfterPhotos(Post post, List<Uint8List> images) async {
+    final current = state.updated[post.id] ?? post;
+    final repo = ref.read(feedRepositoryProvider);
+    final paths = [for (final i in images) await repo.uploadImage(i)];
+    final fresh = await repo.setAfterMedia(post.id, [...current.mediaDespues, ...paths]);
+    if (ref.mounted) _put(fresh);
+  }
+
+  /// Quita una foto del «después».
+  Future<void> removeAfterPhoto(Post post, String path) async {
+    final current = state.updated[post.id] ?? post;
+    final fresh = await ref
+        .read(feedRepositoryProvider)
+        .setAfterMedia(post.id, current.mediaDespues.where((m) => m != path).toList());
+    if (ref.mounted) _put(fresh);
   }
 
   void commentAdded(Post post) {

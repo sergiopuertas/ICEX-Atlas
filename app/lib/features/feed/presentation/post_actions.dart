@@ -14,7 +14,10 @@ import 'package:icex_atlas/features/feed/presentation/compose_page.dart';
 import 'package:icex_atlas/features/feed/presentation/post_card.dart';
 import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
+import 'package:icex_atlas/shared/media/image_processing.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/person_tile.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// PostCard conectada al estado compartido de publicaciones (Inicio, perfil y detalle ven
@@ -52,7 +55,57 @@ class ConnectedPostCard extends ConsumerWidget {
       onComment: onComment ?? () => context.push(Routes.post(p.id)),
       onShare: () => showShareSheet(context, ref, p),
       onMore: () => _showOptions(context, ref, p, isOwn: isOwn),
+      onSignup: () => _guard(context, l, ref.read(postOverridesProvider.notifier).toggleSignup(p)),
+      onShowSignups: () => _showSignups(context, ref, p),
+      onAddAfterPhotos: () => _addAfterPhotos(context, ref, p),
     );
+  }
+
+  Future<void> _showSignups(BuildContext context, WidgetRef ref, Post p) async {
+    final l = AppLocalizations.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (c) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        builder: (c, scroll) => FutureBuilder(
+          future: ref.read(feedRepositoryProvider).signups(p.id),
+          builder: (c, snap) {
+            if (snap.hasError) return ErrorView(error: snap.error!);
+            final people = snap.data;
+            if (people == null) return const LoadingView();
+            return ListView(
+              controller: scroll,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              children: [
+                Text(l.activitySignupsTitle, style: Theme.of(c).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                if (people.isEmpty) Text(l.activitySignupsEmpty),
+                for (final person in people) PersonTile(person),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addAfterPhotos(BuildContext context, WidgetRef ref, Post p) async {
+    final l = AppLocalizations.of(context);
+    final files = await ImagePicker().pickMultiImage(limit: 6, requestFullMetadata: false);
+    if (files.isEmpty || !context.mounted) return;
+    showSnack(context, l.uploading);
+    try {
+      final images = [for (final f in files.take(6)) await normalizeImage(await f.readAsBytes())];
+      await ref.read(postOverridesProvider.notifier).addAfterPhotos(p, images);
+    } on ImageDecodeException {
+      if (context.mounted) showSnack(context, l.imageUnreadable);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, ErrorView.messageFor(l, e));
+    }
   }
 
   Future<void> _showOptions(

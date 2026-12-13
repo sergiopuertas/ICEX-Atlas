@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
@@ -13,6 +12,7 @@ import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/badges.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 /// Cómo se abre el compositor (tipo preseleccionado, abrir la galería, publicación citada).
 class ComposeArgs {
@@ -48,6 +48,13 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   late final _text = TextEditingController(text: widget.args.text);
   late PostTipo _tipo = widget.args.tipo ?? PostTipo.general;
   Uint8List? _image;
+
+  // Eventos, ofertas y novedades de la asociación.
+  final _titulo = TextEditingController();
+  final _lugar = TextEditingController();
+  final _plazas = TextEditingController();
+  DateTime? _fecha;
+  bool _signup = true;
   bool _busy = false;
   String? _pendingId; // reutilizado en reintentos → idempotencia
 
@@ -55,6 +62,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   void initState() {
     super.initState();
     _text.addListener(_onText);
+    _titulo.addListener(_onText);
+    // La cuenta de la asociación publica novedades por defecto (salen a todo el mundo).
+    if (widget.args.tipo == null && !_isShare && _isAssociation) _tipo = PostTipo.novedadOficial;
     if (widget.args.pickImage) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _pickImage());
     }
@@ -65,14 +75,54 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   @override
   void dispose() {
     _text.dispose();
+    _titulo.dispose();
+    _lugar.dispose();
+    _plazas.dispose();
     super.dispose();
   }
 
   bool get _isShare => widget.args.shared != null;
 
-  bool get _dirty => _text.text.trim().isNotEmpty || _image != null;
+  bool get _dirty =>
+      _text.text.trim().isNotEmpty || _titulo.text.trim().isNotEmpty || _image != null;
 
-  bool get _canPublish => !_busy && (_text.text.trim().isNotEmpty || _isShare);
+  /// Eventos, ofertas y novedades llevan título.
+  bool get _needsTitle => !_isShare && (_tipo.isActivity || _tipo == PostTipo.novedadOficial);
+
+  bool get _canPublish {
+    if (_busy) return false;
+    if (_isShare) return true;
+    if (_text.text.trim().isEmpty) return false;
+    if (_needsTitle && _titulo.text.trim().isEmpty) return false;
+    return _tipo != PostTipo.evento || _fecha != null;
+  }
+
+  ActivityDetails? get _activity {
+    if (!_needsTitle) return null;
+    final activity = _tipo.isActivity;
+    return (
+      titulo: _titulo.text.trim(),
+      fechaInicio: activity ? _fecha : null,
+      lugar: activity ? _lugar.text.trim() : null,
+      plazas: activity && _signup ? int.tryParse(_plazas.text.trim()) : null,
+      inscripcion: activity && _signup,
+    );
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final initial = _fecha ?? DateTime(now.year, now.month, now.day + 7, 19);
+    final d = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2),
+    );
+    if (d == null || !mounted) return;
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial));
+    if (!mounted) return;
+    setState(() => _fecha = DateTime(d.year, d.month, d.day, t?.hour ?? 19, t?.minute ?? 0));
+  }
 
   Future<void> _pickImage() async {
     // Giramos según el EXIF, reducimos y recomprimimos en el dispositivo: el servidor quita
@@ -105,6 +155,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
             image: _image,
             id: _pendingId,
             compartidoDe: widget.args.shared?.id,
+            activity: _activity,
           );
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (e) {
@@ -139,7 +190,10 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final tipo in PostTipo.publicables)
+            for (final tipo in [
+              if (_isAssociation) PostTipo.novedadOficial,
+              ...PostTipo.publicables,
+            ])
               ListTile(
                 leading: Icon(PostTypeBadge.describe(tipo).$1, color: IcexColors.primary),
                 title: Text(PostTypeBadge.describe(tipo).$2),
@@ -151,6 +205,82 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       ),
     );
     if (t != null && mounted) setState(() => _tipo = t);
+  }
+
+  List<Widget> _activityFields(AppLocalizations l, TextTheme t) {
+    final activity = _tipo.isActivity;
+    final f = DateFormat("EEE d 'de' MMMM · HH:mm", 'es');
+    return [
+      const SizedBox(height: 12),
+      TextField(
+        key: const Key('composer-title'),
+        controller: _titulo,
+        maxLength: 160,
+        textCapitalization: TextCapitalization.sentences,
+        style: t.titleMedium,
+        decoration: InputDecoration(
+          labelText: switch (_tipo) {
+            PostTipo.evento => l.composeEventTitle,
+            PostTipo.oportunidadLaboral => l.composeOfferTitle,
+            _ => l.composeNewsTitle,
+          },
+        ),
+      ),
+      if (activity) ...[
+        if (_tipo == PostTipo.evento) ...[
+          OutlinedButton.icon(
+            key: const Key('composer-date'),
+            onPressed: _busy ? null : _pickDate,
+            style: OutlinedButton.styleFrom(
+              alignment: Alignment.centerLeft,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.event_outlined),
+            label: Text(_fecha == null ? l.composeEventDate : f.format(_fecha!)),
+          ),
+          const SizedBox(height: 12),
+        ],
+        TextField(
+          key: const Key('composer-place'),
+          controller: _lugar,
+          maxLength: 200,
+          buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: _tipo == PostTipo.evento ? l.composeEventPlace : l.composeOfferPlace,
+            prefixIcon: const Icon(Icons.place_outlined),
+          ),
+        ),
+        SwitchListTile(
+          key: const Key('composer-signup'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.composeAllowSignup),
+          subtitle: Text(
+            _tipo == PostTipo.evento ? l.composeAllowSignupEvent : l.composeAllowSignupOffer,
+          ),
+          value: _signup,
+          onChanged: _busy ? null : (v) => setState(() => _signup = v),
+        ),
+        if (_signup)
+          TextField(
+            key: const Key('composer-seats'),
+            controller: _plazas,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: l.composeSeats,
+              helperText: l.composeSeatsHelp,
+              prefixIcon: const Icon(Icons.event_seat_outlined),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  /// La cuenta de la asociación (rol admin) puede publicar novedades oficiales.
+  bool get _isAssociation {
+    final s = ref.read(sessionControllerProvider);
+    return s is SignedIn && s.me.isAdmin;
   }
 
   @override
@@ -251,6 +381,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                         ),
                       ],
                     ),
+                  if (_needsTitle) ..._activityFields(l, t),
                   TextField(
                     key: const Key('composer-text'),
                     controller: _text,
@@ -264,7 +395,14 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                     keyboardType: TextInputType.multiline,
                     style: t.bodyLarge?.copyWith(fontSize: 17),
                     decoration: InputDecoration(
-                      hintText: _isShare ? l.shareInNetworkHint : l.composeHint,
+                      hintText: _isShare
+                          ? l.shareInNetworkHint
+                          : switch (_tipo) {
+                              PostTipo.evento => l.composeEventHint,
+                              PostTipo.oportunidadLaboral => l.composeOfferHint,
+                              PostTipo.novedadOficial => l.composeNewsHint,
+                              _ => l.composeHint,
+                            },
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,

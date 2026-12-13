@@ -889,6 +889,129 @@ class AppLocalizationsEs extends AppLocalizations {
   String get composeHint => '¿Qué quieres compartir con la comunidad ICEX Alumni?';
 
   @override
+  String get composeEventHint => 'Describe el plan: qué haréis, horario, qué llevar, cómo llegar…';
+
+  @override
+  String get composeOfferHint =>
+      'Describe la oferta: puesto, requisitos, condiciones y cómo aplicar…';
+
+  @override
+  String get composeNewsHint =>
+      'Escribe la novedad de la asociación. La verá todo el mundo en su Inicio y en Novedades.';
+
+  @override
+  String get composeEventTitle => 'Título del evento';
+
+  @override
+  String get composeOfferTitle => 'Puesto u oferta';
+
+  @override
+  String get composeNewsTitle => 'Título de la novedad';
+
+  @override
+  String get composeEventDate => 'Fecha y hora';
+
+  @override
+  String get composeEventPlace => 'Lugar (o «Online»)';
+
+  @override
+  String get composeOfferPlace => 'Ciudad o remoto';
+
+  @override
+  String get composeAllowSignup => 'Permitir apuntarse';
+
+  @override
+  String get composeAllowSignupEvent => 'Los socios pulsan «Me apunto» y tú ves la lista.';
+
+  @override
+  String get composeAllowSignupOffer => 'Los socios muestran interés y tú ves quiénes son.';
+
+  @override
+  String get composeSeats => 'Plazas (opcional)';
+
+  @override
+  String get composeSeatsHelp => 'Déjalo vacío si no hay límite.';
+
+  @override
+  String get activitySignup => 'Me apunto';
+
+  @override
+  String get activityInterest => 'Me interesa';
+
+  @override
+  String get activityGoing => 'Te has apuntado';
+
+  @override
+  String get activityInterested => 'Has mostrado interés';
+
+  @override
+  String get activityNotGoing => 'Ya no voy';
+
+  @override
+  String get activityNotInterested => 'Retirar';
+
+  @override
+  String get activityFull => 'Completo';
+
+  @override
+  String get activityStarted => 'Ya ha empezado';
+
+  @override
+  String activitySignedUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas apuntadas',
+      one: '1 persona apuntada',
+      zero: 'Nadie apuntado todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activitySeatsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Quedan $left plazas',
+      one: 'Queda 1 plaza',
+      zero: 'Sin plazas libres',
+    );
+    return '$_temp0 de $total';
+  }
+
+  @override
+  String activitySeeSignups(int count) {
+    return 'Ver inscritos ($count)';
+  }
+
+  @override
+  String get activitySignupsTitle => 'Inscritos';
+
+  @override
+  String get activitySignupsEmpty => 'Todavía no se ha apuntado nadie.';
+
+  @override
+  String get afterPhotosTitle => 'Fotos del después';
+
+  @override
+  String get uploading => 'Subiendo fotos…';
+
+  @override
+  String get afterPhotosAdd => 'Añadir fotos del después';
+
+  @override
+  String afterPhotosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos del después',
+      one: '1 foto del después',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get composeDiscardTitle => '¿Descartar la publicación?';
 
   @override

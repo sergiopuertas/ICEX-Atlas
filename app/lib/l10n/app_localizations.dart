@@ -1592,6 +1592,192 @@ abstract class AppLocalizations {
   /// **'¿Qué quieres compartir con la comunidad ICEX Alumni?'**
   String get composeHint;
 
+  /// No description provided for @composeEventHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Describe el plan: qué haréis, horario, qué llevar, cómo llegar…'**
+  String get composeEventHint;
+
+  /// No description provided for @composeOfferHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Describe la oferta: puesto, requisitos, condiciones y cómo aplicar…'**
+  String get composeOfferHint;
+
+  /// No description provided for @composeNewsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la novedad de la asociación. La verá todo el mundo en su Inicio y en Novedades.'**
+  String get composeNewsHint;
+
+  /// No description provided for @composeEventTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título del evento'**
+  String get composeEventTitle;
+
+  /// No description provided for @composeOfferTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Puesto u oferta'**
+  String get composeOfferTitle;
+
+  /// No description provided for @composeNewsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título de la novedad'**
+  String get composeNewsTitle;
+
+  /// No description provided for @composeEventDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha y hora'**
+  String get composeEventDate;
+
+  /// No description provided for @composeEventPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar (o «Online»)'**
+  String get composeEventPlace;
+
+  /// No description provided for @composeOfferPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad o remoto'**
+  String get composeOfferPlace;
+
+  /// No description provided for @composeAllowSignup.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir apuntarse'**
+  String get composeAllowSignup;
+
+  /// No description provided for @composeAllowSignupEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Los socios pulsan «Me apunto» y tú ves la lista.'**
+  String get composeAllowSignupEvent;
+
+  /// No description provided for @composeAllowSignupOffer.
+  ///
+  /// In es, this message translates to:
+  /// **'Los socios muestran interés y tú ves quiénes son.'**
+  String get composeAllowSignupOffer;
+
+  /// No description provided for @composeSeats.
+  ///
+  /// In es, this message translates to:
+  /// **'Plazas (opcional)'**
+  String get composeSeats;
+
+  /// No description provided for @composeSeatsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Déjalo vacío si no hay límite.'**
+  String get composeSeatsHelp;
+
+  /// No description provided for @activitySignup.
+  ///
+  /// In es, this message translates to:
+  /// **'Me apunto'**
+  String get activitySignup;
+
+  /// No description provided for @activityInterest.
+  ///
+  /// In es, this message translates to:
+  /// **'Me interesa'**
+  String get activityInterest;
+
+  /// No description provided for @activityGoing.
+  ///
+  /// In es, this message translates to:
+  /// **'Te has apuntado'**
+  String get activityGoing;
+
+  /// No description provided for @activityInterested.
+  ///
+  /// In es, this message translates to:
+  /// **'Has mostrado interés'**
+  String get activityInterested;
+
+  /// No description provided for @activityNotGoing.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no voy'**
+  String get activityNotGoing;
+
+  /// No description provided for @activityNotInterested.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar'**
+  String get activityNotInterested;
+
+  /// No description provided for @activityFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Completo'**
+  String get activityFull;
+
+  /// No description provided for @activityStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya ha empezado'**
+  String get activityStarted;
+
+  /// No description provided for @activitySignedUp.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nadie apuntado todavía} =1{1 persona apuntada} other{{count} personas apuntadas}}'**
+  String activitySignedUp(int count);
+
+  /// No description provided for @activitySeatsLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{left, plural, =0{Sin plazas libres} =1{Queda 1 plaza} other{Quedan {left} plazas}} de {total}'**
+  String activitySeatsLeft(int left, int total);
+
+  /// No description provided for @activitySeeSignups.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver inscritos ({count})'**
+  String activitySeeSignups(int count);
+
+  /// No description provided for @activitySignupsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscritos'**
+  String get activitySignupsTitle;
+
+  /// No description provided for @activitySignupsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no se ha apuntado nadie.'**
+  String get activitySignupsEmpty;
+
+  /// No description provided for @afterPhotosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos del después'**
+  String get afterPhotosTitle;
+
+  /// No description provided for @uploading.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo fotos…'**
+  String get uploading;
+
+  /// No description provided for @afterPhotosAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir fotos del después'**
+  String get afterPhotosAdd;
+
+  /// No description provided for @afterPhotosCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 foto del después} other{{count} fotos del después}}'**
+  String afterPhotosCount(int count);
+
   /// No description provided for @composeDiscardTitle.
   ///
   /// In es, this message translates to:

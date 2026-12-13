@@ -108,17 +108,27 @@ class FeedController extends _$FeedController {
     Uint8List? image,
     String? compartidoDe,
     String? id,
+    ActivityDetails? activity,
   }) async {
     final repo = ref.read(feedRepositoryProvider);
     final postId = id ?? ref.read(idGeneratorProvider).next();
     final media = image == null ? const <String>[] : [await repo.uploadImage(image)];
-    final post = await repo.create(
-      id: postId,
-      texto: texto,
-      tipo: tipo,
-      media: media,
-      compartidoDe: compartidoDe,
-    );
+    final post = tipo == PostTipo.novedadOficial
+        ? await repo.publishNews(
+            id: postId,
+            titulo: activity?.titulo ?? '',
+            texto: texto,
+            media: media,
+          )
+        : await repo.create(
+            id: postId,
+            texto: texto,
+            tipo: tipo,
+            media: media,
+            compartidoDe: compartidoDe,
+            activity: activity,
+          );
+    if (tipo == PostTipo.novedadOficial) ref.invalidate(newsControllerProvider);
     final s = state.value;
     if (s != null) {
       state = AsyncData(s.copyWith(posts: [post, ...s.posts.where((p) => p.id != post.id)]));
