@@ -181,8 +181,23 @@ class ClubEvent {
   bool get isFull => aforo != null && inscritosCount >= aforo!;
 }
 
+/// Tu propio punto en el mapa: va aparte de los grupos y se pinta con otro icono.
+class MyMapPoint {
+  const MyMapPoint({required this.lat, required this.lng, required this.card});
+
+  factory MyMapPoint.fromJson(Map<String, dynamic> j) => MyMapPoint(
+    lat: (j['lat'] as num).toDouble(),
+    lng: (j['lng'] as num).toDouble(),
+    card: ProfileCard.fromJson(j),
+  );
+
+  final double lat;
+  final double lng;
+  final ProfileCard card;
+}
+
 class MapViewData {
-  const MapViewData({required this.clusters, required this.clubs, required this.total});
+  const MapViewData({required this.clusters, required this.clubs, required this.total, this.me});
 
   factory MapViewData.fromJson(Map<String, dynamic> j) => MapViewData(
     clusters: (j['clusters'] as List? ?? const [])
@@ -192,11 +207,15 @@ class MapViewData {
         .map((e) => Club.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList(),
     total: (j['total'] as num?)?.toInt() ?? 0,
+    me: j['me'] == null ? null : MyMapPoint.fromJson(Map<String, dynamic>.from(j['me'] as Map)),
   );
 
   static const empty = MapViewData(clusters: [], clubs: [], total: 0);
 
   final List<MapCluster> clusters;
   final List<Club> clubs;
+
+  /// Null si aún no tienes ciudad en el perfil (o no se reconoce).
+  final MyMapPoint? me;
   final int total;
 }

@@ -590,6 +590,24 @@ abstract class AppLocalizations {
   /// **'{alumni} alumni · {clubs} clubs en esta vista'**
   String mapSubtitle(int alumni, int clubs);
 
+  /// No description provided for @mapYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get mapYou;
+
+  /// No description provided for @mapAddCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon tu ciudad y tu país en el perfil para salir en el mapa.'**
+  String get mapAddCity;
+
+  /// No description provided for @mapAddCityAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir'**
+  String get mapAddCityAction;
+
   /// No description provided for @mapFilters.
   ///
   /// In es, this message translates to:

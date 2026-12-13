@@ -300,6 +300,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get mapYou => 'Tú';
+
+  @override
+  String get mapAddCity => 'Pon tu ciudad y tu país en el perfil para salir en el mapa.';
+
+  @override
+  String get mapAddCityAction => 'Añadir';
+
+  @override
   String get mapFilters => 'Filtros';
 
   @override

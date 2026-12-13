@@ -45,6 +45,12 @@ class _MapPageState extends ConsumerState<MapPage> {
     final env = ref.watch(appEnvProvider);
     final s = ref.watch(mapViewControllerProvider);
     final maxCount = s.data.clusters.fold<int>(1, (m, c) => c.count > m ? c.count : m);
+    final me = s.data.me;
+    // A zoom de mundo los grupos salen de una rejilla precalculada: tu ficha no se repite.
+    final clusters = [
+      for (final c in s.data.clusters)
+        if (!(c.isSingle && me != null && c.alumni!.userId == me.card.userId)) c,
+    ];
 
     // Fondo rojo oscuro detrás del mapa: sus esquinas redondeadas continúan la cabecera.
     return ColoredBox(
@@ -106,7 +112,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                       ),
                     MarkerLayer(
                       markers: [
-                        for (final c in s.data.clusters)
+                        for (final c in clusters)
                           Marker(
                             point: LatLng(c.lat, c.lng),
                             width: c.isSingle ? 40 : _size(c.count, maxCount),
@@ -142,8 +148,36 @@ class _MapPageState extends ConsumerState<MapPage> {
                                 ),
                               ),
                             ),
+                        if (me != null)
+                          Marker(
+                            key: const Key('map-me'),
+                            point: LatLng(me.lat, me.lng),
+                            width: 64,
+                            height: 64,
+                            child: _MeMarker(
+                              me: me,
+                              onTap: () => context.push(Routes.profile(me.card.slug)),
+                            ),
+                          ),
                       ],
                     ),
+                    if (!s.loading && s.error == null && me == null)
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        top: 12,
+                        child: Card(
+                          key: const Key('map-add-city'),
+                          child: ListTile(
+                            leading: const Icon(Icons.location_off_outlined),
+                            title: Text(l.mapAddCity),
+                            trailing: TextButton(
+                              onPressed: () => context.push(Routes.editProfile),
+                              child: Text(l.mapAddCityAction),
+                            ),
+                          ),
+                        ),
+                      ),
                     RichAttributionWidget(
                       attributions: [
                         TextSourceAttribution(
@@ -211,6 +245,55 @@ class _MapPageState extends ConsumerState<MapPage> {
       },
     ),
   );
+}
+
+/// Tú en el mapa: tu foto con el borde dorado y la etiqueta «Tú».
+class _MeMarker extends StatelessWidget {
+  const _MeMarker({required this.me, required this.onTap});
+
+  final MyMapPoint me;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: l.mapYou,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: IcexColors.accent, width: 3),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+              ),
+              child: Avatar.of(me.card, size: 42),
+            ),
+            const SizedBox(height: 2),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: IcexColors.accent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                l.mapYou,
+                style: const TextStyle(
+                  color: IcexColors.onAccent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ClusterBubble extends StatelessWidget {
