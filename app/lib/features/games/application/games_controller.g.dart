@@ -18,8 +18,7 @@ final gamesControllerProvider = GamesControllerProvider._();
 /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
 /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
 /// los resultados, que se envían en cuanto vuelve la red.
-final class GamesControllerProvider
-    extends $AsyncNotifierProvider<GamesController, DailyGames> {
+final class GamesControllerProvider extends $AsyncNotifierProvider<GamesController, DailyGames> {
   /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
   /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
   /// los resultados, que se envían en cuanto vuelve la red.
@@ -80,9 +79,7 @@ final class GamesLeaderboardProvider
           List<LeaderboardEntry>,
           FutureOr<List<LeaderboardEntry>>
         >
-    with
-        $FutureModifier<List<LeaderboardEntry>>,
-        $FutureProvider<List<LeaderboardEntry>> {
+    with $FutureModifier<List<LeaderboardEntry>>, $FutureProvider<List<LeaderboardEntry>> {
   /// Ranking entre las personas que sigues (y tú).
   GamesLeaderboardProvider._({
     required GamesLeaderboardFamily super.from,
@@ -107,9 +104,8 @@ final class GamesLeaderboardProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<LeaderboardEntry>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  $FutureProviderElement<List<LeaderboardEntry>> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
 
   @override
   FutureOr<List<LeaderboardEntry>> create(Ref ref) {

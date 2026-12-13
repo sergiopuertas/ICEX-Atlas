@@ -583,6 +583,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changePhoto => 'Cambiar foto';
 
   @override
+  String get cropPhotoTitle => 'Ajusta tu foto';
+
+  @override
+  String get cropPhotoHint => 'Pellizca para acercar y arrastra para encuadrar.';
+
+  @override
+  String get usePhoto => 'Usar foto';
+
+  @override
+  String get photoFromGallery => 'Elegir de la galería';
+
+  @override
+  String get photoFromCamera => 'Hacer una foto';
+
+  @override
+  String get imageUnreadable => 'No se pudo leer la imagen. Prueba con otra (JPEG, PNG o WebP).';
+
+  @override
   String get save => 'Guardar';
 
   @override

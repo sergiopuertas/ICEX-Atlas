@@ -1040,6 +1040,42 @@ abstract class AppLocalizations {
   /// **'Cambiar foto'**
   String get changePhoto;
 
+  /// No description provided for @cropPhotoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajusta tu foto'**
+  String get cropPhotoTitle;
+
+  /// No description provided for @cropPhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pellizca para acercar y arrastra para encuadrar.'**
+  String get cropPhotoHint;
+
+  /// No description provided for @usePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar foto'**
+  String get usePhoto;
+
+  /// No description provided for @photoFromGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get photoFromGallery;
+
+  /// No description provided for @photoFromCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer una foto'**
+  String get photoFromCamera;
+
+  /// No description provided for @imageUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la imagen. Prueba con otra (JPEG, PNG o WebP).'**
+  String get imageUnreadable;
+
   /// No description provided for @save.
   ///
   /// In es, this message translates to:

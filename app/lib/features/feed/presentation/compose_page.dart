@@ -8,6 +8,7 @@ import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/feed/application/feed_controller.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
+import 'package:icex_atlas/shared/media/image_processing.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/badges.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
@@ -74,15 +75,19 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   bool get _canPublish => !_busy && (_text.text.trim().isNotEmpty || _isShare);
 
   Future<void> _pickImage() async {
-    // Reducimos y recomprimimos en el dispositivo; el servidor además valida y quita EXIF.
+    // Giramos según el EXIF, reducimos y recomprimimos en el dispositivo: el servidor quita
+    // el EXIF (ubicación) y con él la orientación, y la foto salía de lado.
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      maxWidth: 2048,
-      imageQuality: 85,
+      requestFullMetadata: false,
     );
     if (file == null) return;
-    final bytes = await file.readAsBytes();
-    if (mounted) setState(() => _image = bytes);
+    try {
+      final bytes = await normalizeImage(await file.readAsBytes());
+      if (mounted) setState(() => _image = bytes);
+    } on ImageDecodeException {
+      if (mounted) showSnack(context, AppLocalizations.of(context).imageUnreadable);
+    }
   }
 
   Future<void> _publish() async {

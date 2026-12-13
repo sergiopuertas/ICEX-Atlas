@@ -10,6 +10,8 @@ import 'package:icex_atlas/features/profiles/data/profiles_repository.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
+import 'package:icex_atlas/shared/media/avatar_cropper.dart';
+import 'package:icex_atlas/shared/media/image_processing.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:image_picker/image_picker.dart';
@@ -75,8 +77,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     }
   }
 
-  /// La página del perfil propio sigue en la pila: que muestre la trayectoria nueva al volver.
-  void _experiencesChanged() {
+  /// La página del perfil propio sigue en la pila: que muestre los cambios al volver.
+  void _profileChanged() {
     final me = _me;
     if (me != null) ref.invalidate(profileControllerProvider(me.card.slug));
     unawaited(ref.read(sessionControllerProvider.notifier).refreshMe());
@@ -157,17 +159,41 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
   Future<void> _changePhoto() async {
     final l = AppLocalizations.of(context);
-    final f = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1024,
-      imageQuality: 85,
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l.photoFromGallery),
+              onTap: () => Navigator.pop(c, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(l.photoFromCamera),
+              onTap: () => Navigator.pop(c, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
     );
-    if (f == null) return;
+    if (source == null || !mounted) return;
+    // Sin maxWidth: el selector de Android conserva el EXIF al reducir y la foto salía girada.
+    final f = await ImagePicker().pickImage(source: source, requestFullMetadata: false);
+    if (f == null || !mounted) return;
     try {
-      await ref.read(profilesRepositoryProvider).uploadAvatar(await f.readAsBytes());
-      await ref.read(sessionControllerProvider.notifier).refreshMe();
-      final s = ref.read(sessionControllerProvider);
-      if (mounted && s is SignedIn) setState(() => _me = s.me.profile);
+      final normalized = await normalizeImage(await f.readAsBytes());
+      if (!mounted) return;
+      final cropped = await showAvatarCropper(context, normalized);
+      if (cropped == null || !mounted) return;
+      final p = await ref.read(profilesRepositoryProvider).uploadAvatar(cropped);
+      if (mounted) setState(() => _me = _me?.copyWith(card: p.card) ?? p);
+      _profileChanged();
+    } on ImageDecodeException {
+      if (mounted) showSnack(context, l.imageUnreadable);
     } on Object catch (e) {
       if (mounted) showSnack(context, ErrorView.messageFor(l, e));
     }
@@ -189,7 +215,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             hasta: e.hasta,
           );
       if (mounted) setState(() => _me = _me?.withExperiences(p.experiences) ?? p);
-      _experiencesChanged();
+      _profileChanged();
     } on Object catch (err) {
       if (mounted) showSnack(context, ErrorView.messageFor(l, err));
     }
@@ -203,7 +229,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     setState(() => _me = me.withExperiences(me.experiences.where((x) => x.id != e.id).toList()));
     try {
       await ref.read(profilesRepositoryProvider).deleteExperience(e.id);
-      _experiencesChanged();
+      _profileChanged();
     } on Object catch (err) {
       if (!mounted) return;
       setState(() => _me = me);
