@@ -94,6 +94,25 @@ Fusiona en la rama → *Deploy backend → staging* (solo si hay migraciones o f
 las notas. Antes de enviarla, *Release beta* la prueba en móviles reales (Firebase Test Lab) entrando como
 invitado y borrando el perfil de prueba al terminar.
 
+## Cuenta de la asociación (novedades)
+
+Las novedades de la asociación las publica una cuenta con rol `admin`. Desde esa cuenta, el
+botón de publicar abre directamente «Comunicado de la asociación» (título + texto + foto): la
+publicación sale en el Inicio de todo el mundo y en Novedades.
+
+1. En el móvil que vaya a usar la asociación, entra en la beta con el nombre `ICEX Alumni`.
+2. En Supabase → SQL Editor, ejecuta:
+
+   ```sql
+   update identity.members set role = 'admin'
+    where user_id = (select user_id from profiles.profiles
+                      where nombre = 'ICEX Alumni' order by created_at desc limit 1);
+   ```
+3. Cierra la app del todo y vuelve a abrirla (el rol se lee al arrancar).
+
+Ojo: en la beta de invitados la cuenta vive en ese móvil; si se cierra sesión no se puede
+recuperar y habría que repetir el paso 2 con la nueva.
+
 ## Qué queda fuera
 - **Captcha** en la entrada de invitados. Supabase recomienda Turnstile o hCaptcha con sesiones anónimas. Con
   distribución solo por invitación el límite por IP basta; si se abriera el enlace públicamente, conviene activarlo.
