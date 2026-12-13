@@ -35,15 +35,17 @@ jobs:
           done
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Versión fija: la CLI 3 cambió `db push` (ahora va al Supabase local si no se pasa
+          # --remote) y con «latest» el despliegue se rompió sin cambiar nada en el repositorio.
+          version: 3.6.0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: supabase link --project-ref "$PROJECT_REF"
       - name: Migraciones pendientes (revisar en el log antes de aprobar producción)
-        run: supabase db push --dry-run
+        run: supabase db push --remote --dry-run
       - name: Aplicar migraciones
-        run: supabase db push
+        run: supabase db push --remote
       - name: Edge Functions
         run: |
           for fn in orientador orientador-indexer push-dispatcher media-upload account-delete membership-sync; do
