@@ -76,7 +76,12 @@ say "Emulador Android"
 if [[ -n "$SERIAL" ]]; then
   echo "  ya conectado: $SERIAL"
 else
-  [[ -n "${AVD:-}" ]] || fail "No hay emulador conectado. Indica el AVD: AVD=<nombre> ./scripts/start-local.sh (lista: $EMULATOR -list-avds)"
+  if [[ -z "${AVD:-}" ]]; then
+    unauthorized="$({ "$ADB" devices 2>/dev/null || true; } | awk 'NR>1 && $2=="unauthorized"{print $1}' | head -n1)"
+    [[ -z "$unauthorized" ]] || fail "El móvil $unauthorized está conectado pero sin autorizar: desbloquéalo y acepta «¿Permitir depuración USB?»."
+    fail "No hay emulador ni móvil conectado («adb devices» no ve ninguno). Enchufa el móvil con la depuración USB activada \
+o indica el AVD: AVD=<nombre> ./scripts/start-local.sh (lista: $EMULATOR -list-avds)"
+  fi
   [[ -x "$EMULATOR" ]] || fail "No encuentro el emulador en $EMULATOR (define SDK=<ruta del SDK>)."
   "$EMULATOR" -list-avds 2>/dev/null | grep -qx "$AVD" || fail "No existe el AVD «$AVD». Disponibles: $("$EMULATOR" -list-avds | tr '\n' ' ')"
   AVD_INI="$HOME/.android/avd/$AVD.avd/config.ini"
