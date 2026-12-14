@@ -37,4 +37,21 @@ void main() {
     await settleData(t);
     expect(find.text('Editar perfil'), findsWidgets);
   });
+
+  testWidgets('Mapa: se cambia entre toda la comunidad y mi red', (t) async {
+    final api = fullDemoApi();
+    await pumpApp(t, appHarness(api), location: '/mapa');
+    await settleData(t);
+    expect(find.byKey(const Key('map-scope')), findsOneWidget);
+    expect(find.text('Toda la comunidad'), findsOneWidget);
+    expect(api.last('map_clusters').params['p_red'], isFalse);
+
+    await t.tap(find.text('Mi red'));
+    await settleData(t);
+    expect(api.last('map_clusters').params['p_red'], isTrue);
+
+    await t.tap(find.text('Toda la comunidad'));
+    await settleData(t);
+    expect(api.last('map_clusters').params['p_red'], isFalse);
+  });
 }

@@ -21,6 +21,7 @@ class MapRepository {
     required Bounds bounds,
     Set<Fase>? fases,
     bool includeClubs = true,
+    bool soloRed = false,
   }) async => MapViewData.fromJson(
     await _api.rpcJson('map_clusters', {
       'p_zoom': zoom,
@@ -32,6 +33,7 @@ class MapRepository {
           ? null
           : fases.map((f) => f.code).toList(),
       'p_include_clubs': includeClubs,
+      'p_red': soloRed,
     }),
   );
 

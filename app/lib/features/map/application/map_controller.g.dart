@@ -41,7 +41,7 @@ final class MapViewControllerProvider
   }
 }
 
-String _$mapViewControllerHash() => r'a3e2cb3305532880cf8c697136500a81153be318';
+String _$mapViewControllerHash() => r'94d54d5f6b56a951592f0eeaf7ce96a24c10eec7';
 
 abstract class _$MapViewController extends $Notifier<MapState> {
   MapState build();

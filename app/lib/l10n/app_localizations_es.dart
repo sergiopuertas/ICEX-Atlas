@@ -309,6 +309,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get feedTabFollowing => 'Siguiendo';
 
   @override
+  String get mapScopeAll => 'Toda la comunidad';
+
+  @override
+  String get mapScopeNetwork => 'Mi red';
+
+  @override
   String get mapAddCity => 'Pon tu ciudad y tu país en el perfil para salir en el mapa.';
 
   @override

@@ -61,31 +61,63 @@ class _MapPageState extends ConsumerState<MapPage> {
             title: l.mapTitle,
             subtitle: l.mapSubtitle(s.data.total, s.data.clubs.length),
             showSheetEdge: false,
-            bottom: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: IcexColors.primary,
+            // Una sola fila que se desliza: con texto grande en móviles pequeños, envolver en
+            // varias líneas dejaba sin sitio al mapa.
+            bottom: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                spacing: 8,
+                children: [
+                  // Toda la comunidad o solo tu red (a quien sigues y quien te sigue).
+                  SegmentedButton<bool>(
+                    key: const Key('map-scope'),
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      foregroundColor: Colors.white,
+                      selectedBackgroundColor: Colors.white,
+                      selectedForegroundColor: IcexColors.primary,
+                      side: const BorderSide(color: Colors.white70),
+                    ),
+                    segments: [
+                      ButtonSegment(
+                        value: false,
+                        icon: const Icon(Icons.public),
+                        label: Text(l.mapScopeAll),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        icon: const Icon(Icons.people_outline),
+                        label: Text(l.mapScopeNetwork),
+                      ),
+                    ],
+                    selected: {s.filters.soloRed},
+                    onSelectionChanged: (v) => ref
+                        .read(mapViewControllerProvider.notifier)
+                        .setFilters(s.filters.withRed(value: v.first)),
                   ),
-                  onPressed: () => _showFilters(context),
-                  icon: const Icon(Icons.tune),
-                  label: Text(l.mapFilters),
-                ),
-                // Clubes: lista, unirse y crear (antes solo se llegaba tocando un club del mapa).
-                OutlinedButton.icon(
-                  key: const Key('map-clubs'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white70),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: IcexColors.primary,
+                    ),
+                    onPressed: () => _showFilters(context),
+                    icon: const Icon(Icons.tune),
+                    label: Text(l.mapFilters),
                   ),
-                  onPressed: () => context.push(Routes.clubs),
-                  icon: const Icon(Icons.groups_outlined),
-                  label: Text(l.clubsTitle),
-                ),
-              ],
+                  // Clubes: lista, unirse y crear (antes solo se llegaba tocando un club del mapa).
+                  OutlinedButton.icon(
+                    key: const Key('map-clubs'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white70),
+                    ),
+                    onPressed: () => context.push(Routes.clubs),
+                    icon: const Icon(Icons.groups_outlined),
+                    label: Text(l.clubsTitle),
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(

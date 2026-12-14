@@ -105,6 +105,8 @@
   "mapYou": "Tú",
   "feedTabGeneral": "General",
   "feedTabFollowing": "Siguiendo",
+  "mapScopeAll": "Toda la comunidad",
+  "mapScopeNetwork": "Mi red",
   "mapAddCity": "Pon tu ciudad y tu país en el perfil para salir en el mapa.",
   "mapAddCityAction": "Añadir",
   "mapFilters": "Filtros",

@@ -608,6 +608,18 @@ abstract class AppLocalizations {
   /// **'Siguiendo'**
   String get feedTabFollowing;
 
+  /// No description provided for @mapScopeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la comunidad'**
+  String get mapScopeAll;
+
+  /// No description provided for @mapScopeNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi red'**
+  String get mapScopeNetwork;
+
   /// No description provided for @mapAddCity.
   ///
   /// In es, this message translates to:

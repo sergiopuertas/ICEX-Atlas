@@ -13,17 +13,27 @@ class MapFilters {
   const MapFilters({
     this.fases = const {Fase.fase0, Fase.fase1, Fase.fase2, Fase.activo},
     this.showClubs = true,
+    this.soloRed = false,
   });
 
   final Set<Fase> fases;
   final bool showClubs;
 
-  MapFilters toggle(Fase f) => MapFilters(
-    fases: fases.contains(f) ? ({...fases}..remove(f)) : {...fases, f},
-    showClubs: showClubs,
-  );
+  /// Solo tu red (a quien sigues y quien te sigue) en lugar de toda la comunidad.
+  final bool soloRed;
 
-  MapFilters withClubs({required bool value}) => MapFilters(fases: fases, showClubs: value);
+  MapFilters toggle(Fase f) =>
+      _copy(fases: fases.contains(f) ? ({...fases}..remove(f)) : {...fases, f});
+
+  MapFilters withClubs({required bool value}) => _copy(showClubs: value);
+
+  MapFilters withRed({required bool value}) => _copy(soloRed: value);
+
+  MapFilters _copy({Set<Fase>? fases, bool? showClubs, bool? soloRed}) => MapFilters(
+    fases: fases ?? this.fases,
+    showClubs: showClubs ?? this.showClubs,
+    soloRed: soloRed ?? this.soloRed,
+  );
 }
 
 class MapState {
@@ -67,7 +77,13 @@ class MapViewController extends _$MapViewController {
     try {
       final data = await ref
           .read(mapRepositoryProvider)
-          .clusters(zoom: v.zoom, bounds: v.bounds, fases: f.fases, includeClubs: f.showClubs);
+          .clusters(
+            zoom: v.zoom,
+            bounds: v.bounds,
+            fases: f.fases,
+            includeClubs: f.showClubs,
+            soloRed: f.soloRed,
+          );
       if (gen == _gen) state = MapState(data: data, filters: f);
     } on Object catch (e) {
       if (gen == _gen) state = MapState(data: state.data, filters: f, error: e);

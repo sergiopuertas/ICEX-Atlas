@@ -2,7 +2,7 @@
 -- resultado de pasatiempos avisa a quien juega y a su red (seguidos y seguidores).
 begin;
 \ir helpers.inc
-select plan(8);
+select plan(13);
 
 select tests.create_member('Ana Lee') as ana \gset
 select tests.create_member('Beto Escribe') as beto \gset
@@ -64,6 +64,29 @@ select api.games_submit(:'serpiente', '{"puntos": 9}', 30000);
 select tests.clear_authentication();
 select is((select count(*)::int from realtime.messages where event = 'games.result'), 3,
   'Mejorar la marca vuelve a avisar a toda la red');
+
+-- ------------------------------------------------------- mapa: mi red ---
+-- Ana sigue a Beto y Carla sigue a Ana; Dani no tiene relación con ella. Todos en Oslo.
+select tests.authenticate_as(:'beto');
+select api.update_my_profile(p_lat => 59.91, p_lng => 10.75, p_ciudad => 'Oslo');
+select tests.authenticate_as(:'carla');
+select api.update_my_profile(p_lat => 59.92, p_lng => 10.74, p_ciudad => 'Oslo');
+select tests.authenticate_as(:'dani');
+select api.update_my_profile(p_lat => 59.915, p_lng => 10.76, p_ciudad => 'Oslo');
+select tests.authenticate_as(:'ana');
+select api.update_my_profile(p_lat => 59.91, p_lng => 10.76, p_ciudad => 'Oslo');
+
+create temp table ids_mapa on commit drop as
+select c -> 'alumni' ->> 'user_id' as id
+  from jsonb_array_elements(api.map_clusters(16, 10.6, 59.8, 10.9, 60.0, p_include_clubs => false, p_red => true) -> 'clusters') c;
+select ok(exists (select 1 from ids_mapa where id = :'beto'), 'Mi red: sale a quien sigo');
+select ok(exists (select 1 from ids_mapa where id = :'carla'), 'Mi red: sale quien me sigue');
+select ok(not exists (select 1 from ids_mapa where id = :'dani'), 'Mi red (negativo): no sale quien no es de mi red');
+select is(api.map_clusters(16, 10.6, 59.8, 10.9, 60.0, p_red => true) -> 'me' ->> 'user_id', :'ana',
+  'Mi red: tu propio punto sigue apareciendo');
+select ok((api.map_clusters(16, 10.6, 59.8, 10.9, 60.0) ->> 'total')::int
+          > (api.map_clusters(16, 10.6, 59.8, 10.9, 60.0, p_red => true) ->> 'total')::int,
+  'Toda la comunidad muestra más gente que mi red');
 
 select * from finish();
 rollback;
