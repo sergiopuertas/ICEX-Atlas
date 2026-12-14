@@ -1319,8 +1319,32 @@ abstract class AppLocalizations {
   /// No description provided for @cropPhotoHint.
   ///
   /// In es, this message translates to:
-  /// **'Pellizca para acercar y arrastra para encuadrar.'**
+  /// **'Arrastra para encuadrar y pellizca para acercar.'**
   String get cropPhotoHint;
+
+  /// No description provided for @cropZoom.
+  ///
+  /// In es, this message translates to:
+  /// **'Zoom'**
+  String get cropZoom;
+
+  /// No description provided for @cropStraighten.
+  ///
+  /// In es, this message translates to:
+  /// **'Enderezar'**
+  String get cropStraighten;
+
+  /// No description provided for @cropRotate.
+  ///
+  /// In es, this message translates to:
+  /// **'Girar 90°'**
+  String get cropRotate;
+
+  /// No description provided for @cropReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get cropReset;
 
   /// No description provided for @usePhoto.
   ///

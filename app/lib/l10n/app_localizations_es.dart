@@ -735,7 +735,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cropPhotoTitle => 'Ajusta tu foto';
 
   @override
-  String get cropPhotoHint => 'Pellizca para acercar y arrastra para encuadrar.';
+  String get cropPhotoHint => 'Arrastra para encuadrar y pellizca para acercar.';
+
+  @override
+  String get cropZoom => 'Zoom';
+
+  @override
+  String get cropStraighten => 'Enderezar';
+
+  @override
+  String get cropRotate => 'Girar 90°';
+
+  @override
+  String get cropReset => 'Restablecer';
 
   @override
   String get usePhoto => 'Usar foto';

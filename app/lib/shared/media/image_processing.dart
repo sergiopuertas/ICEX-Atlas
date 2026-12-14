@@ -1,4 +1,5 @@
-import 'dart:ui' show Rect;
+import 'dart:math' as math;
+import 'dart:ui' show Offset, Rect;
 
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
@@ -30,6 +31,46 @@ Future<Uint8List> normalizeImage(Uint8List bytes, {int maxSide = kPostImageMaxSi
 Future<Uint8List> cropSquare(Uint8List bytes, Rect rect, {int side = kAvatarSide}) =>
     compute(_crop, (bytes, rect, side));
 
+/// Recorte del avatar: [side] px de la imagen alrededor de [center], con la imagen girada
+/// [degrees] en sentido horario (girar 90° y enderezar del editor).
+@immutable
+class AvatarCrop {
+  const AvatarCrop({required this.center, required this.side, this.degrees = 0});
+
+  final Offset center;
+  final double side;
+  final double degrees;
+}
+
+/// Aplica [crop] a [bytes] (ya normalizada) y devuelve un JPEG cuadrado de [side] px.
+Future<Uint8List> cropAvatar(Uint8List bytes, AvatarCrop crop, {int side = kAvatarSide}) =>
+    compute(_cropAvatar, (bytes, crop, side));
+
+Uint8List _cropAvatar((Uint8List, AvatarCrop, int) args) {
+  final (bytes, crop, side) = args;
+  var image = _decode(bytes);
+  final w = image.width;
+  final h = image.height;
+  var center = crop.center;
+  final deg = crop.degrees % 360;
+  if (deg != 0) {
+    // Girar alrededor del centro: el lienzo crece y el centro de la imagen pasa a su centro.
+    final r = deg * math.pi / 180;
+    final rel = center - Offset(w / 2, h / 2);
+    image = deg % 90 == 0
+        ? img.copyRotate(image, angle: deg)
+        : img.copyRotate(image, angle: deg, interpolation: img.Interpolation.linear);
+    center =
+        Offset(image.width / 2, image.height / 2) +
+        Offset(
+          rel.dx * math.cos(r) - rel.dy * math.sin(r),
+          rel.dx * math.sin(r) + rel.dy * math.cos(r),
+        );
+  }
+  final rect = Rect.fromCenter(center: center, width: crop.side, height: crop.side);
+  return _cropImage(image, rect, side);
+}
+
 Uint8List _normalize((Uint8List, int) args) {
   final (bytes, maxSide) = args;
   var image = _decode(bytes);
@@ -43,7 +84,10 @@ Uint8List _normalize((Uint8List, int) args) {
 
 Uint8List _crop((Uint8List, Rect, int) args) {
   final (bytes, rect, side) = args;
-  final image = _decode(bytes);
+  return _cropImage(_decode(bytes), rect, side);
+}
+
+Uint8List _cropImage(img.Image image, Rect rect, int side) {
   final x = rect.left.round().clamp(0, image.width - 1);
   final y = rect.top.round().clamp(0, image.height - 1);
   final w = rect.width.round().clamp(1, image.width - x);
