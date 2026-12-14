@@ -130,7 +130,7 @@ else
       fail "El puerto $port está ocupado por otro proceso (¿otro proyecto de Supabase?). Páralo con 'supabase stop --project-id <otro>'."
     fi
   done
-  "${SUPA[@]}" start -x studio,logflare,vector >/tmp/icex-supabase-start.log 2>&1 || {
+  "${SUPA[@]}" start -x studio,logflare,vector,imgproxy >/tmp/icex-supabase-start.log 2>&1 || {
     tail -20 /tmp/icex-supabase-start.log
     fail "supabase start ha fallado (salida completa en /tmp/icex-supabase-start.log)"
   }
