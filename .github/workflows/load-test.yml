@@ -43,19 +43,19 @@ jobs:
       REALTIME: ${{ inputs.realtime }}
       INFORME: carga-informe.md
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Secretos presentes
         run: |
           for v in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF; do
             [ -n "${!v}" ] || { echo "::error::Falta $v en el entorno 'carga' (ver docs/beta.md)"; exit 1; }
           done
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: python3 -m pip install "aiohttp>=3.10,<4"
       - name: Prueba
         run: python3 scripts/load/carga.py ${{ inputs.limpiar && '--limpiar' || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && !inputs.limpiar
         with:
           name: informe-carga-${{ github.run_number }}

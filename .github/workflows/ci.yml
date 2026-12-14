@@ -28,7 +28,7 @@ jobs:
       run:
         working-directory: ${{ matrix.project }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version-file: app/pubspec.yaml   # 3.47.9 (N-1), igual que .fvmrc
@@ -48,7 +48,7 @@ jobs:
         run: python3 ../scripts/coverage_layers.py coverage/lcov.info 80
       - name: Golden diffs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: golden-failures-${{ matrix.project }}
           path: ${{ matrix.project }}/test/goldens/failures/
@@ -62,8 +62,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -100,7 +100,7 @@ jobs:
       run:
         working-directory: supabase/functions
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
@@ -113,17 +113,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
         with:
           version: 3.6.0   # fija: «latest» consulta la API de GitHub y falla por límite de peticiones
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Supabase local
@@ -185,7 +185,7 @@ jobs:
     name: Scripts (shellcheck, pyflakes)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck -S warning scripts/*.sh scripts/lib/*.sh scripts/release/*.sh
       - run: python3 -m pip install pyflakes && python3 -m pyflakes supabase/stress/*.py scripts/deploy/*.py scripts/load/*.py scripts/demo/*.py scripts/games/*.py
 
@@ -193,9 +193,9 @@ jobs:
     name: Sin secretos en el repositorio
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

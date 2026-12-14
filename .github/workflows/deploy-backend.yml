@@ -27,18 +27,18 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Secretos mínimos presentes
         run: |
           for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
             [ -n "${!v}" ] || { echo "::error::Falta el secreto $v en el entorno '${{ inputs.environment }}' (ver docs/beta.md)"; exit 1; }
           done
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           # Versión fija: la CLI 3 cambió `db push` (ahora va al Supabase local si no se pasa
           # --remote) y con «latest» el despliegue se rompió sin cambiar nada en el repositorio.
           version: 3.6.0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: supabase link --project-ref "$PROJECT_REF"
