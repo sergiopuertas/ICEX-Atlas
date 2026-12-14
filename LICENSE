@@ -1,0 +1,62 @@
+ICEX Atlas — Licencia de código visible (todos los derechos reservados)
+
+Copyright © 2026 sergiopuertas (https://github.com/sergiopuertas).
+Todos los derechos reservados.
+
+1. Titularidad
+   El código fuente, la documentación, los diseños, los iconos, los sonidos y
+   demás materiales de este repositorio (el «Software») son propiedad exclusiva
+   del titular indicado arriba y están protegidos por la legislación española e
+   internacional de propiedad intelectual.
+
+2. Lo único que se permite
+   Que el repositorio sea público solo sirve para que pueda consultarse. Se
+   permite únicamente:
+   a) ver y leer el Software en GitHub, y
+   b) hacer un «fork» dentro de GitHub en la medida estrictamente exigida por
+      los Términos de Servicio de GitHub, sin ningún otro uso de esa copia.
+
+3. Lo que no se permite
+   Salvo autorización previa y por escrito del titular, queda prohibido:
+   a) modificar, adaptar, traducir o crear obras derivadas del Software,
+      total o parcialmente;
+   b) vender, alquilar, sublicenciar, comercializar o explotar el Software
+      de cualquier forma, o prestar servicios basados en él, con o sin ánimo
+      de lucro;
+   c) copiar, reproducir, distribuir, publicar o comunicar públicamente el
+      Software fuera de lo previsto en el punto 2;
+   d) compilar, ejecutar, desplegar o publicar el Software, o aplicaciones
+      generadas a partir de él, en tiendas de aplicaciones o servidores;
+   e) usar el Software, o partes de él, para entrenar o mejorar modelos de
+      inteligencia artificial;
+   f) usar los nombres «ICEX Atlas» o «ICEX Alumni», sus logotipos o su
+      identidad visual.
+
+4. Contribuciones
+   Quien envíe una contribución (pull request, parche o similar) cede al
+   titular, con carácter no exclusivo, gratuito, mundial y por todo el tiempo
+   de protección, los derechos necesarios para usarla, modificarla y
+   distribuirla como parte del Software, y declara que tiene derecho a hacerlo.
+
+5. Componentes de terceros
+   Las dependencias de terceros que el Software usa conservan sus propias
+   licencias. Esta licencia no las modifica.
+
+6. Sin garantía
+   El Software se ofrece «tal cual», sin garantía de ningún tipo. El titular no
+   responde de ningún daño derivado de su consulta o uso.
+
+7. Ley aplicable
+   Esta licencia se rige por la ley española. Cualquier controversia se
+   someterá a los juzgados y tribunales que correspondan conforme a derecho.
+
+Para pedir permisos distintos de los anteriores, abre una issue en
+https://github.com/sergiopuertas/icex-atlas o escribe al titular.
+
+---------------------------------------------------------------------------
+English summary (the Spanish text above prevails):
+Source-available, all rights reserved. You may view the code on GitHub and fork
+it only as GitHub's Terms of Service require. Any modification, derivative
+work, sale, commercial or non-commercial exploitation, redistribution,
+deployment, use for AI training, or use of the ICEX Atlas / ICEX Alumni names
+and branding is prohibited without prior written permission. No warranty.

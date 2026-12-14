@@ -1,7 +1,25 @@
 # ICEX Atlas
 
+[![CI](https://github.com/sergiopuertas/icex-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/sergiopuertas/icex-atlas/actions/workflows/ci.yml)
+![Flutter 3.47.9](https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter)
+![Plataformas](https://img.shields.io/badge/plataformas-iOS%20%7C%20Android-lightgrey)
+[![Licencia: todos los derechos reservados](https://img.shields.io/badge/licencia-todos%20los%20derechos%20reservados-red)](LICENSE)
+
 Red social profesional privada de **ICEX Alumni** para iOS y Android. Solo entran socios verificados con su cuenta
 de la web de la asociación.
+
+> **Código visible, no open source.** Este repositorio es público solo para consulta. No se permite modificar,
+> redistribuir, desplegar ni vender el código. Ver [Licencia](#licencia).
+
+## Qué ofrece
+
+- **Feed** con pestañas General y Siguiendo, publicaciones y recomendaciones.
+- **Directorio y mapa** de socios por ciudad, país, sector y promoción, con filtro «Mi red».
+- **Mensajes** en tiempo real con notificaciones push.
+- **Eventos, ofertas y clubes** con inscripción, solicitudes de entrada y administradores.
+- **Pasatiempos** diarios con ranking de tu red.
+- **Orientador**: asistente que responde a tus dudas profesionales y sugiere alumni que pueden ayudarte.
+- **Panel de administración** web, RGPD (exportar y borrar la cuenta) y moderación.
 
 - **App:** Flutter 3.47.9 (N-1, FVM) · Riverpod · go_router · Drift · FCM · Sentry
 - **Backend:** Supabase (PostgreSQL 17 con RLS, Auth OIDC, Realtime, Storage, Edge Functions, pgmq, pg_cron, PostGIS, pg_trgm, pgvector)
@@ -16,6 +34,8 @@ de la web de la asociación.
 | [`docs/beta-invitados.md`](docs/beta-invitados.md) | Beta sin autenticación (entrar solo con un nombre) y cómo publicarla en TestFlight y Google Play / Firebase |
 | [`docs/PARADAS_HUMANAS.md`](docs/PARADAS_HUMANAS.md) | Lo que debe hacer una persona: cuentas, contratos, WordPress, tiendas |
 | [`wordpress/README.md`](wordpress/README.md) | WordPress como proveedor OpenID Connect y endpoint de membresías |
+| [`CHANGELOG.md`](CHANGELOG.md) | Historial de versiones |
+| [`SECURITY.md`](SECURITY.md) | Cómo avisar de una vulnerabilidad |
 
 ## Arranque en local
 
@@ -72,3 +92,18 @@ docs/       arquitectura, decisiones, runbook, paradas humanas
 - No hay secretos en el repositorio. Las plantillas están en `.env.example`, `app/env/example.json` y
   `supabase/functions/.env.local.example`.
 - RLS en todas las tablas (un test lo comprueba) y solo el esquema `api` expuesto.
+- Dependabot vigila las dependencias de Flutter, npm, Fastlane, Docker y GitHub Actions.
+- **¿Has encontrado una vulnerabilidad?** No abras una issue: sigue [`SECURITY.md`](SECURITY.md).
+
+## Contribuir
+
+Los cambios entran por pull request a `main`, con la CI en verde y la revisión de quien figura en
+[`CODEOWNERS`](.github/CODEOWNERS). Usa las plantillas de issue y de PR, y anota los cambios visibles en
+[`CHANGELOG.md`](CHANGELOG.md). Al contribuir aceptas las condiciones del punto 4 de la [licencia](LICENSE).
+
+## Licencia
+
+Copyright © 2026. **Todos los derechos reservados.** El código es visible pero no libre: solo se permite verlo en
+GitHub (y el fork que exigen sus términos de servicio). Modificarlo, crear obras derivadas, redistribuirlo,
+desplegarlo, venderlo o explotarlo de cualquier forma requiere permiso previo por escrito. Las marcas ICEX Atlas e
+ICEX Alumni no se licencian. Texto completo en [`LICENSE`](LICENSE).
