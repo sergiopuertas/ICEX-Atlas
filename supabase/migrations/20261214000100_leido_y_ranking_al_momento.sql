@@ -3,7 +3,8 @@
 --    escucha el canal del usuario) seguía mostrando el chat como no leído al salir.
 -- 2) El ranking de pasatiempos se actualiza al momento: cada resultado nuevo o mejorado avisa
 --    a quien juega y a su red (seguidos y seguidores) por su canal privado.
--- 3) La posición que devuelve games_submit cuenta la misma red que el ranking (seguidos y
+-- 3) Serpiente más rápida: el control antitrampas admite una pieza cada 100 ms (antes 200).
+-- 4) La posición que devuelve games_submit cuenta la misma red que el ranking (seguidos y
 --    seguidores). Antes solo contaba seguidos y no coincidía con la clasificación.
 
 create or replace function api.mark_read(p_conversation uuid, p_message_id uuid)
@@ -118,8 +119,9 @@ begin
       v_completado := true;
     when 'serpiente' then
       v_puntos := coalesce((p_respuesta ->> 'puntos')::int, -1);
-      -- Plausible: como mucho una pieza cada 200 ms y un máximo absoluto.
-      if v_puntos < 0 or v_puntos > 400 or v_puntos * 200 > p_tiempo_ms then
+      -- Plausible: como mucho una pieza cada 100 ms (la serpiente ahora va más rápida) y un
+      -- máximo absoluto.
+      if v_puntos < 0 or v_puntos > 400 or v_puntos * 100 > p_tiempo_ms then
         raise exception 'Partida no válida' using errcode = '22023';
       end if;
       v_completado := true;

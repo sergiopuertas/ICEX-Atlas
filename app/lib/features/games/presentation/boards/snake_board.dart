@@ -88,7 +88,7 @@ class _SnakeBoardViewState extends State<SnakeBoardView> with SingleTickerProvid
       puzzleId: widget.game.id,
       kind: GameKind.serpiente,
       answer: const {},
-      // El servidor exige tiempo mínimo de 1 s y como mucho una pieza cada 200 ms.
+      // El servidor exige tiempo mínimo de 1 s y como mucho una pieza cada 100 ms.
       elapsed: Duration(milliseconds: math.max(1000, played.inMilliseconds)),
       points: _g.score,
     );

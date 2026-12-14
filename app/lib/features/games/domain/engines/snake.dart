@@ -154,6 +154,7 @@ class SnakeGame {
     return false;
   }
 
-  /// Ritmo: empieza tranquilo y acelera con cada pieza (mínimo 90 ms por paso).
-  Duration get interval => Duration(milliseconds: math.max(90, 180 - score * 4));
+  /// Ritmo: empieza ágil y acelera con cada pieza (mínimo 75 ms por paso). Antes empezaba en
+  /// 180 ms y bajaba 4 ms por pieza: resultaba demasiado fácil.
+  Duration get interval => Duration(milliseconds: math.max(75, 150 - score * 6));
 }

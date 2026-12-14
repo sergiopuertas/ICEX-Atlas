@@ -353,7 +353,7 @@ void main() {
       expect(g.body, hasLength(3));
       expect(g.head ~/ g.cols, g.rows - 3);
       expect(g.dir, SnakeDir.up);
-      expect(g.interval, const Duration(milliseconds: 180));
+      expect(g.interval, const Duration(milliseconds: 150));
     });
 
     test('el arranque está despejado en los cuatro mapas', () {
@@ -376,7 +376,8 @@ void main() {
       expect(g.tick(), isTrue);
       expect(g.score, 1);
       expect(g.body, hasLength(4));
-      expect(g.interval, const Duration(milliseconds: 176));
+      expect(g.interval, const Duration(milliseconds: 144));
+      expect((SnakeGame(cols: 15, rows: 19, seed: 3)..score = 30).interval.inMilliseconds, 75);
       g
         ..turn(SnakeDir.down)
         ..turn(SnakeDir.up)

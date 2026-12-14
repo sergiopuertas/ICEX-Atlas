@@ -69,7 +69,7 @@ void main() {
       expect(d.racha, 4);
       expect(d.byKind(GameKind.sedes)!.played, isTrue);
       expect(d.byKind(GameKind.sedes)!.myResult!.tiempo, const Duration(seconds: 61));
-      expect(d.byKind(GameKind.sedes)!.boardSize, 8);
+      expect(d.byKind(GameKind.sedes)!.boardSize, 9);
       expect(d.byKind(GameKind.sedes)!.followedPlayed, 3);
       expect(d.pendingChallenges.single.from.nombre, 'Javier Martín');
       expect(d.missions.first.ratio, closeTo(1 / 3, 0.001));
@@ -168,8 +168,8 @@ void main() {
       expect(score('mercado', submission('mercado', hints: 1)), 180);
       expect(score('mercado', submission('mercado', hints: 5)), 100);
       expect(score('mercado', submission('mercado', hints: 5, completed: false)), 0);
-      expect(score('memoria', submission('memoria', moves: 8)), 200);
-      expect(score('memoria', submission('memoria', moves: 18)), 150);
+      expect(score('memoria', submission('memoria', moves: 12)), 200);
+      expect(score('memoria', submission('memoria', moves: 22)), 150);
       expect(score('serpiente', submission('serpiente', points: 7, completed: false)), 35);
       expect(score('serpiente', submission('serpiente', points: 99)), 200);
     });
