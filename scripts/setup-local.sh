@@ -70,25 +70,30 @@ select vault.create_secret('http://supabase_kong_${PROJECT_ID}:8000', 'project_u
 select vault.create_secret('${SERVICE_ROLE_KEY}', 'service_role_key')
  where not exists (select 1 from vault.secrets where name = 'service_role_key');
 SQL
-echo "→ Cuentas de acceso rápido para desarrollo (contraseña: atlas-dev-local)"
-psql "${DB_URL}" -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/seed_dev_accounts.sql
-# Comprobación real: entrar como Ana con email y contraseña, igual que hará la app.
-dev_login="$(curl -s --noproxy "*" --max-time 10 -X POST "${API_URL}/auth/v1/token?grant_type=password" \
-  -H "apikey: ${ANON_KEY}" -H 'Content-Type: application/json' \
-  -d '{"email":"ana.ortega@demo.icexalumni.invalid","password":"atlas-dev-local"}')"
-if grep -q '"access_token"' <<<"${dev_login}"; then
-  echo "  ok: Ana entra con email y contraseña"
-elif grep -qi 'email_provider_disabled\|logins are disabled' <<<"${dev_login}"; then
-  echo "✗ El acceso con email está desactivado en tu Supabase local (config.toml se lee solo al arrancar)."
-  echo "  Reinicia: supabase stop && ./scripts/start-local.sh"
-  exit 1
-elif grep -qi 'invalid_credentials\|invalid login' <<<"${dev_login}"; then
-  echo "✗ Las cuentas de desarrollo no existen en esta base (¿base sin datos semilla?)."
-  echo "  Ejecuta: supabase db reset && ./scripts/setup-local.sh"
-  exit 1
+if [ "${VACIA:-0}" = "1" ]; then
+  echo "→ Base vacía (VACIA=1): sin cuentas de desarrollo; se entra como invitado"
+  AUTH_MODE=guest
 else
-  echo "✗ El acceso de desarrollo no funciona: ${dev_login}"
-  exit 1
+  echo "→ Cuentas de acceso rápido para desarrollo (contraseña: atlas-dev-local)"
+  psql "${DB_URL}" -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/seed_dev_accounts.sql
+  # Comprobación real: entrar como Ana con email y contraseña, igual que hará la app.
+  dev_login="$(curl -s --noproxy "*" --max-time 10 -X POST "${API_URL}/auth/v1/token?grant_type=password" \
+    -H "apikey: ${ANON_KEY}" -H 'Content-Type: application/json' \
+    -d '{"email":"ana.ortega@demo.icexalumni.invalid","password":"atlas-dev-local"}')"
+  if grep -q '"access_token"' <<<"${dev_login}"; then
+    echo "  ok: Ana entra con email y contraseña"
+  elif grep -qi 'email_provider_disabled\|logins are disabled' <<<"${dev_login}"; then
+    echo "✗ El acceso con email está desactivado en tu Supabase local (config.toml se lee solo al arrancar)."
+    echo "  Reinicia: supabase stop && ./scripts/start-local.sh"
+    exit 1
+  elif grep -qi 'invalid_credentials\|invalid login' <<<"${dev_login}"; then
+    echo "✗ Las cuentas de desarrollo no existen en esta base (¿base sin datos semilla?)."
+    echo "  Ejecuta: supabase db reset && ./scripts/setup-local.sh"
+    exit 1
+  else
+    echo "✗ El acceso de desarrollo no funciona: ${dev_login}"
+    exit 1
+  fi
 fi
 
 if [ "${AUTH_MODE:-}" = "guest" ]; then
@@ -108,8 +113,8 @@ cat > app/env/local.json <<JSON
   "OIDC_PROVIDER": "custom:icex-alumni",
   "AUTH_REDIRECT": "es.icexalumni.atlas://login-callback",
   "APP_ENV": "local",
-  "SHOW_DEMO_BANNER": true,
-  "DEV_LOGIN": true,
+  "SHOW_DEMO_BANNER": $([ "${VACIA:-0}" = "1" ] && echo false || echo true),
+  "DEV_LOGIN": $([ "${VACIA:-0}" = "1" ] && echo false || echo true),
   "AUTH_MODE": "${AUTH_MODE:-oidc}"
 }
 JSON
@@ -117,3 +122,4 @@ echo "✓ Entorno local listo. Usuarios OIDC de prueba: ana, javier, laura (admi
 echo "  Acceso rápido sin navegador: botones «Modo desarrollo» en la portada (DEV_LOGIN=true)."
 echo "  Portada de la beta (registro con email): AUTH_MODE=password ./scripts/start-local.sh"
 echo "  Beta de invitados (sin cuenta):          AUTH_MODE=guest ./scripts/start-local.sh"
+echo "  Base vacía, sin datos de demostración:   VACIA=1 ./scripts/start-local.sh"

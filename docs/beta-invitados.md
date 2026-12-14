@@ -34,6 +34,19 @@ AUTH_MODE=guest ./scripts/start-local.sh
 `setup-local.sh` pone `access.mode = guest_beta` en la base local y `config.toml` ya permite sesiones anónimas
 (solo en local; el hook las sigue filtrando).
 
+Sin la comunidad de demostración (base vacía, como la beta recién publicada):
+
+```bash
+VACIA=1 ./scripts/start-local.sh
+```
+Borra los datos locales, aplica las migraciones sin `seed.sql`, entra como invitado y quita el aviso de «datos
+ficticios». Para volver a la demo: `supabase db reset && ./scripts/start-local.sh`.
+
+En un **móvil Android enchufado por USB** (depuración USB activada, sin emulador abierto) el script usa el móvil:
+redirige los puertos con `adb reverse` y lanza la app en él. El login de ICEX Alumni de pruebas no funciona en un
+móvil real (necesita root); los modos invitado (`AUTH_MODE=guest` o `VACIA=1`) y email sí. Con varios dispositivos,
+elige uno con `FLUTTER_DEVICE=<id de adb devices>`.
+
 ## Publicarla, paso a paso
 
 Se reutiliza todo lo de `docs/beta.md` (proyecto de staging, firma, Firebase, flujos de GitHub). Lo que cambia está

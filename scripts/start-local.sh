@@ -6,6 +6,10 @@
 #   ./scripts/start-local.sh                               # usa un emulador ya arrancado
 #   NO_RUN=1 ./scripts/start-local.sh                      # deja todo listo sin lanzar la app
 #   COLD=1 AVD=… ./scripts/start-local.sh                  # arranque en frío del emulador (si se quedó raro)
+#   ./scripts/start-local.sh  (con un móvil Android enchufado por USB y sin emulador)
+#                                                          # usa el móvil (depuración USB activada)
+#   VACIA=1 ./scripts/start-local.sh                       # base vacía, sin la comunidad de demostración
+#                                                          # (borra los datos locales; entras como invitado)
 #
 # Variables opcionales:
 #   SDK / ANDROID_HOME   ruta del Android SDK (por defecto ~/Library/Android/sdk)
@@ -59,8 +63,14 @@ done_
 serial_of_running_emulator() {
   { "$ADB" devices 2>/dev/null || true; } | awk 'NR>1 && $1 ~ /^emulator-/ && $2=="device"{print $1}' | head -n1
 }
+# Móvil físico conectado por USB (con la depuración USB activada y la huella del Mac aceptada).
+serial_of_usb_device() {
+  { "$ADB" devices 2>/dev/null || true; } | awk 'NR>1 && $1 !~ /^emulator-/ && $2=="device"{print $1}' | head -n1
+}
 SERIAL="${FLUTTER_DEVICE:-}"
 [[ -n "$SERIAL" ]] || SERIAL="$(serial_of_running_emulator)"
+# Sin emulador ni AVD indicado: el móvil enchufado, si lo hay.
+[[ -n "$SERIAL" || -n "${AVD:-}" ]] || SERIAL="$(serial_of_usb_device)"
 EMU_PID=""
 say "Emulador Android"
 if [[ -n "$SERIAL" ]]; then
@@ -138,6 +148,16 @@ else
   "${SUPA[@]}" status >/dev/null 2>&1 || fail "Supabase no responde. Espera un minuto y vuelve a ejecutar el script."
   mkdir -p supabase/.temp && echo "$CONFIG_SHA" > "$CONFIG_SHA_FILE"
 fi
+# Base vacía (VACIA=1): sin la comunidad de demostración, como la beta recién publicada. Sin
+# datos no hay cuentas de prueba, así que se entra como invitado (solo con un nombre).
+if [[ "${VACIA:-0}" == "1" ]]; then
+  echo "  VACIA=1: base local vacía (sin datos de demostración)"
+  "${SUPA[@]}" db reset --no-seed >/tmp/icex-supabase-reset.log 2>&1 || {
+    tail -20 /tmp/icex-supabase-reset.log
+    fail "supabase db reset --no-seed ha fallado (salida completa en /tmp/icex-supabase-reset.log)"
+  }
+  export VACIA AUTH_MODE=guest
+fi
 # Migraciones nuevas que traiga el último pull (start solo las aplica al crear la base).
 if "${SUPA[@]}" migration up >/tmp/icex-supabase-migrations.log 2>&1; then
   grep 'Applying migration' /tmp/icex-supabase-migrations.log | sed 's/^/  /' || true
@@ -173,17 +193,31 @@ for _ in $(seq 1 150); do
   sleep 2
 done
 sh_ pm path android | grep -q '^package:' || fail "El emulador no termina de arrancar (gestor de paquetes no listo). Prueba COLD=1."
-# Pantalla limpia: fuera el navegador restaurado por Quick Boot y la app anterior; desbloquear.
-sh_ am force-stop com.android.chrome >/dev/null || true
-sh_ am force-stop es.icexalumni.atlas >/dev/null || true
-sh_ wm dismiss-keyguard >/dev/null || true
-sh_ input keyevent KEYCODE_HOME >/dev/null || true
+if [[ "$SERIAL" == emulator-* ]]; then
+  # Pantalla limpia: fuera el navegador restaurado por Quick Boot y la app anterior; desbloquear.
+  sh_ am force-stop com.android.chrome >/dev/null || true
+  sh_ am force-stop es.icexalumni.atlas >/dev/null || true
+  sh_ wm dismiss-keyguard >/dev/null || true
+  sh_ input keyevent KEYCODE_HOME >/dev/null || true
+fi
 echo "  $SERIAL listo"
 done_
 
 # ── 7. Puertos, nombre del IdP y certificado en el emulador ─────────────────────
-say "Puertos y certificado (android-dev.sh)"
-./scripts/android-dev.sh
+if [[ "$SERIAL" == emulator-* ]]; then
+  say "Puertos y certificado (android-dev.sh)"
+  ./scripts/android-dev.sh
+else
+  # Un móvil real no da root: no se puede tocar su /etc/hosts ni instalar la CA, así que el
+  # login de ICEX Alumni de pruebas (IdP local) no funciona en él. Invitado y email sí.
+  say "Puertos del móvil → tu Mac (adb reverse)"
+  "$ADB" -s "$SERIAL" reverse tcp:54321 tcp:54321 >/dev/null
+  "$ADB" -s "$SERIAL" reverse tcp:9010 tcp:9010 >/dev/null
+  if [[ "${AUTH_MODE:-oidc}" == "oidc" ]]; then
+    warn "En un móvil real el login de ICEX Alumni de pruebas no funciona (necesita root). \
+Usa AUTH_MODE=guest, AUTH_MODE=password o VACIA=1."
+  fi
+fi
 done_
 
 # ── 8. Java para Gradle ─────────────────────────────────────────────────────────
