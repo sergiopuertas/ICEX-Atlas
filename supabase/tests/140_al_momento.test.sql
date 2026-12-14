@@ -2,7 +2,7 @@
 -- resultado de pasatiempos avisa a quien juega y a su red (seguidos y seguidores).
 begin;
 \ir helpers.inc
-select plan(13);
+select plan(16);
 
 select tests.create_member('Ana Lee') as ana \gset
 select tests.create_member('Beto Escribe') as beto \gset
@@ -87,6 +87,16 @@ select is(api.map_clusters(16, 10.6, 59.8, 10.9, 60.0, p_red => true) -> 'me' ->
 select ok((api.map_clusters(16, 10.6, 59.8, 10.9, 60.0) ->> 'total')::int
           > (api.map_clusters(16, 10.6, 59.8, 10.9, 60.0, p_red => true) ->> 'total')::int,
   'Toda la comunidad muestra más gente que mi red');
+
+-- ------------------------------------------------------ push al momento ---
+select has_trigger('messaging', 'messages', 'messages_nudge_push',
+  'Cada mensaje nuevo despierta al repartidor de push (sin esperar al cron)');
+select has_trigger('notifications', 'notifications', 'notifications_nudge_push',
+  'Cada notificación nueva despierta al repartidor de push');
+select tests.authenticate_as(:'dani');
+select lives_ok($$select api.send_message('01900000-0000-7000-8000-0000000bb0ff', 'Hola', null,
+  (select user_id from profiles.profiles where nombre = 'Ana Lee'))$$,
+  'Enviar un mensaje no falla aunque el aviso al repartidor no se pueda hacer');
 
 select * from finish();
 rollback;
