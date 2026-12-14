@@ -50,7 +50,7 @@ final class ProfileControllerProvider
   }
 }
 
-String _$profileControllerHash() => r'1f914a0340139a0e5a4cd89a675327854f95bd1c';
+String _$profileControllerHash() => r'9e0914b0c52746eefddb2940083230607a179783';
 
 final class ProfileControllerFamily extends $Family
     with

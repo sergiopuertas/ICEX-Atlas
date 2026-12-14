@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/features/feed/application/feed_controller.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
@@ -38,6 +41,43 @@ class ProfileController extends _$ProfileController {
       if (ref.mounted) state = AsyncData(fresh);
     } on Object {
       // Nos quedamos con el estado optimista.
+    }
+  }
+
+  /// Añade un puesto a mi trayectoria o edita el de [id] (desde mi propio perfil).
+  Future<void> saveExperience({
+    required String cargo,
+    required String empresa,
+    required DateTime desde,
+    String? id,
+    DateTime? hasta,
+  }) async {
+    final p = state.value;
+    if (p == null || !p.isSelf) return;
+    final fresh = await ref
+        .read(profilesRepositoryProvider)
+        .upsertExperience(
+          id: id ?? ref.read(idGeneratorProvider).next(),
+          empresa: empresa,
+          cargo: cargo,
+          desde: desde,
+          hasta: hasta,
+        );
+    if (ref.mounted) state = AsyncData(p.withExperiences(fresh.experiences));
+    unawaited(ref.read(sessionControllerProvider.notifier).refreshMe());
+  }
+
+  /// Quita un puesto de mi trayectoria (al momento; si falla, vuelve).
+  Future<void> deleteExperience(String id) async {
+    final p = state.value;
+    if (p == null || !p.isSelf) return;
+    state = AsyncData(p.withExperiences(p.experiences.where((e) => e.id != id).toList()));
+    try {
+      await ref.read(profilesRepositoryProvider).deleteExperience(id);
+      unawaited(ref.read(sessionControllerProvider.notifier).refreshMe());
+    } on Object {
+      if (ref.mounted) state = AsyncData(p);
+      rethrow;
     }
   }
 

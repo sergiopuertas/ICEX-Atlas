@@ -202,7 +202,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   /// Añade un puesto o edita [initial].
   Future<void> _editExperience([Experience? initial]) async {
     final l = AppLocalizations.of(context);
-    final e = await showExperienceEditor(context, initial: initial);
+    final e = await showExperienceEditor(
+      context,
+      initial: initial,
+      onDelete: initial == null ? null : () => unawaited(_deleteExperience(initial)),
+    );
     if (e == null || !mounted) return;
     try {
       final p = await ref
@@ -346,10 +350,21 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 key: ValueKey(e.id),
                 last: i == experiences.length - 1,
                 onTap: () => _editExperience(e),
-                trailing: IconButton(
-                  tooltip: l.delete,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _deleteExperience(e),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: Key('exp-edit-${e.id}'),
+                      tooltip: l.editExperience,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _editExperience(e),
+                    ),
+                    IconButton(
+                      tooltip: l.delete,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _deleteExperience(e),
+                    ),
+                  ],
                 ),
               ),
             const SizedBox(height: 8),

@@ -1268,6 +1268,12 @@ abstract class AppLocalizations {
   /// **'Editar experiencia'**
   String get editExperience;
 
+  /// No description provided for @deleteExperience.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar experiencia'**
+  String get deleteExperience;
+
   /// No description provided for @experienceCurrent.
   ///
   /// In es, this message translates to:

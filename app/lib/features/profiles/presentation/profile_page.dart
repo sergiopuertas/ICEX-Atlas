@@ -86,13 +86,39 @@ class ProfilePage extends ConsumerWidget {
                   title: l.profileAbout,
                   child: ExpandableText(value.bio!, style: t.bodyLarge, trimLines: 4),
                 ),
-              if (value.experiences.isNotEmpty)
+              if (value.experiences.isNotEmpty || value.isSelf)
                 _Section(
                   title: l.profileTrajectory,
+                  // En tu propio perfil la trayectoria se edita aquí mismo, como en LinkedIn.
+                  action: value.isSelf
+                      ? IconButton(
+                          key: const Key('profile-exp-add'),
+                          tooltip: l.addExperience,
+                          icon: const Icon(Icons.add),
+                          onPressed: () => _ExperienceActions(ref, slug).edit(context),
+                        )
+                      : null,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (value.experiences.isEmpty) Text(l.experienceEmpty, style: t.bodySmall),
                       for (final (i, e) in value.experiences.indexed)
-                        ExperienceTile(e, last: i == value.experiences.length - 1),
+                        ExperienceTile(
+                          e,
+                          key: ValueKey(e.id),
+                          last: i == value.experiences.length - 1,
+                          onTap: value.isSelf
+                              ? () => _ExperienceActions(ref, slug).edit(context, e)
+                              : null,
+                          trailing: value.isSelf
+                              ? Icon(
+                                  Icons.edit_outlined,
+                                  size: 20,
+                                  semanticLabel: l.editExperience,
+                                  color: IcexColors.mutedForeground,
+                                )
+                              : null,
+                        ),
                     ],
                   ),
                 ),
@@ -341,11 +367,50 @@ class _Header extends ConsumerWidget {
   }
 }
 
+/// Añadir, editar y borrar puestos desde tu propio perfil.
+class _ExperienceActions {
+  const _ExperienceActions(this.ref, this.slug);
+
+  final WidgetRef ref;
+  final String slug;
+
+  Future<void> edit(BuildContext context, [Experience? initial]) async {
+    final l = AppLocalizations.of(context);
+    final controller = ref.read(profileControllerProvider(slug).notifier);
+    Future<void> guarded(Future<void> Function() action) async {
+      try {
+        await action();
+      } on Object catch (err) {
+        if (context.mounted) showSnack(context, ErrorView.messageFor(l, err));
+      }
+    }
+
+    final d = await showExperienceEditor(
+      context,
+      initial: initial,
+      onDelete: initial == null
+          ? null
+          : () => guarded(() => controller.deleteExperience(initial.id)),
+    );
+    if (d == null) return;
+    await guarded(
+      () => controller.saveExperience(
+        id: initial?.id,
+        cargo: d.cargo,
+        empresa: d.empresa,
+        desde: d.desde,
+        hasta: d.hasta,
+      ),
+    );
+  }
+}
+
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+  const _Section({required this.title, required this.child, this.action});
 
   final String title;
   final Widget child;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -358,9 +423,16 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  ),
+                ),
+                ?action,
+              ],
             ),
             const SizedBox(height: 10),
             child,

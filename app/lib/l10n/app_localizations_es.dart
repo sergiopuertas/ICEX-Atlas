@@ -681,6 +681,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editExperience => 'Editar experiencia';
 
   @override
+  String get deleteExperience => 'Eliminar experiencia';
+
+  @override
   String get experienceCurrent => 'Trabajo aquí actualmente';
 
   @override

@@ -94,19 +94,25 @@ class ExperienceTile extends StatelessWidget {
 typedef ExperienceDraft = ({String cargo, String empresa, DateTime desde, DateTime? hasta});
 
 /// Hoja para añadir un puesto o editar [initial]. Devuelve `null` si se cancela.
-Future<ExperienceDraft?> showExperienceEditor(BuildContext context, {Experience? initial}) =>
-    showModalBottomSheet<ExperienceDraft>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => _ExperienceEditor(initial: initial),
-    );
+///
+/// Con [onDelete] (solo al editar) aparece «Eliminar puesto»: cierra la hoja y lo llama.
+Future<ExperienceDraft?> showExperienceEditor(
+  BuildContext context, {
+  Experience? initial,
+  VoidCallback? onDelete,
+}) => showModalBottomSheet<ExperienceDraft>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => _ExperienceEditor(initial: initial, onDelete: initial == null ? null : onDelete),
+);
 
 class _ExperienceEditor extends StatefulWidget {
-  const _ExperienceEditor({this.initial});
+  const _ExperienceEditor({this.initial, this.onDelete});
 
   final Experience? initial;
+  final VoidCallback? onDelete;
 
   @override
   State<_ExperienceEditor> createState() => _ExperienceEditorState();
@@ -234,6 +240,19 @@ class _ExperienceEditorState extends State<_ExperienceEditor> {
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             child: Text(l.save),
           ),
+          if (widget.onDelete case final onDelete?) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const Key('exp-delete'),
+              style: TextButton.styleFrom(foregroundColor: IcexColors.destructive),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onDelete();
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: Text(l.deleteExperience),
+            ),
+          ],
         ],
       ),
     );
