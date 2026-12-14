@@ -5,7 +5,9 @@ import 'package:icex_atlas/core/presence/presence.dart';
 import 'package:icex_atlas/core/push/push_service.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/notifications/presentation/in_app_alert_host.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
+import 'package:icex_atlas/shared/widgets/system_nav_inset.dart';
 
 class AtlasApp extends ConsumerWidget {
   const AtlasApp({super.key});
@@ -17,10 +19,12 @@ class AtlasApp extends ConsumerWidget {
       ..watch(presenceProvider)
       ..watch(pushServiceProvider);
     return MaterialApp.router(
-      title: 'ICEX Alumni',
+      title: 'ICEX Atlas',
       debugShowCheckedModeBanner: false,
       theme: IcexTheme.light(),
       routerConfig: ref.watch(appRouterProvider),
+      builder: (_, child) =>
+          InAppAlertHost(child: SystemNavInset(child: child ?? const SizedBox.shrink())),
       locale: const Locale('es'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

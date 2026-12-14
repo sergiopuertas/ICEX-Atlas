@@ -14,6 +14,7 @@ el **acceso real** (OIDC contra la web de la asociación), que es el único que 
 | `SessionController` | `app/lib/core/auth/session_controller.dart` | Estados `SigningIn`, `SignedIn`, `SignedOut` y `AccessDenied`. Las dos vías terminan igual. |
 | `identity.before_user_created` | migración `…_identity.sql` | Rechaza cualquier **alta** que no venga del proveedor OIDC con el claim de socio. |
 | `identity.custom_access_token` | ídem | Rechaza el **token** de quien no tenga membresía activa en `identity.members`. |
+| `AppEnv.guestAuth` | `app/lib/core/config/app_env.dart` | `AUTH_MODE=guest`: beta de invitados sin autenticación (sesión anónima, `docs/beta-invitados.md`). Se ignora si `APP_ENV=production`. |
 | `AppEnv.devLogin` | `app/lib/core/config/app_env.dart` | `DEV_LOGIN=true` muestra el panel «Modo desarrollo». Se ignora si `APP_ENV=production`. |
 
 ## Desarrollo local

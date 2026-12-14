@@ -1,0 +1,447 @@
+{
+  "sedes": {
+    "id": "01a273bc-544d-7dfd-b141-c7cd6506fbbd",
+    "numero": 16,
+    "contenido": {
+      "size": 9,
+      "regions": "abaaccdddaaaaaccddaaaaddccdaaaaedccdafaeeddcdaffeeedddafffgghhhaafgggghhfffgggghi"
+    },
+    "solucion": {
+      "queens": [
+        1,
+        5,
+        0,
+        4,
+        6,
+        2,
+        7,
+        3,
+        8
+      ]
+    }
+  },
+  "sudoku": {
+    "id": "01a273bc-544f-7116-b4ae-4ae1f72f5b81",
+    "numero": 16,
+    "contenido": {
+      "size": 9,
+      "givens": "006002000803071000000400506000000005008000702600500400000000001000030004140900030",
+      "box_cols": 3,
+      "box_rows": 3
+    },
+    "solucion": {
+      "grid": "496852173853671249271493586924718365518364792637529418369247851785136924142985637"
+    }
+  },
+  "crucigrama": {
+    "id": "01a273bc-5450-7270-b1d6-9a29aca4c4e4",
+    "numero": 16,
+    "contenido": {
+      "cols": 8,
+      "rows": 8,
+      "words": [
+        {
+          "n": 2,
+          "col": 0,
+          "dir": "H",
+          "len": 8,
+          "row": 1,
+          "clue": "Procedimiento para adjudicar un contrato público"
+        },
+        {
+          "n": 5,
+          "col": 2,
+          "dir": "H",
+          "len": 5,
+          "row": 4,
+          "clue": "Ciudad del Mediterráneo de la que sale el gasoducto Medgaz hacia Almería"
+        },
+        {
+          "n": 7,
+          "col": 3,
+          "dir": "H",
+          "len": 5,
+          "row": 7,
+          "clue": "Espacio de una empresa en una feria"
+        },
+        {
+          "n": 1,
+          "col": 7,
+          "dir": "V",
+          "len": 4,
+          "row": 0,
+          "clue": "Encuentro para debatir"
+        },
+        {
+          "n": 2,
+          "col": 0,
+          "dir": "V",
+          "len": 7,
+          "row": 1,
+          "clue": "Costumbres de un país que conviene conocer antes de negociar"
+        },
+        {
+          "n": 3,
+          "col": 2,
+          "dir": "V",
+          "len": 5,
+          "row": 1,
+          "clue": "País del Everest"
+        },
+        {
+          "n": 4,
+          "col": 5,
+          "dir": "V",
+          "len": 5,
+          "row": 3,
+          "clue": "País de los safaris del Masái Mara y gran exportador de té"
+        },
+        {
+          "n": 6,
+          "col": 7,
+          "dir": "V",
+          "len": 3,
+          "row": 5,
+          "clue": "Conjunto de contactos profesionales"
+        }
+      ],
+      "hashes": [
+        "2fb6d808c46a0ea8a2ea9917a12233297e91cb53e35f40deed4c78b38b17b50b",
+        "66ebb90649a5b7cd0e9e23a0952b3b0b8194abfa1ab07d31e52317c1a63b5ae6",
+        "6791f27e44b8e4c6a378bc2b5faa34f20c21884fd5d6c1b1a044c2999404a5c0",
+        "b088ae0cf1a98fa66ac0bcfa3b318cd820a84164b310b9771a8f4a90afecefff",
+        "b7a4bb34d7eb0d6d3488cec472000c234419a7273de24c3ae68ce4264d935d6c",
+        "6adfdf76280ae09791805618a0e53e7bf331593cad030af2685b07008a6ef833",
+        "bedfd5ceccacfd27fe2b45dacff5f51de3d58e5592c29a15d0f46b9c16645020",
+        "0f6abda9c902d036d946c4971eb298c460f3cbfb788c7433d7caed6b7511ed62"
+      ]
+    },
+    "solucion": {
+      "answers": [
+        "CONCURSO",
+        "ARGEL",
+        "STAND",
+        "FORO",
+        "CULTURA",
+        "NEPAL",
+        "KENIA",
+        "RED"
+      ]
+    }
+  },
+  "mercado": {
+    "id": "01a273bc-5451-79d0-ba15-364244e126d4",
+    "numero": 16,
+    "contenido": {
+      "hashes": [
+        "e7244fd2629c1ec6504d5624eee83eebaee6176561a6d8181a8dda9b5f8a0121"
+      ],
+      "pistas": [
+        "Península ibérica, en la fachada atlántica",
+        "Idioma oficial: portugués",
+        "Moneda: euro",
+        "Comparte con España la frontera terrestre más larga de la UE",
+        "Capital: Lisboa"
+      ],
+      "opciones": [
+        "Afganistán",
+        "Albania",
+        "Alemania",
+        "Andorra",
+        "Angola",
+        "Antigua y Barbuda",
+        "Arabia Saudí",
+        "Argelia",
+        "Argentina",
+        "Armenia",
+        "Australia",
+        "Austria",
+        "Azerbaiyán",
+        "Bahamas",
+        "Bangladés",
+        "Barbados",
+        "Baréin",
+        "Bélgica",
+        "Belice",
+        "Benín",
+        "Bielorrusia",
+        "Birmania",
+        "Bolivia",
+        "Bosnia y Herzegovina",
+        "Botsuana",
+        "Brasil",
+        "Brunéi",
+        "Bulgaria",
+        "Burkina Faso",
+        "Burundi",
+        "Bután",
+        "Cabo Verde",
+        "Camboya",
+        "Camerún",
+        "Canadá",
+        "Catar",
+        "Chad",
+        "Chile",
+        "China",
+        "Chipre",
+        "Colombia",
+        "Comoras",
+        "Congo",
+        "Corea del Norte",
+        "Corea del Sur",
+        "Costa de Marfil",
+        "Costa Rica",
+        "Croacia",
+        "Cuba",
+        "Dinamarca",
+        "Dominica",
+        "Ecuador",
+        "Egipto",
+        "El Salvador",
+        "Emiratos Árabes Unidos",
+        "Eritrea",
+        "Eslovaquia",
+        "Eslovenia",
+        "España",
+        "Estados Unidos",
+        "Estonia",
+        "Esuatini",
+        "Etiopía",
+        "Filipinas",
+        "Finlandia",
+        "Fiyi",
+        "Francia",
+        "Gabón",
+        "Gambia",
+        "Georgia",
+        "Ghana",
+        "Granada",
+        "Grecia",
+        "Guatemala",
+        "Guinea",
+        "Guinea Ecuatorial",
+        "Guinea-Bisáu",
+        "Guyana",
+        "Haití",
+        "Honduras",
+        "Hungría",
+        "India",
+        "Indonesia",
+        "Irak",
+        "Irán",
+        "Irlanda",
+        "Islandia",
+        "Islas Marshall",
+        "Islas Salomón",
+        "Israel",
+        "Italia",
+        "Jamaica",
+        "Japón",
+        "Jordania",
+        "Kazajistán",
+        "Kenia",
+        "Kirguistán",
+        "Kiribati",
+        "Kosovo",
+        "Kuwait",
+        "Laos",
+        "Lesoto",
+        "Letonia",
+        "Líbano",
+        "Liberia",
+        "Libia",
+        "Liechtenstein",
+        "Lituania",
+        "Luxemburgo",
+        "Macedonia del Norte",
+        "Madagascar",
+        "Malasia",
+        "Malaui",
+        "Maldivas",
+        "Malí",
+        "Malta",
+        "Marruecos",
+        "Mauricio",
+        "Mauritania",
+        "México",
+        "Micronesia",
+        "Moldavia",
+        "Mónaco",
+        "Mongolia",
+        "Montenegro",
+        "Mozambique",
+        "Namibia",
+        "Nauru",
+        "Nepal",
+        "Nicaragua",
+        "Níger",
+        "Nigeria",
+        "Noruega",
+        "Nueva Zelanda",
+        "Omán",
+        "Países Bajos",
+        "Pakistán",
+        "Palaos",
+        "Palestina",
+        "Panamá",
+        "Papúa Nueva Guinea",
+        "Paraguay",
+        "Perú",
+        "Polonia",
+        "Portugal",
+        "Reino Unido",
+        "República Centroafricana",
+        "República Checa",
+        "República Democrática del Congo",
+        "República Dominicana",
+        "Ruanda",
+        "Rumanía",
+        "Rusia",
+        "Samoa",
+        "San Cristóbal y Nieves",
+        "San Marino",
+        "San Vicente y las Granadinas",
+        "Santa Lucía",
+        "Santo Tomé y Príncipe",
+        "Senegal",
+        "Serbia",
+        "Seychelles",
+        "Sierra Leona",
+        "Singapur",
+        "Siria",
+        "Somalia",
+        "Sri Lanka",
+        "Sudáfrica",
+        "Sudán",
+        "Sudán del Sur",
+        "Suecia",
+        "Suiza",
+        "Surinam",
+        "Tailandia",
+        "Taiwán",
+        "Tanzania",
+        "Tayikistán",
+        "Timor Oriental",
+        "Togo",
+        "Tonga",
+        "Trinidad y Tobago",
+        "Túnez",
+        "Turkmenistán",
+        "Turquía",
+        "Tuvalu",
+        "Ucrania",
+        "Uganda",
+        "Uruguay",
+        "Uzbekistán",
+        "Vanuatu",
+        "Vaticano",
+        "Venezuela",
+        "Vietnam",
+        "Yemen",
+        "Yibuti",
+        "Zambia",
+        "Zimbabue"
+      ],
+      "max_intentos": 5
+    },
+    "solucion": {
+      "alias": [
+        "PORTUGAL"
+      ],
+      "nombre": "Portugal"
+    }
+  },
+  "memoria": {
+    "id": "01a273bc-5452-709d-89a4-a81a08fa6069",
+    "numero": 16,
+    "contenido": {
+      "seed": 367822468,
+      "pares": [
+        {
+          "id": "memoria-belgica",
+          "pais": "Bélgica",
+          "bandera": "🇧🇪",
+          "capital": "Bruselas"
+        },
+        {
+          "id": "memoria-indonesia",
+          "pais": "Indonesia",
+          "bandera": "🇮🇩",
+          "capital": "Yakarta"
+        },
+        {
+          "id": "memoria-catar",
+          "pais": "Catar",
+          "bandera": "🇶🇦",
+          "capital": "Doha"
+        },
+        {
+          "id": "memoria-italia",
+          "pais": "Italia",
+          "bandera": "🇮🇹",
+          "capital": "Roma"
+        },
+        {
+          "id": "memoria-suiza",
+          "pais": "Suiza",
+          "bandera": "🇨🇭",
+          "capital": "Berna"
+        },
+        {
+          "id": "memoria-panama",
+          "pais": "Panamá",
+          "bandera": "🇵🇦",
+          "capital": "Panamá"
+        },
+        {
+          "id": "memoria-estados-unidos",
+          "pais": "Estados Unidos",
+          "bandera": "🇺🇸",
+          "capital": "Washington"
+        },
+        {
+          "id": "memoria-china",
+          "pais": "China",
+          "bandera": "🇨🇳",
+          "capital": "Pekín"
+        },
+        {
+          "id": "memoria-irlanda",
+          "pais": "Irlanda",
+          "bandera": "🇮🇪",
+          "capital": "Dublín"
+        },
+        {
+          "id": "memoria-polonia",
+          "pais": "Polonia",
+          "bandera": "🇵🇱",
+          "capital": "Varsovia"
+        },
+        {
+          "id": "memoria-grecia",
+          "pais": "Grecia",
+          "bandera": "🇬🇷",
+          "capital": "Atenas"
+        },
+        {
+          "id": "memoria-suecia",
+          "pais": "Suecia",
+          "bandera": "🇸🇪",
+          "capital": "Estocolmo"
+        }
+      ]
+    },
+    "solucion": {}
+  },
+  "serpiente": {
+    "id": "01a273bc-5452-76d8-a5c4-89538fa1bc8a",
+    "numero": 16,
+    "contenido": {
+      "cols": 15,
+      "mapa": 0,
+      "rows": 19,
+      "seed": 1854573337
+    },
+    "solucion": {}
+  }
+}

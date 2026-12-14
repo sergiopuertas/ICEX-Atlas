@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.secrets
 # Plantilla con valores mock para desarrollo local (la copia real, supabase/functions/.env, se ignora)
 !supabase/functions/.env.local.example
 supabase/.env

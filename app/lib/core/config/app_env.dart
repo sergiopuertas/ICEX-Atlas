@@ -78,7 +78,8 @@ class AppEnv {
   final bool devLoginRequested;
 
   /// `oidc`: «Entrar con mi cuenta ICEX Alumni» (socios). `password`: beta abierta con
-  /// registro por email y contraseña (ver docs/beta.md).
+  /// registro por email y contraseña (ver docs/beta.md). `guest`: beta de invitados, sin
+  /// ningún tipo de autenticación (ver docs/beta-invitados.md).
   final String authMode;
 
   /// Formulario o correo para que los probadores de la beta envíen comentarios.
@@ -88,6 +89,11 @@ class AppEnv {
   final String privacyUrl;
 
   bool get passwordAuth => authMode == 'password';
+
+  /// Beta de invitados: se entra solo con un nombre (sesión anónima de Supabase).
+  /// NUNCA en un build de producción, aunque se pase `AUTH_MODE=guest`; en ese caso la app
+  /// vuelve al acceso de socios. El backend, además, solo la acepta con `guest_beta`.
+  bool get guestAuth => authMode == 'guest' && !isProduction;
 
   bool get isProduction => environment == 'production';
 

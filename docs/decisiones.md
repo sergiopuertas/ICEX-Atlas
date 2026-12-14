@@ -272,3 +272,21 @@ Guía: `docs/beta.md`.
   identidad de cada usuario (como la app, sin inicios de sesión ni límites de Auth), en el proyecto de pruebas y
   con aviso de «perfiles ficticios» en la app.
 
+## D-040 · Pasatiempos diarios y avisos de toda interacción
+- **Juegos propios.** Sedes (lógica de colocación por regiones), Crucigrama, Sudoku, ¿Qué mercado es? (adivinar el
+  país con pistas), Memoria (bandera y país con su capital) y Serpiente. Sedes, Mercado y Memoria, y parte de los
+  crucigramas, tienen temática de internacionalización. Nombres, reglas visibles y diseño son propios.
+- **Un puzzle al día para todos**, decidido en el servidor (día de Madrid). El banco se genera con un script
+  determinista y se transforma cada día (simetrías, permutaciones) para durar meses sin repetirse. Sudoku y Sedes
+  tienen solución única comprobada al generarlos.
+- **Sin trampas fáciles.** La solución no se envía a la app hasta haber jugado. El servidor valida el resultado y
+  calcula la puntuación; la app la calcula igual solo para mostrarla al instante o sin conexión.
+- **Social sin molestar.** Ranking solo con la gente que sigues (se puede salir de él), retos (con límite diario)
+  y compartir el resultado en el feed sin desvelar la solución. Las misiones semanales (dos de red y una de juegos)
+  son opcionales, se pueden ocultar y nunca envían avisos. En Inicio hay una tira de una fila tras la primera
+  publicación, que se oculta con un toque. No hay comentarios por puzzle: no tendrían moderación.
+- **Avisos de toda interacción.** Nuevos tipos de notificación (compartido, reto, resultado del reto, inscripción
+  en tu evento, plaza en lista de espera, nuevo miembro de tu club) y aviso dentro de la app, que se puede apagar
+  en Ajustes. Push de retos con su propia preferencia (`push_juegos`).
+- **Operación.** `games.enabled` en `config.app_config` oculta un juego sin publicar versión. El número del
+  pasatiempo cuenta desde el 1/12/2026.

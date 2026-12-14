@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/core/utils/time_ago.dart';
+import 'package:icex_atlas/features/games/domain/daily_games.dart';
+import 'package:icex_atlas/features/games/presentation/game_meta.dart';
 import 'package:icex_atlas/features/notifications/application/unread_counts.dart';
 import 'package:icex_atlas/features/notifications/data/notifications_repository.dart';
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
@@ -77,8 +79,37 @@ String notificationText(AppLocalizations l, AppNotification n) {
     NotificationTipo.comentario =>
       others > 0 ? l.notifCommentMany(name, others) : l.notifComment(name),
     NotificationTipo.novedad => l.notifNews(n.payload['titulo'] as String? ?? ''),
+    NotificationTipo.compartido =>
+      others > 0 ? l.notifSharedMany(name, others) : l.notifShared(name),
+    NotificationTipo.reto =>
+      others > 0
+          ? l.notifChallengeMany(name, others, _game(l, n))
+          : l.notifChallenge(name, _game(l, n)),
+    NotificationTipo.retoResultado =>
+      n.payload['supera'] == true
+          ? l.notifChallengeWon(name, _game(l, n))
+          : l.notifChallengeLost(name, _game(l, n)),
+    NotificationTipo.eventoInscripcion =>
+      others > 0
+          ? l.notifEventSignupMany(name, others, n.payload['titulo'] as String? ?? '')
+          : l.notifEventSignup(name, n.payload['titulo'] as String? ?? ''),
+    NotificationTipo.eventoPlaza => l.notifEventSpot(n.payload['titulo'] as String? ?? ''),
+    NotificationTipo.clubMiembro =>
+      others > 0
+          ? l.notifClubMemberMany(name, others, n.payload['nombre'] as String? ?? '')
+          : l.notifClubMember(name, n.payload['nombre'] as String? ?? ''),
+    NotificationTipo.clubSolicitud =>
+      others > 0
+          ? l.notifClubRequestMany(name, others, n.payload['nombre'] as String? ?? '')
+          : l.notifClubRequest(name, n.payload['nombre'] as String? ?? ''),
+    NotificationTipo.clubAceptado => l.notifClubAccepted(n.payload['nombre'] as String? ?? ''),
     _ => l.notifGeneric,
   };
+}
+
+String _game(AppLocalizations l, AppNotification n) {
+  final k = GameKind.parse(n.payload['juego'] as String?);
+  return k == null ? l.gamesTitle.toLowerCase() : k.title(l);
 }
 
 IconData _typeIcon(NotificationTipo t) => switch (t) {
@@ -89,6 +120,14 @@ IconData _typeIcon(NotificationTipo t) => switch (t) {
   NotificationTipo.evento => Icons.event_rounded,
   NotificationTipo.novedad => Icons.campaign_rounded,
   NotificationTipo.sistema => Icons.info_rounded,
+  NotificationTipo.compartido => Icons.repeat_rounded,
+  NotificationTipo.reto => Icons.sports_esports_rounded,
+  NotificationTipo.retoResultado => Icons.emoji_events_rounded,
+  NotificationTipo.eventoInscripcion => Icons.how_to_reg_rounded,
+  NotificationTipo.eventoPlaza => Icons.event_available_rounded,
+  NotificationTipo.clubMiembro => Icons.groups_rounded,
+  NotificationTipo.clubSolicitud => Icons.person_add_alt_1_rounded,
+  NotificationTipo.clubAceptado => Icons.verified_rounded,
 };
 
 class NotificationsPage extends ConsumerWidget {

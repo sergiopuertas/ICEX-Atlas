@@ -9,6 +9,7 @@ import 'package:icex_atlas/core/config/app_env.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/auth/domain/dev_accounts.dart';
+import 'package:icex_atlas/features/auth/presentation/password_auth_pages.dart' show authErrorText;
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/links.dart';
@@ -60,6 +61,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final error = session is SignedOut ? session.error : null;
     final env = ref.watch(appEnvProvider);
 
+    if (env.guestAuth) return const _GuestWelcome();
     if (env.passwordAuth) return _BetaWelcome(env: env);
 
     return _WelcomeScaffold(
@@ -168,28 +170,7 @@ class _BetaWelcome extends StatelessWidget {
       hero: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const AccentBar(),
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: IcexColors.accent,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  l.betaBadge,
-                  style: const TextStyle(
-                    color: IcexColors.onAccent,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          const Row(children: [AccentBar(), SizedBox(width: 12), _BetaBadge()]),
           const SizedBox(height: 16),
           Semantics(
             header: true,
@@ -233,6 +214,136 @@ class _BetaWelcome extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Portada de la beta de invitados (`AUTH_MODE=guest`): sin cuenta, correo ni contraseña.
+/// Solo se pide el nombre que verán los demás probadores.
+class _GuestWelcome extends ConsumerStatefulWidget {
+  const _GuestWelcome();
+
+  @override
+  ConsumerState<_GuestWelcome> createState() => _GuestWelcomeState();
+}
+
+class _GuestWelcomeState extends ConsumerState<_GuestWelcome> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _enter() {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    unawaited(HapticFeedback.selectionClick());
+    unawaited(ref.read(sessionControllerProvider.notifier).signInAsGuest(_name.text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final session = ref.watch(sessionControllerProvider);
+    final busy = session is SigningIn;
+    final error = session is SignedOut ? session.error : null;
+    return _WelcomeScaffold(
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(children: [AccentBar(), SizedBox(width: 12), _BetaBadge()]),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              l.loginTitle,
+              style: t.headlineLarge?.copyWith(color: Colors.white, fontSize: 34, height: 1.1),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l.guestSubtitle,
+            style: t.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+          ),
+          const SizedBox(height: 28),
+          _Feature(icon: Icons.public_rounded, text: l.loginFeatureWorld),
+          _Feature(icon: Icons.groups_rounded, text: l.loginFeaturePromo),
+          _Feature(icon: Icons.work_outline_rounded, text: l.loginFeatureOpportunities),
+        ],
+      ),
+      sheet: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              key: const Key('guest-name'),
+              controller: _name,
+              enabled: !busy,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.name],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _enter(),
+              validator: (v) => (v ?? '').trim().length < 2 ? l.guestNameTooShort : null,
+              decoration: InputDecoration(labelText: l.guestNameLabel, counterText: ''),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              key: const Key('guest-enter'),
+              onPressed: busy ? null : _enter,
+              icon: busy
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.login),
+              label: Text(busy ? l.loginInProgress : l.guestEnter),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+                disabledBackgroundColor: IcexColors.primary.withValues(alpha: 0.75),
+                disabledForegroundColor: Colors.white,
+              ),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  authErrorText(l, error),
+                  key: const Key('guest-error'),
+                  textAlign: TextAlign.center,
+                  style: t.bodyMedium?.copyWith(color: IcexColors.destructive),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Text(l.guestNote, textAlign: TextAlign.center, style: t.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BetaBadge extends StatelessWidget {
+  const _BetaBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(color: IcexColors.accent, borderRadius: BorderRadius.circular(6)),
+    child: Text(
+      AppLocalizations.of(context).betaBadge,
+      style: const TextStyle(
+        color: IcexColors.onAccent,
+        fontWeight: FontWeight.w800,
+        fontSize: 12,
+        letterSpacing: 1,
+      ),
+    ),
+  );
 }
 
 /// Acceso rápido de desarrollo: entrar como una cuenta de prueba con un toque, sin pasar

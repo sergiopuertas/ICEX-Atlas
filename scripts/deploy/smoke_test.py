@@ -2,8 +2,10 @@
 """Prueba de humo de un entorno desplegado: ¿puede un probador de la beta usar la app?
 
 1. Auth admite email y contraseña, exige confirmar el correo y tiene los hooks activos.
-2. Crea una cuenta de prueba (confirmada por la API de administración), entra con
-   contraseña y llama a la API como la app: me(), feed, directorio, publicar.
+   En la beta de invitados (ACCESS_MODE=guest_beta) comprueba en su lugar que la sesión
+   anónima está activa y el registro con email cerrado.
+2. Crea una cuenta de prueba (confirmada por la API de administración, o una sesión anónima
+   en la beta de invitados), entra y llama a la API como la app: me(), feed, directorio, publicar.
 3. Comprueba que un usuario sin sesión no ve nada y borra la cuenta de prueba.
 
 Uso:  SUPABASE_ACCESS_TOKEN=… SUPABASE_PROJECT_REF=… python3 scripts/deploy/smoke_test.py
@@ -15,7 +17,7 @@ import secrets
 import sys
 import uuid
 
-from supa import Project, request
+from supa import Project, opt, request
 
 FAILS: list[str] = []
 
@@ -42,24 +44,32 @@ def main() -> int:
     auth = f"{p.url}/auth/v1"
     print(f"→ Prueba de humo en {p.url}")
 
+    guest = opt("ACCESS_MODE", "open_beta") == "guest_beta"
     settings = request("GET", f"{auth}/settings", headers={"apikey": anon})
-    check(settings.get("external", {}).get("email") is True, "Auth: acceso con email activo")
-    if p.ref == "local":
-        print("  · local: sin confirmación de correo (normal en desarrollo)")
-    else:
-        check(settings.get("mailer_autoconfirm") is False, "Auth: hay que confirmar el correo")
     check(settings.get("disable_signup") is False, "Auth: registro abierto (beta)")
-
-    email = f"smoke-{secrets.token_hex(4)}@example.com"
-    password = secrets.token_urlsafe(16)
     admin_h = {"apikey": service, "Authorization": f"Bearer {service}"}
-    user = request("POST", f"{auth}/admin/users", headers=admin_h, body={
-        "email": email, "password": password, "email_confirm": True,
-        "user_metadata": {"name": "Prueba de Humo", "promocion": "45"}})
-    uid = user["id"]
+    if guest:
+        check(settings.get("external", {}).get("anonymous_users") is True,
+              "Auth: entrada sin cuenta (sesión anónima) activa")
+        session = request("POST", f"{auth}/signup", headers={"apikey": anon},
+                          body={"data": {"name": "Prueba de Humo"}})
+        uid = session["user"]["id"]
+    else:
+        check(settings.get("external", {}).get("email") is True, "Auth: acceso con email activo")
+        if p.ref == "local":
+            print("  · local: sin confirmación de correo (normal en desarrollo)")
+        else:
+            check(settings.get("mailer_autoconfirm") is False, "Auth: hay que confirmar el correo")
+        email = f"smoke-{secrets.token_hex(4)}@example.com"
+        password = secrets.token_urlsafe(16)
+        user = request("POST", f"{auth}/admin/users", headers=admin_h, body={
+            "email": email, "password": password, "email_confirm": True,
+            "user_metadata": {"name": "Prueba de Humo", "promocion": "45"}})
+        uid = user["id"]
     try:
-        session = request("POST", f"{auth}/token?grant_type=password", headers={"apikey": anon},
-                          body={"email": email, "password": password})
+        if not guest:
+            session = request("POST", f"{auth}/token?grant_type=password", headers={"apikey": anon},
+                              body={"email": email, "password": password})
         token = session["access_token"]
         api_h = {"apikey": anon, "Authorization": f"Bearer {token}",
                  "Content-Profile": "api", "Accept-Profile": "api"}
@@ -68,8 +78,12 @@ def main() -> int:
             return request("POST", f"{p.url}/rest/v1/rpc/{fn}", headers=api_h, body=body or {})
 
         me = rpc("me")
-        check(me.get("origen") == "beta", "la cuenta de email es una cuenta beta")
-        check(me.get("profile", {}).get("promocion") == 45, "perfil creado con la promoción declarada")
+        check(me.get("origen") == "beta", "la cuenta de prueba es una cuenta beta")
+        if guest:
+            check(me.get("access_mode") == "guest_beta", "modo de acceso: beta de invitados")
+            check(me.get("profile", {}).get("nombre") == "Prueba de Humo", "perfil creado con el nombre elegido")
+        else:
+            check(me.get("profile", {}).get("promocion") == 45, "perfil creado con la promoción declarada")
         check(isinstance(rpc("get_feed").get("items"), list), "feed")
         check("items" in rpc("search_directory", {"p_query": "a"}), "directorio")
         post = rpc("create_post", {"p_id": uuid7(), "p_texto": "Prueba de humo del despliegue (se borra sola)"})

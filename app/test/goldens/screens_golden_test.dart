@@ -72,7 +72,7 @@ FakeApiClient demoApi() => FakeApiClient({
   ],
   'search_directory': (_) => {
     'items': [
-      cardJson(),
+      cardJson(id: 'u-2'),
       cardJson(
         id: 'u-8',
         nombre: 'Sara Molina Echevarría',

@@ -178,7 +178,9 @@ refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project. Existing users can still sign in.
 enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
-enable_anonymous_sign_ins = false
+# ICEX Atlas: activo SOLO EN LOCAL para probar la beta de invitados (AUTH_MODE=guest). El hook
+# identity.before_user_created rechaza la sesión anónima salvo con access.mode = guest_beta.
+enable_anonymous_sign_ins = true
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.

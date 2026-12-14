@@ -23,6 +23,12 @@ class NotificationsRepository {
     );
   }
 
+  /// Una notificación (para el aviso emergente). null si ya no existe o no es mía.
+  Future<AppNotification?> get(String id) async {
+    final j = await _api.rpc('get_notification', {'p_id': id});
+    return j is Map ? AppNotification.fromJson(Map<String, dynamic>.from(j)) : null;
+  }
+
   Future<int> markRead([List<String>? ids]) async =>
       ((await _api.rpc('mark_notifications_read', {'p_ids': ids})) as num?)?.toInt() ?? 0;
 

@@ -21,6 +21,7 @@ class MapRepository {
     required Bounds bounds,
     Set<Fase>? fases,
     bool includeClubs = true,
+    bool soloRed = false,
   }) async => MapViewData.fromJson(
     await _api.rpcJson('map_clusters', {
       'p_zoom': zoom,
@@ -32,6 +33,7 @@ class MapRepository {
           ? null
           : fases.map((f) => f.code).toList(),
       'p_include_clubs': includeClubs,
+      'p_red': soloRed,
     }),
   );
 
@@ -54,8 +56,61 @@ class ClubsRepository {
   Future<Club> get(String id) async =>
       Club.fromJson(await _api.rpcJson('get_club', {'p_club': id}));
 
-  Future<Club> join(String id) async =>
-      Club.fromJson(await _api.rpcJson('join_club', {'p_club': id}));
+  /// Unirse; si el club pide aprobación, queda una solicitud (con [mensaje] opcional).
+  Future<Club> join(String id, {String? mensaje}) async =>
+      Club.fromJson(await _api.rpcJson('join_club', {'p_club': id, 'p_mensaje': mensaje}));
+
+  Future<Club> cancelRequest(String id) async =>
+      Club.fromJson(await _api.rpcJson('cancel_club_request', {'p_club': id}));
+
+  /// Crea el club; quien lo crea queda como admin. Idempotente por [id].
+  Future<Club> create(String id, NewClub c) async => Club.fromJson(
+    await _api.rpcJson('create_club', {
+      'p_id': id,
+      'p_nombre': c.nombre,
+      'p_ciudad': c.ciudad,
+      'p_pais': c.pais,
+      'p_lat': c.lat,
+      'p_lng': c.lng,
+      'p_descripcion': c.descripcion,
+      'p_requiere_aprobacion': c.requiereAprobacion,
+    }),
+  );
+
+  Future<Club> update(
+    String id, {
+    String? nombre,
+    String? descripcion,
+    bool? requiereAprobacion,
+  }) async => Club.fromJson(
+    await _api.rpcJson('update_club', {
+      'p_club': id,
+      'p_nombre': nombre,
+      'p_descripcion': descripcion,
+      'p_requiere_aprobacion': requiereAprobacion,
+    }),
+  );
+
+  Future<List<ClubRequest>> requests(String id) async =>
+      (await _api.rpcList('list_club_requests', {'p_club': id})).map(ClubRequest.fromJson).toList();
+
+  /// Acepta o rechaza; devuelve las solicitudes que quedan.
+  Future<List<ClubRequest>> resolve(String id, String userId, {required bool accept}) async =>
+      (await _api.rpcList('resolve_club_request', {
+        'p_club': id,
+        'p_user': userId,
+        'p_aceptar': accept,
+      })).map(ClubRequest.fromJson).toList();
+
+  Future<List<ClubMember>> members(String id) async =>
+      (await _api.rpcList('list_club_members', {'p_club': id})).map(ClubMember.fromJson).toList();
+
+  Future<List<ClubMember>> setRole(String id, String userId, {required bool admin}) async =>
+      (await _api.rpcList('set_club_member_role', {
+        'p_club': id,
+        'p_user': userId,
+        'p_rol': admin ? 'organizador' : 'miembro',
+      })).map(ClubMember.fromJson).toList();
 
   Future<Club> leave(String id) async =>
       Club.fromJson(await _api.rpcJson('leave_club', {'p_club': id}));

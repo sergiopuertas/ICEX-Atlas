@@ -116,7 +116,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0   # fija: «latest» consulta la API de GitHub y falla por límite de peticiones
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
@@ -128,9 +128,11 @@ jobs:
           python-version: '3.12'
       - name: Supabase local
         # Reintentos: la descarga de imágenes falla a veces por límite del registro.
+        # Sin imgproxy: la CLI actual le pasa IMGPROXY_USE_ETAG="/", que imgproxy v4 rechaza, y nunca
+        # arranca. Las pruebas no transforman imágenes.
         run: |
           for i in 1 2 3; do
-            supabase start -x studio,mailpit,logflare,vector,supavisor && exit 0
+            supabase start -x studio,mailpit,logflare,vector,supavisor,imgproxy && exit 0
             supabase stop --no-backup || true
             sleep $((i * 30))
           done
@@ -139,7 +141,7 @@ jobs:
         run: supabase db reset
       - name: Ninguna migración pendiente de generar (sin cambios manuales)
         run: |
-          supabase db diff --local --schema api,identity,profiles,social,clubs,feed,messaging,notifications,orientador,moderation,config > /tmp/diff.sql 2> /tmp/diff.log
+          supabase db diff --local --schema api,identity,profiles,social,clubs,feed,messaging,notifications,orientador,moderation,config,games > /tmp/diff.sql 2> /tmp/diff.log
           cat /tmp/diff.log /tmp/diff.sql
           # Sin cambios = la salida estándar (el SQL de la diferencia) está vacía.
           # (Antes se buscaba un JSON que la CLI ya no imprime: el paso fallaba siempre.)
@@ -185,7 +187,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck -S warning scripts/*.sh scripts/lib/*.sh scripts/release/*.sh
-      - run: python3 -m pip install pyflakes && python3 -m pyflakes supabase/stress/*.py scripts/deploy/*.py scripts/load/*.py scripts/demo/*.py
+      - run: python3 -m pip install pyflakes && python3 -m pyflakes supabase/stress/*.py scripts/deploy/*.py scripts/load/*.py scripts/demo/*.py scripts/games/*.py
 
   secrets:
     name: Sin secretos en el repositorio

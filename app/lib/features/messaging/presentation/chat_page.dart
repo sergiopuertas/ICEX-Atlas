@@ -14,6 +14,7 @@ import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/badges.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/emoji_text.dart';
 import 'package:intl/intl.dart';
 
 /// Icono por categoría de conversación.
@@ -38,7 +39,7 @@ class ChatPage extends ConsumerStatefulWidget {
 }
 
 class _ChatPageState extends ConsumerState<ChatPage> {
-  final _text = TextEditingController();
+  final _text = EmojiTextEditingController();
   final _scroll = ScrollController();
 
   ChatControllerProvider get _provider =>
@@ -548,7 +549,7 @@ class MessageBubble extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.end,
         spacing: 8,
         children: [
-          Text(message.cuerpo, style: TextStyle(color: fg, fontSize: 15, height: 1.35)),
+          EmojiText(message.cuerpo, style: TextStyle(color: fg, fontSize: 15, height: 1.35)),
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Row(

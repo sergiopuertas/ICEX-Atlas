@@ -25,7 +25,8 @@ class FakeApiClient implements ApiClient {
 
   Object? _respond(String name, Map<String, dynamic> params) {
     calls.add(Call(name, params));
-    final r = responders[name];
+    // El feed «General» responde como el de «Siguiendo» salvo que el test diga otra cosa.
+    final r = responders[name] ?? (name == 'get_feed_general' ? responders['get_feed'] : null);
     if (r == null) throw StateError('Sin respuesta para $name');
     return r(params);
   }
@@ -113,6 +114,16 @@ class FakeAuthGateway implements AuthGateway {
     return await onSignUp?.call(email) ?? true;
   }
 
+  /// Entrada de invitado: por defecto, éxito sin evento. Configurable.
+  Future<void> Function(String name)? onGuestSignIn;
+  String? lastGuestName;
+
+  @override
+  Future<void> signInAsGuest({required String name}) async {
+    lastGuestName = name;
+    await onGuestSignIn?.call(name);
+  }
+
   @override
   Future<void> resendConfirmation(String email) async => resends.add(email);
 
@@ -134,14 +145,14 @@ class FakeAuthGateway implements AuthGateway {
 
 class FakeRealtime implements RealtimeGateway {
   final conversations = <String, StreamController<ConversationEvent>>{};
-  final users = <String, StreamController<String>>{};
+  final users = <String, StreamController<UserEvent>>{};
 
   @override
   Stream<ConversationEvent> conversation(String conversationId) =>
       (conversations[conversationId] ??= StreamController.broadcast()).stream;
 
   @override
-  Stream<String> userEvents(String userId) =>
+  Stream<UserEvent> userEvents(String userId) =>
       (users[userId] ??= StreamController.broadcast()).stream;
 }
 

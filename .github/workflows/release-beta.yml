@@ -1,6 +1,7 @@
 # Builds de la BETA (entorno «staging»): Android → Firebase App Distribution.
 # Antes de enviarla, la prueba en móviles reales (device-test.yml) tiene que pasar.
-# La app se compila contra el Supabase de staging con registro por email (AUTH_MODE=password).
+# La app se compila contra el Supabase de staging con registro por email (AUTH_MODE=password) o,
+# si el entorno tiene ACCESS_MODE=guest_beta, sin autenticación (AUTH_MODE=guest, docs/beta-invitados.md).
 # Secretos y variables necesarios: docs/beta.md.
 # iOS (TestFlight) está preparado pero apagado en la beta inicial: se activa con la variable
 # IOS_BETA_ENABLED=true en el entorno «staging» y eligiendo «ios» o «both».
@@ -51,6 +52,8 @@ jobs:
       FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
       PRIVACY_URL: ${{ vars.PRIVACY_URL }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
+      AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
     steps:
       - uses: actions/checkout@v4
       - name: Secretos de firma presentes
@@ -119,6 +122,14 @@ jobs:
             exit 0
           fi
           echo "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
+          # Diagnóstico (no son secretos): qué cuenta y qué proyecto se usan, frente al App ID.
+          python3 - "$RUNNER_TEMP/firebase-sa.json" <<'PY'
+          import json, os, sys
+          sa = json.load(open(sys.argv[1]))
+          app = os.environ["FIREBASE_APP_ID"].split(":")
+          print(f"Cuenta de servicio: {sa.get('client_email')} · proyecto {sa.get('project_id')}")
+          print(f"App ID: proyecto número {app[1] if len(app) > 1 else '?'}")
+          PY
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json" npx --yes firebase-tools@latest \
             appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
             --app "$FIREBASE_APP_ID" --groups "$TESTER_GROUPS" --release-notes "$NOTES"
@@ -138,6 +149,8 @@ jobs:
       FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
       PRIVACY_URL: ${{ vars.PRIVACY_URL }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
+      AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
     steps:
       - uses: actions/checkout@v4
       - name: Cuenta de Apple configurada

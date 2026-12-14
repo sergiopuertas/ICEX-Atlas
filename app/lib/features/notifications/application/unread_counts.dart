@@ -22,6 +22,7 @@ class Unread extends _$Unread {
     final sub = ref
         .watch(realtimeGatewayProvider)
         .userEvents(userId)
+        .where((e) => e.affectsInbox)
         .listen((_) => burst(() => unawaited(refresh())));
     ref.onDispose(() {
       burst.dispose();

@@ -22,7 +22,8 @@ def need(name: str) -> str:
 
 
 def opt(name: str, default: str = "") -> str:
-    return os.environ.get(name, default).strip()
+    # Vacío cuenta como no definido: GitHub Actions pasa "" cuando una variable del entorno no existe.
+    return (os.environ.get(name, "").strip() or default).strip()
 
 
 def request(method: str, url: str, token: str | None = None, body=None, headers=None, ok=(200, 201, 204)):

@@ -1,7 +1,7 @@
 -- notifications (agrupación, preferencias, push), moderation, config, orientador, storage.
 begin;
 \ir helpers.inc
-select plan(29);
+select plan(31);
 
 select tests.create_member('Autora') as autora \gset
 select tests.create_member('Fan 1') as fan1 \gset
@@ -87,6 +87,17 @@ select tests.authenticate_as(:'fan1');
 select throws_ok($$select 1 from orientador.documents$$, '42501', null, 'documents_service_only: índice vectorial no accesible a clientes');
 select throws_ok($$insert into storage.objects (bucket_id, name, owner) values ('avatars', auth.uid()::text || '/x.jpg', auth.uid())$$,
   '42501', null, 'Storage (negativo): los clientes no suben directamente (solo vía media-upload)');
+
+-- presencia: al salir de la app deja de contar como conectada (y le llegan los push)
+select tests.authenticate_as(:'fan2');
+select api.heartbeat();
+select tests.clear_authentication();
+select ok((select last_seen_at is not null from identity.members where user_id = :'fan2'), 'heartbeat: conectada');
+select tests.authenticate_as(:'fan2');
+select api.heartbeat(false);
+select tests.clear_authentication();
+select is((select last_seen_at from identity.members where user_id = :'fan2'), null,
+  'heartbeat(false): al salir de la app deja de estar conectada al momento');
 
 select * from finish();
 rollback;

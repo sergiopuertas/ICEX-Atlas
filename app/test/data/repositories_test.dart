@@ -248,6 +248,8 @@ void main() {
     await repo.markRead('c1', 'm2');
     await repo.setCategory('c1', Categoria.networking);
     await repo.heartbeat();
+    await repo.heartbeat(online: false);
+    expect(api.last('heartbeat').params, {'p_online': false});
     expect(
       api.calls.map((c) => c.name),
       containsAll(['mark_read', 'set_conversation_category', 'heartbeat']),
@@ -369,6 +371,10 @@ void main() {
     expect(AppFailure.fromCode('42501', 'x'), isA<ForbiddenFailure>());
     expect(AppFailure.fromCode('403', null), isA<ForbiddenFailure>());
     expect(AppFailure.fromCode('P0002', 'x'), isA<NotFoundFailure>());
+    expect(
+      AppFailure.fromCode('54000', 'Has llegado al límite de retos de hoy'),
+      isA<RateLimitedFailure>().having((f) => f.message, 'message', contains('límite')),
+    );
     expect(
       AppFailure.fromCode('23503', 'x'),
       isA<NotFoundFailure>(),

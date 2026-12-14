@@ -3,7 +3,7 @@
 -- aquí se fijan las reglas deterministas que las hacen seguras.
 begin;
 \ir helpers.inc
-select plan(34);
+select plan(35);
 
 select tests.create_member('Ana') as ana \gset
 select tests.create_member('Bea') as bea \gset
@@ -129,8 +129,10 @@ select is((select array_agg(x ->> 'user_id') from jsonb_array_elements(api.alumn
 select is((api.map_clusters(14, -68.40, -54.90, -68.20, -54.70, null, false) ->> 'total')::int, 1,
   'map_clusters: mismos filtros (visibilidad, bloqueos, bajas)');
 select tests.authenticate_as(:'ocu');
-select is((api.map_clusters(14, -68.40, -54.90, -68.20, -54.70, null, false) ->> 'total')::int, 3,
-  'map_clusters: cada uno se ve a sí mismo aunque oculte su ubicación (y el bloqueo es solo con Ana)');
+select is((api.map_clusters(14, -68.40, -54.90, -68.20, -54.70, null, false) ->> 'total')::int, 2,
+  'map_clusters: el bloqueo es solo con Ana');
+select is(api.map_clusters(14, -68.40, -54.90, -68.20, -54.70, null, false) -> 'me' ->> 'user_id', :'ocu',
+  'map_clusters: cada uno se ve a sí mismo aunque oculte su ubicación');
 select tests.authenticate_as(:'baja');
 select throws_ok($$select api.alumni_near(-54.80, -68.30)$$, '42501', null, 'alumni_near exige ser socio activo');
 select throws_ok($$select api.map_clusters(2, -180, -85, 180, 85)$$, '42501', null, 'map_clusters exige ser socio activo');

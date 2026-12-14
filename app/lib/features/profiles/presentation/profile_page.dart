@@ -7,7 +7,9 @@ import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/profiles/application/profile_controller.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
+import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
@@ -16,7 +18,6 @@ import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/expandable_text.dart';
 import 'package:icex_atlas/shared/widgets/follow_button.dart';
-import 'package:intl/intl.dart';
 
 /// Perfil propio y ajeno, con la estructura de LinkedIn: portada, avatar superpuesto,
 /// titular, cifras, acciones principales lado a lado, «Acerca de», trayectoria en línea de
@@ -85,13 +86,39 @@ class ProfilePage extends ConsumerWidget {
                   title: l.profileAbout,
                   child: ExpandableText(value.bio!, style: t.bodyLarge, trimLines: 4),
                 ),
-              if (value.experiences.isNotEmpty)
+              if (value.experiences.isNotEmpty || value.isSelf)
                 _Section(
                   title: l.profileTrajectory,
+                  // En tu propio perfil la trayectoria se edita aquí mismo, como en LinkedIn.
+                  action: value.isSelf
+                      ? IconButton(
+                          key: const Key('profile-exp-add'),
+                          tooltip: l.addExperience,
+                          icon: const Icon(Icons.add),
+                          onPressed: () => _ExperienceActions(ref, slug).edit(context),
+                        )
+                      : null,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (value.experiences.isEmpty) Text(l.experienceEmpty, style: t.bodySmall),
                       for (final (i, e) in value.experiences.indexed)
-                        _ExperienceTile(e, last: i == value.experiences.length - 1),
+                        ExperienceTile(
+                          e,
+                          key: ValueKey(e.id),
+                          last: i == value.experiences.length - 1,
+                          onTap: value.isSelf
+                              ? () => _ExperienceActions(ref, slug).edit(context, e)
+                              : null,
+                          trailing: value.isSelf
+                              ? Icon(
+                                  Icons.edit_outlined,
+                                  size: 20,
+                                  semanticLabel: l.editExperience,
+                                  color: IcexColors.mutedForeground,
+                                )
+                              : null,
+                        ),
                     ],
                   ),
                 ),
@@ -168,7 +195,7 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final c = p.card;
+    final c = applyFollow(ref.watch(followSyncProvider), p.card);
     Widget stat(int n, String label, {String? opens}) {
       final text = Text.rich(
         TextSpan(
@@ -340,11 +367,50 @@ class _Header extends ConsumerWidget {
   }
 }
 
+/// Añadir, editar y borrar puestos desde tu propio perfil.
+class _ExperienceActions {
+  const _ExperienceActions(this.ref, this.slug);
+
+  final WidgetRef ref;
+  final String slug;
+
+  Future<void> edit(BuildContext context, [Experience? initial]) async {
+    final l = AppLocalizations.of(context);
+    final controller = ref.read(profileControllerProvider(slug).notifier);
+    Future<void> guarded(Future<void> Function() action) async {
+      try {
+        await action();
+      } on Object catch (err) {
+        if (context.mounted) showSnack(context, ErrorView.messageFor(l, err));
+      }
+    }
+
+    final d = await showExperienceEditor(
+      context,
+      initial: initial,
+      onDelete: initial == null
+          ? null
+          : () => guarded(() => controller.deleteExperience(initial.id)),
+    );
+    if (d == null) return;
+    await guarded(
+      () => controller.saveExperience(
+        id: initial?.id,
+        cargo: d.cargo,
+        empresa: d.empresa,
+        desde: d.desde,
+        hasta: d.hasta,
+      ),
+    );
+  }
+}
+
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+  const _Section({required this.title, required this.child, this.action});
 
   final String title;
   final Widget child;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -357,9 +423,16 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  ),
+                ),
+                ?action,
+              ],
             ),
             const SizedBox(height: 10),
             child,
@@ -368,66 +441,4 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Experiencia en línea de tiempo (icono + línea vertical que une los puestos).
-class _ExperienceTile extends StatelessWidget {
-  const _ExperienceTile(this.e, {required this.last});
-
-  final Experience e;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final f = DateFormat('MMM y', 'es');
-    final t = Theme.of(context).textTheme;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: e.isCurrent
-                      ? IcexColors.primary.withValues(alpha: 0.08)
-                      : IcexColors.muted,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.business_center_outlined,
-                  size: 20,
-                  color: e.isCurrent ? IcexColors.primary : IcexColors.mutedForeground,
-                ),
-              ),
-              if (!last)
-                const Expanded(
-                  child: VerticalDivider(width: 40, thickness: 1, color: IcexColors.border),
-                ),
-            ],
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(e.cargo, style: t.titleSmall),
-                  Text(e.empresa, style: t.bodyMedium),
-                  Text(
-                    '${f.format(e.desde)} – ${e.hasta == null ? l.profileCurrent : f.format(e.hasta!)}',
-                    style: t.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

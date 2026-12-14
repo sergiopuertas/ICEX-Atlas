@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,7 +8,10 @@ import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
+import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/games/presentation/games_hub_page.dart';
+import 'package:icex_atlas/features/notifications/application/in_app_alerts.dart';
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/settings/data/account_repository.dart';
@@ -47,6 +52,11 @@ class SettingsPage extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('${Routes.settings}/bloqueados'),
           ),
+          ListTile(
+            leading: const Icon(Icons.extension_outlined),
+            title: Text(l.gamesSettings),
+            onTap: () => showGamesSettingsSheet(context),
+          ),
           if (env.feedbackUrl.isNotEmpty)
             ListTile(
               key: const Key('feedback'),
@@ -78,11 +88,37 @@ class SettingsPage extends ConsumerWidget {
             key: const Key('sign-out'),
             leading: const Icon(Icons.logout),
             title: Text(l.settingsSignOut),
-            onTap: () => ref.read(sessionControllerProvider.notifier).signOut(),
+            onTap: () => _signOut(context, ref),
           ),
         ],
       ),
     );
+  }
+
+  /// En la beta de invitados no hay cuenta a la que volver: se avisa antes de salir.
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final session = ref.read(sessionControllerProvider.notifier);
+    if (!ref.read(appEnvProvider).guestAuth) {
+      await session.signOut();
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.guestSignOutTitle),
+        content: Text(l.guestSignOutBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          FilledButton(
+            key: const Key('guest-sign-out-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.guestSignOutConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) await session.signOut();
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
@@ -152,6 +188,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       bool? ps,
       bool? pe,
       bool? pn,
+      bool? pj,
       bool? en,
       bool? ed,
       bool? consent,
@@ -160,6 +197,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       pushSocial: ps ?? p!.pushSocial,
       pushEventos: pe ?? p!.pushEventos,
       pushNovedades: pn ?? p!.pushNovedades,
+      pushJuegos: pj ?? p!.pushJuegos,
       emailNovedades: en ?? p!.emailNovedades,
       emailResumenSemanal: ed ?? p!.emailResumenSemanal,
       consentimientoComunicaciones: consent ?? p!.consentimientoComunicaciones,
@@ -192,6 +230,32 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
                   title: Text(l.prefPushNews),
                   value: p.pushNovedades,
                   onChanged: (v) => _save(copy(pn: v)),
+                ),
+                SwitchListTile(
+                  title: Text(l.prefPushGames),
+                  value: p.pushJuegos,
+                  onChanged: (v) => _save(copy(pj: v)),
+                ),
+                const Divider(),
+                Consumer(
+                  builder: (context, ref, _) => SwitchListTile(
+                    title: Text(l.prefInAppAlerts),
+                    subtitle: Text(l.prefInAppAlertsHelp),
+                    value: ref.watch(inAppAlertsEnabledProvider).value ?? true,
+                    onChanged: (v) => ref.read(inAppAlertsEnabledProvider.notifier).set(enabled: v),
+                  ),
+                ),
+                Consumer(
+                  builder: (context, ref, _) => SwitchListTile(
+                    key: const Key('pref-sounds'),
+                    title: Text(l.prefSounds),
+                    subtitle: Text(l.prefSoundsHelp),
+                    value: ref.watch(uiSoundsEnabledProvider).value ?? true,
+                    onChanged: (v) {
+                      unawaited(ref.read(uiSoundsEnabledProvider.notifier).set(enabled: v));
+                      if (v) ref.read(uiSoundsProvider).play(UiSound.like);
+                    },
+                  ),
                 ),
                 const Divider(),
                 ListTile(

@@ -13,6 +13,7 @@ abstract final class AuthErrorCode {
   static const signupClosed = 'signup_closed';
   static const samePassword = 'same_password';
   static const notMember = 'not_member';
+  static const guestClosed = 'guest_closed';
 
   static const Set<String> known = {
     network,
@@ -23,6 +24,7 @@ abstract final class AuthErrorCode {
     rateLimit,
     signupClosed,
     samePassword,
+    guestClosed,
   };
 }
 
@@ -36,6 +38,9 @@ String authErrorCode(Object e) {
   final code = e is AuthException ? (e.code ?? '') : '';
   final msg = (e is AuthException ? e.message : text).toLowerCase();
   if (text.contains('icex_member')) return AuthErrorCode.notMember;
+  if (text.contains('guest_access_closed') || code == 'anonymous_provider_disabled') {
+    return AuthErrorCode.guestClosed;
+  }
   if (text.contains('signup_closed') ||
       code == 'signup_disabled' ||
       code == 'email_provider_disabled') {

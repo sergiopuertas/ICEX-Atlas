@@ -96,6 +96,24 @@ class ProfileCard {
 
   String get location => [ciudad, pais].whereType<String>().join(', ');
 
+  /// Mismo formato que `profiles.card` (para guardar en la caché local).
+  Map<String, dynamic> toJson() => {
+    'user_id': userId,
+    'slug': slug,
+    'nombre': nombre,
+    'fase': fase.code,
+    'promocion': promocion,
+    'cargo': cargo,
+    'empresa': empresa,
+    'pais': pais,
+    'ciudad': ciudad,
+    'sector': sector,
+    'foto_path': fotoPath,
+    'seguidores_count': seguidoresCount,
+    'siguiendo_count': siguiendoCount,
+    'is_following': isFollowing,
+  };
+
   String get initials {
     final parts = nombre.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return '?';

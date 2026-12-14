@@ -33,8 +33,20 @@ class PostCard extends StatefulWidget {
     this.now,
     this.flat = false,
     this.fullText = false,
+    this.onSignup,
+    this.onShowSignups,
+    this.onAddAfterPhotos,
     super.key,
   });
+
+  /// «Me apunto» / «Ya no voy» en eventos y ofertas con inscripción.
+  final VoidCallback? onSignup;
+
+  /// Quien publica: ver la lista de inscritos.
+  final VoidCallback? onShowSignups;
+
+  /// Quien publica un evento: añadir las fotos del «después» (solo en el detalle).
+  final VoidCallback? onAddAfterPhotos;
 
   /// Texto completo, sin «Leer más» (pantalla de detalle).
   final bool fullText;
@@ -170,6 +182,18 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                     style: t.bodyLarge?.copyWith(fontSize: 15.5, height: 1.45),
                   ),
           ),
+        if (post.tipo.isActivity &&
+            (post.fechaInicio != null || post.lugar != null || post.inscripcion))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: ActivityPanel(
+              post: post,
+              isOwn: widget.isOwn,
+              now: widget.now,
+              onSignup: widget.onSignup,
+              onShowSignups: widget.onShowSignups,
+            ),
+          ),
         if (post.compartido != null)
           Padding(padding: hPad, child: _SharedPreview(post.compartido!)),
         if (post.media.isNotEmpty)
@@ -178,6 +202,27 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             flat: widget.flat,
             burst: _burst,
             onDoubleTap: _doubleTapRecommend,
+          ),
+        if (post.tipo == PostTipo.evento && widget.fullText)
+          _BeforeAfter(post: post, onAdd: widget.isOwn ? widget.onAddAfterPhotos : null)
+        else if (post.mediaDespues.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: InkWell(
+              onTap: widget.onComment,
+              borderRadius: BorderRadius.circular(8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 18, color: IcexColors.primary),
+                  const SizedBox(width: 6),
+                  Text(
+                    l.afterPhotosCount(post.mediaDespues.length),
+                    style: t.labelLarge?.copyWith(color: IcexColors.primary),
+                  ),
+                ],
+              ),
+            ),
           ),
         _Counts(post: post, onComments: widget.onComment),
         const Padding(padding: hPad, child: Divider()),
@@ -218,6 +263,188 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
               side: const BorderSide(color: IcexColors.border),
             ),
       child: content,
+    );
+  }
+}
+
+/// Fecha, lugar, plazas y «Me apunto» de un evento u oferta.
+class ActivityPanel extends StatelessWidget {
+  const ActivityPanel({
+    required this.post,
+    required this.isOwn,
+    this.onSignup,
+    this.onShowSignups,
+    this.now,
+    super.key,
+  });
+
+  final Post post;
+  final bool isOwn;
+  final VoidCallback? onSignup;
+  final VoidCallback? onShowSignups;
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final p = post;
+    final evento = p.tipo == PostTipo.evento;
+    final started = evento && p.hasStarted(now);
+    Widget line(IconData icon, String text, {bool strong = false}) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: IcexColors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: strong
+                  ? t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: IcexColors.primary)
+                  : t.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+    final counts = p.plazas == null
+        ? l.activitySignedUp(p.inscritosCount)
+        : l.activitySeatsLeft(p.plazasLibres!, p.plazas!);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      decoration: BoxDecoration(
+        color: IcexColors.primary.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: IcexColors.primary.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (p.fechaInicio != null)
+            line(Icons.event_outlined, eventDate(p.fechaInicio!.toLocal()), strong: true),
+          if (p.lugar != null) line(Icons.place_outlined, p.lugar!),
+          if (p.inscripcion) line(Icons.groups_outlined, counts),
+          if (p.inscripcion) ...[
+            const SizedBox(height: 4),
+            if (isOwn)
+              OutlinedButton.icon(
+                key: const Key('activity-signups'),
+                onPressed: onShowSignups,
+                icon: const Icon(Icons.list_alt_rounded),
+                label: Text(l.activitySeeSignups(p.inscritosCount)),
+              )
+            else if (p.inscrito)
+              Row(
+                children: [
+                  Expanded(
+                    child: Chip(
+                      avatar: const Icon(Icons.check_circle, size: 18, color: IcexColors.primary),
+                      label: Text(evento ? l.activityGoing : l.activityInterested),
+                    ),
+                  ),
+                  TextButton(
+                    key: const Key('activity-cancel'),
+                    onPressed: started ? null : onSignup,
+                    child: Text(evento ? l.activityNotGoing : l.activityNotInterested),
+                  ),
+                ],
+              )
+            else
+              FilledButton.icon(
+                key: const Key('activity-signup'),
+                onPressed: started || p.completo ? null : onSignup,
+                icon: Icon(evento ? Icons.how_to_reg_rounded : Icons.star_outline_rounded),
+                label: Text(
+                  started
+                      ? l.activityStarted
+                      : p.completo
+                      ? l.activityFull
+                      : evento
+                      ? l.activitySignup
+                      : l.activityInterest,
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Detalle de un evento: fotos del «antes» (las de la publicación) y del «después».
+class _BeforeAfter extends StatelessWidget {
+  const _BeforeAfter({required this.post, this.onAdd});
+
+  final Post post;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    if (post.mediaDespues.isEmpty && onAdd == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.afterPhotosTitle, style: t.titleSmall),
+          const SizedBox(height: 8),
+          if (post.mediaDespues.isNotEmpty)
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 6,
+              children: [for (final m in post.mediaDespues) _Thumb(path: m)],
+            ),
+          if (onAdd != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                key: const Key('after-photos-add'),
+                onPressed: onAdd,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(l.afterPhotosAdd),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Thumb extends ConsumerWidget {
+  const _Thumb({required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(signedImageUrlProvider(('post-media', path, 1080))).value;
+    final cacheKey = 'post-media/$path';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: url == null
+          ? const ColoredBox(color: IcexColors.muted)
+          : GestureDetector(
+              onTap: () => unawaited(
+                showImageViewer(context, url: url, cacheKey: cacheKey, heroTag: '$cacheKey/thumb'),
+              ),
+              child: Hero(
+                tag: '$cacheKey/thumb',
+                child: CachedNetworkImage(
+                  imageUrl: url,
+                  cacheKey: cacheKey,
+                  fit: BoxFit.cover,
+                  memCacheWidth: 360,
+                  placeholder: (_, _) => const ColoredBox(color: IcexColors.muted),
+                  errorWidget: (_, _, _) => const ColoredBox(color: IcexColors.muted),
+                ),
+              ),
+            ),
     );
   }
 }

@@ -41,7 +41,7 @@ final class MapViewControllerProvider
   }
 }
 
-String _$mapViewControllerHash() => r'a3e2cb3305532880cf8c697136500a81153be318';
+String _$mapViewControllerHash() => r'94d54d5f6b56a951592f0eeaf7ce96a24c10eec7';
 
 abstract class _$MapViewController extends $Notifier<MapState> {
   MapState build();
@@ -183,7 +183,7 @@ final class ClubControllerProvider
   }
 }
 
-String _$clubControllerHash() => r'8c666fea7b1baac02ce963ba7eb4a5341b695e90';
+String _$clubControllerHash() => r'9f0b27ca89f80dbe91f0099998eecda748347dcb';
 
 final class ClubControllerFamily extends $Family
     with
@@ -229,4 +229,199 @@ abstract class _$ClubController extends $AsyncNotifier<Club> {
             >;
     return element.handleCreate(ref, () => build(_$args));
   }
+}
+
+/// Todos los clubs (búsqueda en el dispositivo: son pocos).
+
+@ProviderFor(clubsList)
+final clubsListProvider = ClubsListProvider._();
+
+/// Todos los clubs (búsqueda en el dispositivo: son pocos).
+
+final class ClubsListProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Club>>,
+          List<Club>,
+          FutureOr<List<Club>>
+        >
+    with $FutureModifier<List<Club>>, $FutureProvider<List<Club>> {
+  /// Todos los clubs (búsqueda en el dispositivo: son pocos).
+  ClubsListProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'clubsListProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$clubsListHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<Club>> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<Club>> create(Ref ref) {
+    return clubsList(ref);
+  }
+}
+
+String _$clubsListHash() => r'f418956a5eae7523dc90ba5e0b4dad9827123926';
+
+@ProviderFor(clubRequests)
+final clubRequestsProvider = ClubRequestsFamily._();
+
+final class ClubRequestsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ClubRequest>>,
+          List<ClubRequest>,
+          FutureOr<List<ClubRequest>>
+        >
+    with
+        $FutureModifier<List<ClubRequest>>,
+        $FutureProvider<List<ClubRequest>> {
+  ClubRequestsProvider._({
+    required ClubRequestsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'clubRequestsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$clubRequestsHash();
+
+  @override
+  String toString() {
+    return r'clubRequestsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ClubRequest>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ClubRequest>> create(Ref ref) {
+    final argument = this.argument as String;
+    return clubRequests(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ClubRequestsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$clubRequestsHash() => r'e2900edb06dd0a5979f16d18fdd83e4a2bcf4a41';
+
+final class ClubRequestsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<ClubRequest>>, String> {
+  ClubRequestsFamily._()
+    : super(
+        retry: null,
+        name: r'clubRequestsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ClubRequestsProvider call(String clubId) =>
+      ClubRequestsProvider._(argument: clubId, from: this);
+
+  @override
+  String toString() => r'clubRequestsProvider';
+}
+
+@ProviderFor(clubMembers)
+final clubMembersProvider = ClubMembersFamily._();
+
+final class ClubMembersProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ClubMember>>,
+          List<ClubMember>,
+          FutureOr<List<ClubMember>>
+        >
+    with $FutureModifier<List<ClubMember>>, $FutureProvider<List<ClubMember>> {
+  ClubMembersProvider._({
+    required ClubMembersFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'clubMembersProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$clubMembersHash();
+
+  @override
+  String toString() {
+    return r'clubMembersProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ClubMember>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ClubMember>> create(Ref ref) {
+    final argument = this.argument as String;
+    return clubMembers(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ClubMembersProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$clubMembersHash() => r'8001d814b3f0375e60918fb503bf8fcffbd83e21';
+
+final class ClubMembersFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<ClubMember>>, String> {
+  ClubMembersFamily._()
+    : super(
+        retry: null,
+        name: r'clubMembersProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ClubMembersProvider call(String clubId) =>
+      ClubMembersProvider._(argument: clubId, from: this);
+
+  @override
+  String toString() => r'clubMembersProvider';
 }

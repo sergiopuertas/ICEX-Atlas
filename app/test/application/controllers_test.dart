@@ -16,7 +16,9 @@ import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/messaging/application/chat_controller.dart';
 import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 import 'package:icex_atlas/features/messaging/domain/messaging.dart';
+import 'package:icex_atlas/features/notifications/application/unread_counts.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 
 import '../helpers/fakes.dart';
 
@@ -184,25 +186,31 @@ void main() {
         'media-upload': (_) => {'path': 'u-1/x.jpg'},
       });
       final c = container(api);
-      final s = await c.read(feedControllerProvider.future);
+      final s = await c.read(feedControllerProvider(FeedScope.siguiendo).future);
       expect(s.posts.map((p) => p.id), ['p1', 'p2']);
       expect(s.destacadas.single.id, 'n1');
 
-      await c.read(feedControllerProvider.notifier).loadMore();
-      expect(c.read(feedControllerProvider).value!.posts.map((p) => p.id), ['p1', 'p2', 'p3']);
-      expect(c.read(feedControllerProvider).value!.hasMore, isFalse);
-      await c.read(feedControllerProvider.notifier).loadMore(); // sin más páginas: no llama
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts.map((p) => p.id), [
+        'p1',
+        'p2',
+        'p3',
+      ]);
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.hasMore, isFalse);
+      await c
+          .read(feedControllerProvider(FeedScope.siguiendo).notifier)
+          .loadMore(); // sin más páginas: no llama
 
       // Recomendar / comentar / borrar viven en el estado compartido (PostOverrides): la
       // misma publicación se ve igual en Inicio, perfil y detalle.
       Post shown(Post p) => c.read(postOverridesProvider).resolve(p)!;
-      final p1 = c.read(feedControllerProvider).value!.posts.first;
+      final p1 = c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts.first;
       await c.read(postOverridesProvider.notifier).toggleRecommend(p1);
       expect(shown(p1).recomendado, isTrue);
       expect(shown(p1).recomendacionesCount, 77);
 
       recommendFails = true;
-      final p2 = c.read(feedControllerProvider).value!.posts[1];
+      final p2 = c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts[1];
       await expectLater(
         c.read(postOverridesProvider.notifier).toggleRecommend(p2),
         throwsA(isA<NetworkFailure>()),
@@ -210,9 +218,9 @@ void main() {
       expect(shown(p2).recomendado, isFalse, reason: 'revertido');
 
       final created = await c
-          .read(feedControllerProvider.notifier)
+          .read(feedControllerProvider(FeedScope.siguiendo).notifier)
           .publish(texto: 'Nuevo', tipo: PostTipo.logro);
-      expect(c.read(feedControllerProvider).value!.posts.first.id, created.id);
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.posts.first.id, created.id);
       expect(api.last('create_post').params['p_id'], '01900000-0000-7000-8000-000000000001');
       expect(api.last('create_post').params['p_media'], isEmpty);
 
@@ -243,12 +251,12 @@ void main() {
         },
       });
       final c = container(api);
-      await c.read(feedControllerProvider.future);
-      await c.read(feedControllerProvider.notifier).loadMore();
-      await c.read(feedControllerProvider.notifier).loadMore();
-      await c.read(feedControllerProvider.notifier).loadMore();
+      await c.read(feedControllerProvider(FeedScope.siguiendo).future);
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
+      await c.read(feedControllerProvider(FeedScope.siguiendo).notifier).loadMore();
       expect(calls, 1, reason: 'pausa tras el fallo');
-      expect(c.read(feedControllerProvider).value!.loadingMore, isFalse);
+      expect(c.read(feedControllerProvider(FeedScope.siguiendo)).value!.loadingMore, isFalse);
     });
 
     test('toques repetidos en Recomendar mientras hay una petición en curso: una sola', () async {
@@ -260,7 +268,7 @@ void main() {
         'recommend': (_) => {'recomendado': true, 'recomendaciones_count': 1},
       });
       final c = container(api);
-      final p1 = (await c.read(feedControllerProvider.future)).posts.single;
+      final p1 = (await c.read(feedControllerProvider(FeedScope.siguiendo).future)).posts.single;
       final n = c.read(postOverridesProvider.notifier);
       await Future.wait([n.toggleRecommend(p1), n.toggleRecommend(p1)]);
       expect(api.calls.where((x) => x.name == 'recommend'), hasLength(1));
@@ -285,7 +293,7 @@ void main() {
       );
       final list = await c.read(suggestionsProvider.future);
       await c.read(suggestionsProvider.notifier).toggleFollow(list.single);
-      expect(c.read(suggestionsProvider).value!.single.isFollowing, isTrue);
+      expect(applyFollow(c.read(followSyncProvider), list.single).isFollowing, isTrue);
       c.read(suggestionsProvider.notifier).dismiss(list.single);
       expect(c.read(suggestionsProvider).value, isEmpty);
       expect((await c.read(communityStatsProvider.future)).alumni, 6340);
@@ -355,8 +363,9 @@ void main() {
 
     final first = c.read(directoryControllerProvider).items.first;
     await c.read(directoryControllerProvider.notifier).toggleFollow(first);
-    expect(c.read(directoryControllerProvider).items.first.isFollowing, isTrue);
-    expect(c.read(directoryControllerProvider).items.first.seguidoresCount, 5);
+    final synced = applyFollow(c.read(followSyncProvider), first);
+    expect(synced.isFollowing, isTrue);
+    expect(synced.seguidoresCount, first.seguidoresCount + 1);
   });
 
   group('Chat', () {
@@ -440,6 +449,76 @@ void main() {
       await settle();
       final mine = c.read(p).value!.messages.first;
       expect(c.read(p).value!.statusOf(mine), DeliveryStatus.leido);
+    });
+
+    test('al salir del chat justo después de recibir un mensaje, se marca como leído', () async {
+      final rt = FakeRealtime();
+      final auth = FakeAuthGateway(currentUserId: 'me');
+      var unreadCalls = 0;
+      final api = FakeApiClient({
+        'me': (_) => meJson(id: 'me'),
+        'get_profile': (_) =>
+            cardJson(id: '01900000-0000-7000-8000-0000000000b2', nombre: 'Javier'),
+        'find_direct_conversation': (_) => null,
+        'send_message': (p) => {
+          ...messageJson(p['p_id'] as String, conv: 'c-9', from: 'me'),
+          'duplicado': false,
+        },
+        'list_conversations': (_) => {'items': <Object>[]},
+        'unread_counts': (_) {
+          unreadCalls++;
+          return {'mensajes': 0, 'notificaciones': 0};
+        },
+        'mark_read': (_) => null,
+      });
+      final c = container(api, auth: auth, rt: rt)..read(sessionControllerProvider);
+      await settle();
+      final p = chatControllerProvider(toUserId: '01900000-0000-7000-8000-0000000000b2');
+      final sub = c.listen(p, (_, _) {});
+      await c.read(p.future);
+      await c.read(p.notifier).send('Hola');
+      rt.conversations['c-9']!.add(
+        MessageCreated(
+          Message.fromJson(messageJson('01900000-0000-7000-8000-0000000000ff', conv: 'c-9')),
+        ),
+      );
+      await settle();
+      expect(api.calls.where((x) => x.name == 'mark_read'), isEmpty, reason: 'aún en la ráfaga');
+      final before = unreadCalls;
+
+      sub.close(); // sale del chat antes de que pase la ventana de la ráfaga
+      await settle();
+      final read = api.calls.where((x) => x.name == 'mark_read').toList();
+      expect(read, hasLength(1));
+      expect(read.single.params['p_message_id'], '01900000-0000-7000-8000-0000000000ff');
+      expect(unreadCalls, greaterThan(before), reason: 'el aviso de mensaje nuevo se recalcula');
+
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(api.calls.where((x) => x.name == 'mark_read'), hasLength(1), reason: 'sin duplicar');
+    });
+
+    test('los avisos de pasatiempos no recargan chats ni contadores', () async {
+      final rt = FakeRealtime();
+      final auth = FakeAuthGateway(currentUserId: 'me');
+      final api = FakeApiClient({
+        'me': (_) => meJson(id: 'me'),
+        'list_conversations': (_) => {'items': <Object>[]},
+        'unread_counts': (_) => {'mensajes': 0, 'notificaciones': 0},
+      });
+      final c = container(api, auth: auth, rt: rt)..read(sessionControllerProvider);
+      await settle();
+      final list = c.listen(conversationsControllerProvider, (_, _) {});
+      addTearDown(list.close);
+      await c.read(unreadProvider.future);
+      await c.read(conversationsControllerProvider.future);
+      final before = api.calls.length;
+      rt.users['me']!.add(const UserEvent(UserEvent.games, {'juego': 'sudoku'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(api.calls.length, before);
+      rt.users['me']!.add(const UserEvent('conversation', {'conversation_id': 'c-9'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(api.calls.where((x) => x.name == 'list_conversations').length, greaterThan(1));
+      expect(api.calls.where((x) => x.name == 'unread_counts').length, greaterThan(1));
     });
   });
 }

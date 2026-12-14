@@ -9,7 +9,14 @@ import 'package:icex_atlas/features/feed/presentation/compose_page.dart';
 import 'package:icex_atlas/features/feed/presentation/home_page.dart';
 import 'package:icex_atlas/features/feed/presentation/news_page.dart';
 import 'package:icex_atlas/features/feed/presentation/post_detail_page.dart';
+import 'package:icex_atlas/features/games/domain/daily_games.dart';
+import 'package:icex_atlas/features/games/presentation/game_page.dart';
+import 'package:icex_atlas/features/games/presentation/games_hub_page.dart';
+import 'package:icex_atlas/features/games/presentation/leaderboard_page.dart';
+import 'package:icex_atlas/features/map/presentation/club_admin_pages.dart';
 import 'package:icex_atlas/features/map/presentation/club_page.dart';
+import 'package:icex_atlas/features/map/presentation/clubs_page.dart';
+import 'package:icex_atlas/features/map/presentation/create_club_page.dart';
 import 'package:icex_atlas/features/map/presentation/map_page.dart';
 import 'package:icex_atlas/features/messaging/presentation/chat_page.dart';
 import 'package:icex_atlas/features/messaging/presentation/conversations_page.dart';
@@ -45,6 +52,10 @@ abstract final class Routes {
   static const settings = '/ajustes';
   static const editProfile = '/perfil/editar';
   static const compose = '/publicar';
+  static const games = '/pasatiempos';
+  static const gamesRanking = '/pasatiempos/ranking';
+
+  static String game(GameKind kind) => '/pasatiempos/${kind.code}';
 
   static String profile(String slug) => '/perfil/$slug';
   static String chat(String conversationId) => '/mensajes/$conversationId';
@@ -52,7 +63,11 @@ abstract final class Routes {
   /// Deep link del mockup: `/mensajes?to=<slug|user_id>`
   static String chatWith(String userId) => '/mensajes/nuevo?to=$userId';
   static String post(String id) => '/post/$id';
+  static const clubs = '/clubs';
+  static const clubNew = '/clubs/nuevo';
   static String club(String id) => '/clubs/$id';
+  static String clubRequests(String id) => '/clubs/$id/solicitudes';
+  static String clubMembers(String id) => '/clubs/$id/miembros';
 }
 
 /// Decide la ruta según el estado de sesión. Pura → testeable.
@@ -147,6 +162,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: Routes.compose,
         builder: (_, s) => ComposePage(initial: s.extra),
       ),
+      GoRoute(
+        path: Routes.games,
+        builder: (_, _) => const GamesHubPage(),
+        routes: [
+          GoRoute(
+            path: 'ranking',
+            builder: (_, s) =>
+                LeaderboardPage(initialKind: GameKind.parse(s.uri.queryParameters['juego'])),
+          ),
+          GoRoute(
+            path: ':juego',
+            builder: (_, s) => switch (GameKind.parse(s.pathParameters['juego'])) {
+              final kind? => GamePage(kind: kind),
+              null => const GamesHubPage(),
+            },
+          ),
+        ],
+      ),
       GoRoute(path: Routes.news, builder: (_, _) => const NewsPage()),
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsPage()),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const EditProfilePage()),
@@ -168,8 +201,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => PostDetailPage(postId: s.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/clubs/:id',
-        builder: (_, s) => ClubPage(clubId: s.pathParameters['id']!),
+        path: Routes.clubs,
+        builder: (_, _) => const ClubsPage(),
+        routes: [
+          // Antes que ':id': si no, «nuevo» se tomaría por el id de un club.
+          GoRoute(path: 'nuevo', builder: (_, _) => const CreateClubPage()),
+          GoRoute(
+            path: ':id',
+            builder: (_, s) => ClubPage(clubId: s.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'solicitudes',
+                builder: (_, s) => ClubRequestsPage(clubId: s.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: 'miembros',
+                builder: (_, s) => ClubMembersPage(clubId: s.pathParameters['id']!),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.settings,

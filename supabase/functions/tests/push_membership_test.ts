@@ -1,13 +1,24 @@
 import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import { dispatch } from '../push-dispatcher/index.ts';
 import { sync } from '../membership-sync/index.ts';
-import { MockPushSender, renderPush } from '../_shared/push.ts';
+import { MockPushSender, pushRoute, renderPush } from '../_shared/push.ts';
 import { fakeDb } from './fake_db.ts';
 
 Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', () => {
   deepStrictEqual(renderPush('mensaje', 'Ana', 1, {}), { title: 'Ana', body: 'Te ha enviado un mensaje' });
   strictEqual(renderPush('recomendacion', 'Ana', 3, {}).body, 'Ana y 2 más recomendaron tu publicación');
   strictEqual(renderPush('novedad', null, 1, { titulo: 'Reunión anual' }).body, 'Reunión anual');
+  strictEqual(renderPush('compartido', 'Ana', 1, {}).body, 'Ana compartió tu publicación');
+  strictEqual(renderPush('reto', 'Ana', 1, { juego: 'sudoku' }).body, 'Ana te reta al sudoku de hoy');
+  strictEqual(renderPush('reto', 'Ana', 1, { juego: 'sedes' }).body, 'Ana te reta a Sedes de hoy');
+  strictEqual(pushRoute('reto', { route: '/pasatiempos/sedes' }), '/pasatiempos/sedes');
+  strictEqual(pushRoute('comentario', { post_id: 'p1' }), '/post/p1');
+  strictEqual(pushRoute('nuevo_seguidor', { route: 'https://malicioso' }), '/notificaciones');
+  strictEqual(renderPush('reto_resultado', 'Beto', 1, { juego: 'sedes', supera: true }).body, 'Beto ha superado tu marca en Sedes');
+  strictEqual(renderPush('evento_plaza', null, 1, { titulo: 'Afterwork' }).body, 'Ya estás inscrito en «Afterwork»');
+  strictEqual(renderPush('club_solicitud', 'Ana', 1, { nombre: 'Club Lisboa' }).body, 'Ana quiere entrar en el club');
+  strictEqual(renderPush('club_aceptado', null, 1, { nombre: 'Club Lisboa' }).title, 'Club Lisboa');
+  strictEqual(renderPush('club_miembro', 'Ana', 2, { nombre: 'Club Lima' }).body, 'Ana y 1 más se han unido al club');
 });
 
 Deno.test('dispatch: push de mensaje solo a destinatarios sin conexión; tokens inválidos se eliminan', async () => {

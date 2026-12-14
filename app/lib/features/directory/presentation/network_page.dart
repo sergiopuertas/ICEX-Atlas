@@ -9,6 +9,7 @@ import 'package:icex_atlas/features/directory/application/directory_controller.d
 import 'package:icex_atlas/features/directory/data/directory_repository.dart';
 import 'package:icex_atlas/features/feed/application/feed_controller.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/app_shell.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
@@ -59,6 +60,12 @@ class _NetworkPageState extends ConsumerState<NetworkPage> {
     final session = ref.watch(sessionControllerProvider);
     final myPromo = session is SignedIn ? session.me.profile.card.promocion : 0;
     final myId = session is SignedIn ? session.me.userId : null;
+    final follows = ref.watch(followSyncProvider);
+    // Tu propia cuenta no sale en la Red (en el mapa sí, con otro icono).
+    final items = [
+      for (final x in s.items)
+        if (x.userId != myId) x,
+    ];
     final activeFilters = (s.filter.fase == null ? 0 : 1) + (s.filter.promocion == null ? 0 : 1);
 
     final tabs = {
@@ -184,7 +191,10 @@ class _NetworkPageState extends ConsumerState<NetworkPage> {
               sliver: SliverToBoxAdapter(
                 child: Semantics(
                   liveRegion: true,
-                  child: Text(l.resultsCount(s.items.length, s.total), style: t.bodySmall),
+                  child: Text(
+                    l.resultsCount(items.length, s.total - (s.items.length - items.length)),
+                    style: t.bodySmall,
+                  ),
                 ),
               ),
             ),
@@ -218,14 +228,13 @@ class _NetworkPageState extends ConsumerState<NetworkPage> {
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
                   ),
-                  itemCount: s.items.length,
+                  itemCount: items.length,
                   itemBuilder: (_, i) => MemberCard(
-                    key: ValueKey(s.items[i].userId),
-                    profile: s.items[i],
-                    isMe: s.items[i].userId == myId,
+                    key: ValueKey(items[i].userId),
+                    profile: applyFollow(follows, items[i]),
                     onFollow: () async {
                       try {
-                        await c.toggleFollow(s.items[i]);
+                        await c.toggleFollow(items[i]);
                       } on Object catch (e) {
                         if (context.mounted) showSnack(context, ErrorView.messageFor(l, e));
                       }

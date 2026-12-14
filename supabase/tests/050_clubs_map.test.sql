@@ -1,7 +1,7 @@
 -- clubs, eventos (aforo y lista de espera) y mapa (clusters PostGIS).
 begin;
 \ir helpers.inc
-select plan(20);
+select plan(29);
 
 select tests.create_member('Org') as org \gset
 select tests.create_member('Socia 1') as s1 \gset
@@ -54,10 +54,34 @@ select ok((api.map_clusters(2, -180, -85, 180, 85) ->> 'total')::int >= 500, 'ma
 select ok(jsonb_array_length(api.map_clusters(2, -180, -85, 180, 85) -> 'clusters')
           < jsonb_array_length(api.map_clusters(8, -10, 35, 5, 45) -> 'clusters') + 200,
   'map_clusters: a zoom bajo hay pocos clusters');
+select is(api.map_clusters(12, 10.6, 59.8, 10.9, 60.0) -> 'me' ->> 'user_id', :'s2',
+  'map_clusters: tu propio punto va aparte (la app lo pinta con otro icono)');
+select ok(not exists(select 1 from jsonb_array_elements(api.map_clusters(12, 10.6, 59.8, 10.9, 60.0) -> 'clusters') c
+                 where c -> 'alumni' ->> 'user_id' = :'s2'), 'map_clusters: y no se repite dentro de los grupos');
+select tests.authenticate_as(:'s1');
 select ok(exists(select 1 from jsonb_array_elements(api.map_clusters(12, 10.6, 59.8, 10.9, 60.0) -> 'clusters') c
                  where c -> 'alumni' ->> 'user_id' = :'s2'), 'map_clusters: a zoom alto, cluster de 1 con la ficha del alumni');
+select tests.authenticate_as(:'s2');
 select ok(exists(select 1 from jsonb_array_elements(api.map_clusters(5, 0, 50, 20, 65) -> 'clubs') c
                  where c ->> 'nombre' = 'Club Test Oslo'), 'map_clusters incluye clubs en la vista');
+
+-- ubicación deducida de la ciudad y el país escritos en el perfil
+select tests.clear_authentication();
+select ok(extensions.st_dwithin(geo.locate('Lima', 'Perú'),
+  extensions.st_makepoint(-77.03, -12.05)::extensions.geography, 20000), 'geo.locate: ciudad y país en español');
+select ok(extensions.st_dwithin(geo.locate('Nueva York', 'EEUU'),
+  extensions.st_makepoint(-74.0, 40.71)::extensions.geography, 20000), 'geo.locate: exónimos y alias de país');
+select ok(extensions.st_dwithin(geo.locate('Un pueblo que no existe', 'Francia'),
+  extensions.st_makepoint(2.35, 48.85)::extensions.geography, 20000), 'geo.locate: si no hay ciudad, el centro del país');
+select is(geo.locate('Ningún sitio', 'Ninguna parte'), null, 'geo.locate: sin datos reconocibles, nada');
+select tests.authenticate_as(:'s1');
+select api.update_my_profile(p_ciudad => 'Sevilla', p_pais => 'España');
+select ok(extensions.st_dwithin((select ubicacion from profiles.profiles where user_id = :'s1'),
+  extensions.st_makepoint(-5.98, 37.38)::extensions.geography, 20000), 'Perfil: al guardar la ciudad sale en el mapa');
+select is((select pais_code from profiles.profiles where user_id = :'s1'), 'ES', 'Perfil: el código del país se deduce');
+select api.update_my_profile(p_lat => 59.91, p_lng => 10.75, p_ciudad => 'Bilbao');
+select ok(extensions.st_dwithin((select ubicacion from profiles.profiles where user_id = :'s1'),
+  extensions.st_makepoint(10.75, 59.91)::extensions.geography, 1000), 'Perfil: si llegan coordenadas, mandan ellas');
 
 select * from finish();
 rollback;

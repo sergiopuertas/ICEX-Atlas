@@ -1,0 +1,11 @@
+# Quien aparece aquí revisa por defecto todos los pull requests.
+# https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+* @sergiopuertas
+
+# Zonas sensibles: seguridad, datos y despliegue.
+/supabase/migrations/   @sergiopuertas
+/supabase/functions/    @sergiopuertas
+/.github/               @sergiopuertas
+/scripts/release/       @sergiopuertas
+/LICENSE                @sergiopuertas
+/SECURITY.md            @sergiopuertas

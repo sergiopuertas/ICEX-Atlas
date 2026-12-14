@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/dialogs.dart';
 
@@ -49,22 +50,39 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('showAddExperienceDialog: Guardar solo con cargo y empresa', (t) async {
-    NewExperience? result;
-    await t.pumpWidget(_app((c) async => result = await showAddExperienceDialog(c)));
+  testWidgets('showExperienceEditor: Guardar con cargo y empresa; puesto actual sin «Hasta»', (
+    t,
+  ) async {
+    ExperienceDraft? result;
+    await t.pumpWidget(_app((c) async => result = await showExperienceEditor(c)));
     await t.tap(find.text('abrir'));
     await t.pumpAndSettle();
-    final save = find.widgetWithText(FilledButton, 'Guardar');
+    final save = find.byKey(const Key('exp-save'));
     expect(t.widget<FilledButton>(save).onPressed, isNull);
-    await t.enterText(find.byType(TextField).at(0), 'Export Manager');
-    await t.enterText(find.byType(TextField).at(1), 'Sener');
+    await t.enterText(find.byKey(const Key('exp-cargo')), 'Export Manager');
+    await t.enterText(find.byKey(const Key('exp-empresa')), 'Sener');
     await t.pump();
     expect(t.widget<FilledButton>(save).onPressed, isNotNull);
+    // Si no es el puesto actual hace falta la fecha de fin.
+    await t.tap(find.byKey(const Key('exp-current')));
+    await t.pump();
+    expect(find.byKey(const Key('exp-hasta')), findsOneWidget);
+    expect(t.widget<FilledButton>(save).onPressed, isNull);
+    await t.tap(find.byKey(const Key('exp-current')));
+    await t.pump();
     await t.tap(save);
     await t.pumpAndSettle();
     expect(result?.cargo, 'Export Manager');
     expect(result?.empresa, 'Sener');
+    expect(result?.hasta, isNull);
     expect(t.takeException(), isNull);
+  });
+
+  test('experienceDuration cuenta el mes de inicio', () async {
+    final l = await AppLocalizations.delegate.load(const Locale('es'));
+    expect(experienceDuration(l, DateTime(2024), DateTime(2024, 3)), '3 meses');
+    expect(experienceDuration(l, DateTime(2023), DateTime(2023, 12)), '1 año');
+    expect(experienceDuration(l, DateTime(2020, 5), DateTime(2022, 7)), '2 años y 3 meses');
   });
 
   testWidgets('showDeleteAccountDialog: exige la palabra de confirmación', (t) async {

@@ -116,6 +116,18 @@ class SessionController extends _$SessionController {
     }
   }
 
+  /// Beta de invitados: entrar sin cuenta, solo con el nombre que se mostrará en la red.
+  /// La sesión llega por el flujo normal (evento de Auth) y carga el perfil como siempre.
+  Future<void> signInAsGuest(String name) async {
+    _oidcStarted = false;
+    state = const SigningIn();
+    try {
+      await ref.read(authGatewayProvider).signInAsGuest(name: name.trim());
+    } on Object catch (e) {
+      if (ref.mounted) state = SignedOut(error: authErrorCode(e));
+    }
+  }
+
   /// Alta en la beta abierta. Si hace falta confirmar el correo, se queda esperando; si no,
   /// llega la sesión por el flujo normal (evento de Auth).
   Future<void> signUp({

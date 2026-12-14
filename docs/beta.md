@@ -1,5 +1,8 @@
 # Beta abierta (preproducción)
 
+> ¿Quieres una beta **sin ningún tipo de autenticación** (sin registro ni Mailrelay)? Usa la
+> [beta de invitados](beta-invitados.md): `ACCESS_MODE=guest_beta` en el entorno `staging`.
+
 Esta versión es para que pruebe mucha gente: **cualquiera crea una cuenta con correo y contraseña**, sin ser
 socio de ICEX Alumni. El acceso de socios por la web de la asociación (OIDC) sigue en el código y volverá en la
 siguiente versión. Para eso solo hay que cambiar `ACCESS_MODE` y `AUTH_MODE`.

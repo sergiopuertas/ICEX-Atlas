@@ -1,3 +1,3 @@
-# icex_atlas_admin
+# ICEX Atlas · panel de administración
 
-A new Flutter project.
+Panel web (Flutter web) para moderar y gestionar socios. Cómo arrancarlo: [README principal](../README.md#arranque-en-local).

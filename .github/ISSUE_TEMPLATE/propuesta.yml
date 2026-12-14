@@ -1,0 +1,27 @@
+name: Proponer una mejora
+description: Una idea o función nueva para ICEX Atlas.
+title: "[Propuesta] "
+labels: [mejora]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué necesidad resuelve
+      description: ¿Qué quieres conseguir y por qué ahora no se puede o cuesta?
+    validations: { required: true }
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Cómo te imaginas que funcione.
+    validations: { required: true }
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que has pensado
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: La propuesta no expone datos de los socios a quien no debe verlos

@@ -16,6 +16,7 @@ sealed class AppFailure implements Exception {
       case 'PGRST202':
         return NotFoundFailure(msg);
       case 'P0001' when hint == 'rate_limited':
+      case '54000': // límite diario (p. ej. retos de pasatiempos): el mensaje lo explica
       case '429':
         return RateLimitedFailure(msg);
       case '22023':

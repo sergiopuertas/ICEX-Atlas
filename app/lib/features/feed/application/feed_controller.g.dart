@@ -8,48 +8,160 @@ part of 'feed_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Feed de Inicio. Se mantiene vivo mientras dura la sesión (no se recarga ni pierde la
-/// paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al cambiar
-/// de usuario.
+/// Pestaña elegida en Inicio: «General» (toda la comunidad) por defecto.
 
-@ProviderFor(FeedController)
-final feedControllerProvider = FeedControllerProvider._();
+@ProviderFor(FeedScopeSelection)
+final feedScopeSelectionProvider = FeedScopeSelectionProvider._();
 
-/// Feed de Inicio. Se mantiene vivo mientras dura la sesión (no se recarga ni pierde la
-/// paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al cambiar
-/// de usuario.
-final class FeedControllerProvider
-    extends $AsyncNotifierProvider<FeedController, FeedState> {
-  /// Feed de Inicio. Se mantiene vivo mientras dura la sesión (no se recarga ni pierde la
-  /// paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al cambiar
-  /// de usuario.
-  FeedControllerProvider._()
+/// Pestaña elegida en Inicio: «General» (toda la comunidad) por defecto.
+final class FeedScopeSelectionProvider
+    extends $NotifierProvider<FeedScopeSelection, FeedScope> {
+  /// Pestaña elegida en Inicio: «General» (toda la comunidad) por defecto.
+  FeedScopeSelectionProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'feedControllerProvider',
+        name: r'feedScopeSelectionProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
+  String debugGetCreateSourceHash() => _$feedScopeSelectionHash();
+
+  @$internal
+  @override
+  FeedScopeSelection create() => FeedScopeSelection();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FeedScope value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FeedScope>(value),
+    );
+  }
+}
+
+String _$feedScopeSelectionHash() =>
+    r'cf3d540c30c3e0a50a52ce74d0d5f57dc2ffb1ab';
+
+/// Pestaña elegida en Inicio: «General» (toda la comunidad) por defecto.
+
+abstract class _$FeedScopeSelection extends $Notifier<FeedScope> {
+  FeedScope build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<FeedScope, FeedScope>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<FeedScope, FeedScope>,
+              FeedScope,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+/// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+/// cambiar de usuario.
+
+@ProviderFor(FeedController)
+final feedControllerProvider = FeedControllerFamily._();
+
+/// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+/// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+/// cambiar de usuario.
+final class FeedControllerProvider
+    extends $AsyncNotifierProvider<FeedController, FeedState> {
+  /// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+  /// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+  /// cambiar de usuario.
+  FeedControllerProvider._({
+    required FeedControllerFamily super.from,
+    required FeedScope super.argument,
+  }) : super(
+         retry: null,
+         name: r'feedControllerProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
   String debugGetCreateSourceHash() => _$feedControllerHash();
+
+  @override
+  String toString() {
+    return r'feedControllerProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
   FeedController create() => FeedController();
+
+  @override
+  bool operator ==(Object other) {
+    return other is FeedControllerProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
-String _$feedControllerHash() => r'610ae169e28e458765728717c92d11b954568140';
+String _$feedControllerHash() => r'94ef2559379f6318e921cd098dea8dfcbe504f3f';
 
-/// Feed de Inicio. Se mantiene vivo mientras dura la sesión (no se recarga ni pierde la
-/// paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al cambiar
-/// de usuario.
+/// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+/// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+/// cambiar de usuario.
+
+final class FeedControllerFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          FeedController,
+          AsyncValue<FeedState>,
+          FeedState,
+          FutureOr<FeedState>,
+          FeedScope
+        > {
+  FeedControllerFamily._()
+    : super(
+        retry: null,
+        name: r'feedControllerProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+  /// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+  /// cambiar de usuario.
+
+  FeedControllerProvider call(FeedScope scope) =>
+      FeedControllerProvider._(argument: scope, from: this);
+
+  @override
+  String toString() => r'feedControllerProvider';
+}
+
+/// Feed de Inicio, uno por pestaña. Se mantiene vivo mientras dura la sesión (no se recarga ni
+/// pierde la paginación al cambiar de pestaña, como en LinkedIn o Instagram) y se descarta al
+/// cambiar de usuario.
 
 abstract class _$FeedController extends $AsyncNotifier<FeedState> {
-  FutureOr<FeedState> build();
+  late final _$args = ref.$arg as FeedScope;
+  FeedScope get scope => _$args;
+
+  FutureOr<FeedState> build(FeedScope scope);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -62,7 +174,7 @@ abstract class _$FeedController extends $AsyncNotifier<FeedState> {
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, build);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -173,7 +285,7 @@ final class SuggestionsProvider
   Suggestions create() => Suggestions();
 }
 
-String _$suggestionsHash() => r'586b4cac4dbab02d5a760015d2df468bb7ab8f09';
+String _$suggestionsHash() => r'49da1ba612af28b49a25b60a70f297529d698e48';
 
 abstract class _$Suggestions extends $AsyncNotifier<List<ProfileCard>> {
   FutureOr<List<ProfileCard>> build();

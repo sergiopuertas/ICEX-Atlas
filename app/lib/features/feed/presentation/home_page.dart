@@ -10,9 +10,11 @@ import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/feed/presentation/composer.dart';
 import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/feed/presentation/post_card.dart';
+import 'package:icex_atlas/features/games/presentation/games_home_card.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
+import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/app_shell.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
@@ -44,6 +46,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   /// para leer publicaciones: no se intercalan más bloques.
   static const _suggestionsAfter = 2;
 
+  /// Pasatiempos del día tras la primera publicación: a la vista, sin tapar el feed.
+  static const _gamesAfter = 0;
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -54,7 +59,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     listenScrollToTop(ref, AppTab.home, _scroll);
     final l = AppLocalizations.of(context);
-    final feed = ref.watch(feedControllerProvider);
+    final scope = ref.watch(feedScopeSelectionProvider);
+    final provider = feedControllerProvider(scope);
+    final feed = ref.watch(provider);
     final session = ref.watch(sessionControllerProvider);
     final me = session is SignedIn ? session.me : null;
     final showDemo = ref.watch(appEnvProvider).showDemoBanner;
@@ -62,6 +69,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final showCompletion =
         (completion?.worthNudgingOnHome ?? false) &&
         ref.watch(profileCompletionDismissedProvider).value == false;
+    // Feed con poca cosa (sobre todo «Siguiendo» al llegar): se completa con lo destacado.
     final cold = switch (feed) {
       AsyncValue(:final value?) => !value.hasMore && value.posts.length < coldFeedThreshold,
       _ => false,
@@ -73,17 +81,22 @@ class _HomePageState extends ConsumerState<HomePage> {
               .toList()
         : const <Post>[];
 
-    Widget extrasAfter(int i) => i == _suggestionsAfter
-        ? const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: SuggestionsCarousel())
-        : const SizedBox(height: 8);
+    Widget extrasAfter(int i) => switch (i) {
+      _gamesAfter => const GamesHomeCard(),
+      _suggestionsAfter => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: SuggestionsCarousel(),
+      ),
+      _ => const SizedBox(height: 8),
+    };
 
     return RefreshIndicator(
       color: IcexColors.primary,
-      onRefresh: () => ref.read(feedControllerProvider.notifier).refresh(),
+      onRefresh: () => ref.read(provider.notifier).refresh(),
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.extentAfter < 800) {
-            ref.read(feedControllerProvider.notifier).loadMore().ignore();
+            ref.read(provider.notifier).loadMore().ignore();
           }
           return false;
         },
@@ -99,6 +112,30 @@ class _HomePageState extends ConsumerState<HomePage> {
                   bottom: Composer(me: me.profile.card, floating: true),
                 ),
               ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: SegmentedButton<FeedScope>(
+                  key: const Key('feed-scope'),
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: FeedScope.general,
+                      icon: const Icon(Icons.public, size: 18),
+                      label: Text(l.feedTabGeneral),
+                    ),
+                    ButtonSegment(
+                      value: FeedScope.siguiendo,
+                      icon: const Icon(Icons.people_outline, size: 18),
+                      label: Text(l.feedTabFollowing),
+                    ),
+                  ],
+                  selected: {scope},
+                  onSelectionChanged: (v) =>
+                      ref.read(feedScopeSelectionProvider.notifier).scope = v.first,
+                ),
+              ),
+            ),
             if (showDemo) const SliverToBoxAdapter(child: DemoBanner()),
             if (showCompletion && completion != null)
               SliverPadding(
@@ -146,6 +183,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ),
                   ),
                 ),
+                // Feed corto (o vacío): los pasatiempos tampoco se pierden.
+                if (value.posts.length + (value.hasMore ? 1 : 0) - 1 <= _gamesAfter)
+                  const SliverToBoxAdapter(child: GamesHomeCard()),
                 // Feed corto: las sugerencias van al final si no hay hueco entre publicaciones.
                 if (value.posts.isNotEmpty &&
                     value.posts.length + (value.hasMore ? 1 : 0) - 1 <= _suggestionsAfter)
@@ -170,10 +210,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               AsyncValue(:final error?) => [
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: ErrorView(
-                    error: error,
-                    onRetry: () => ref.invalidate(feedControllerProvider),
-                  ),
+                  child: ErrorView(error: error, onRetry: () => ref.invalidate(provider)),
                 ),
               ],
               _ => [
@@ -311,7 +348,7 @@ class SuggestionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final p = person;
+    final p = applyFollow(ref.watch(followSyncProvider), person);
     final notifier = ref.read(suggestionsProvider.notifier);
     return SizedBox(
       width: 160,

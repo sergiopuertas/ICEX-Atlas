@@ -84,5 +84,7 @@ class MessagingRepository {
     {'p_conversation': conversationId, 'p_categoria': categoria.code},
   );
 
-  Future<void> heartbeat() => _api.rpc('heartbeat');
+  /// [online] false al salir de la app: así los mensajes que lleguen después avisan por push.
+  Future<void> heartbeat({bool online = true}) =>
+      _api.rpc('heartbeat', online ? null : {'p_online': false});
 }

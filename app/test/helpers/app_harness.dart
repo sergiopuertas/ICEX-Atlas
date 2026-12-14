@@ -9,6 +9,7 @@ import 'package:icex_atlas/core/db/app_database.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/notifications/presentation/in_app_alert_host.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 
 import 'fakes.dart';
@@ -244,6 +245,7 @@ Widget appHarness(
         debugShowCheckedModeBanner: false,
         theme: IcexTheme.light(),
         routerConfig: ref.watch(appRouterProvider),
+        builder: (_, child) => InAppAlertHost(child: child ?? const SizedBox.shrink()),
         locale: const Locale('es'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
@@ -276,6 +278,18 @@ const betaEnv = AppEnv(
   authMode: 'password',
   feedbackUrl: 'https://forms.example/beta',
   privacyUrl: 'https://example.org/privacidad',
+);
+
+/// Beta de invitados: sin autenticación (sesión anónima).
+const guestEnv = AppEnv(
+  supabaseUrl: 'http://x',
+  supabaseAnonKey: 'k',
+  oidcProvider: 'custom:icex-alumni',
+  authRedirect: 'x://y',
+  environment: 'beta',
+  mapTileUrl: '',
+  authMode: 'guest',
+  feedbackUrl: 'https://forms.example/beta',
 );
 
 /// Bombea la app a [size] y [textScale] y espera a que carguen sesión y datos.

@@ -90,6 +90,11 @@ class AppShell extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            tooltip: l.navGames,
+            icon: const Icon(Icons.extension_outlined),
+            onPressed: () => context.push(Routes.games),
+          ),
+          IconButton(
             tooltip: l.navNews,
             icon: const Icon(Icons.campaign_outlined),
             onPressed: () => context.push(Routes.news),

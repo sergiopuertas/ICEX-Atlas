@@ -12,6 +12,7 @@ import 'package:icex_atlas/shared/widgets/app_shell.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/emoji_text.dart';
 import 'package:intl/intl.dart';
 
 /// Lista de conversaciones con no leídos y filtro por categoría.
@@ -225,7 +226,7 @@ class ConversationTile extends StatelessWidget {
                             ),
                           ),
                         Expanded(
-                          child: Text(
+                          child: EmojiText(
                             c.ultimoMensajePreview ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
