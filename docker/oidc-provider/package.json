@@ -6,6 +6,6 @@
   "type": "module",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "dependencies": { "oidc-provider": "9.15.0" },
+  "dependencies": { "oidc-provider": "9.16.1" },
   "engines": { "node": ">=22" }
 }
