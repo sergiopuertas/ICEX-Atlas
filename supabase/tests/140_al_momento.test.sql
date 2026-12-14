@@ -2,7 +2,7 @@
 -- resultado de pasatiempos avisa a quien juega y a su red (seguidos y seguidores).
 begin;
 \ir helpers.inc
-select plan(16);
+select plan(17);
 
 select tests.create_member('Ana Lee') as ana \gset
 select tests.create_member('Beto Escribe') as beto \gset
@@ -64,6 +64,14 @@ select api.games_submit(:'serpiente', '{"puntos": 9}', 30000);
 select tests.clear_authentication();
 select is((select count(*)::int from realtime.messages where event = 'games.result'), 3,
   'Mejorar la marca vuelve a avisar a toda la red');
+
+-- Carla (que sigue a Ana, pero Ana no a ella) juega: cuenta en «tu red ha jugado» de Ana.
+select tests.authenticate_as(:'carla');
+select api.games_submit(:'serpiente', '{"puntos": 3}', 20000);
+select tests.authenticate_as(:'ana');
+select is((select (j ->> 'seguidos_jugado')::int from jsonb_array_elements(api.games_today() -> 'juegos') j
+            where j ->> 'juego' = 'serpiente'), 1,
+  '«Personas de tu red que han jugado» cuenta también a quien te sigue, como el ranking');
 
 -- ------------------------------------------------------- mapa: mi red ---
 -- Ana sigue a Beto y Carla sigue a Ana; Dani no tiene relación con ella. Todos en Oslo.

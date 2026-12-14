@@ -5,7 +5,8 @@
 --    a quien juega y a su red (seguidos y seguidores) por su canal privado.
 -- 3) Serpiente más rápida: el control antitrampas admite una pieza cada 100 ms (antes 200).
 -- 4) La posición que devuelve games_submit cuenta la misma red que el ranking (seguidos y
---    seguidores). Antes solo contaba seguidos y no coincidía con la clasificación.
+--    seguidores). Antes solo contaba seguidos y no coincidía con la clasificación. Lo mismo
+--    para «N personas de tu red han jugado» en cada pasatiempo (games.puzzle_json).
 
 create or replace function api.mark_read(p_conversation uuid, p_message_id uuid)
 returns void language plpgsql security definer set search_path = ''
@@ -199,4 +200,35 @@ begin
     'participantes', 1 + (select count(*) from games.results r
                            where r.puzzle_id = d.id and r.user_id <> v_uid and games.can_see_player(r.user_id)));
 end;
+$$;
+
+create or replace function games.puzzle_json(d games.daily_puzzles, p_uid uuid)
+returns jsonb language sql stable security definer set search_path = ''
+as $$
+  select jsonb_build_object(
+    'id', d.id, 'juego', d.juego, 'fecha', d.fecha, 'numero', d.numero, 'tematica', d.tematica,
+    'dificultad', d.dificultad, 'contenido', d.contenido,
+    'mi_resultado', (select jsonb_build_object('completado', r.completado, 'tiempo_ms', r.tiempo_ms,
+                       'movimientos', r.movimientos, 'pistas', r.pistas, 'puntos', r.puntos,
+                       'puntuacion', r.puntuacion, 'partidas', r.partidas)
+                       from games.results r where r.user_id = p_uid and r.puzzle_id = d.id),
+    -- Solución solo para quien ya ha terminado (para repasar el crucigrama o ver el país).
+    'solucion', case when d.juego in ('crucigrama', 'mercado') and exists (
+                  select 1 from games.results r where r.user_id = p_uid and r.puzzle_id = d.id)
+                then d.solucion end,
+    -- «Tu red» = a quien sigues y quien te sigue (igual que el ranking).
+    'seguidos_jugado', (select count(*) from games.results r
+                         where r.puzzle_id = d.id and r.user_id <> p_uid
+                           and games.can_see_player(r.user_id)),
+    'seguidos_muestra', (select coalesce(jsonb_agg(profiles.card(pr, p_uid, true)), '[]'::jsonb)
+                           from (select r.user_id from games.results r
+                                  where r.puzzle_id = d.id and r.user_id <> p_uid
+                                    and games.can_see_player(r.user_id)
+                                  order by r.puntuacion desc, r.tiempo_ms limit 3) x
+                           join profiles.profiles pr on pr.user_id = x.user_id),
+    'retos', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'de', profiles.card(pr, p_uid, true))
+                       order by c.created_at), '[]'::jsonb)
+                from games.challenges c join profiles.profiles pr on pr.user_id = c.retador_id
+               where c.puzzle_id = d.id and c.retado_id = p_uid and c.estado = 'pendiente'
+                 and not social.is_blocked_between(p_uid, c.retador_id)));
 $$;
