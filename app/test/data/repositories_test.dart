@@ -372,6 +372,10 @@ void main() {
     expect(AppFailure.fromCode('403', null), isA<ForbiddenFailure>());
     expect(AppFailure.fromCode('P0002', 'x'), isA<NotFoundFailure>());
     expect(
+      AppFailure.fromCode('54000', 'Has llegado al límite de retos de hoy'),
+      isA<RateLimitedFailure>().having((f) => f.message, 'message', contains('límite')),
+    );
+    expect(
       AppFailure.fromCode('23503', 'x'),
       isA<NotFoundFailure>(),
       reason: 'borrado a la vez por otro',

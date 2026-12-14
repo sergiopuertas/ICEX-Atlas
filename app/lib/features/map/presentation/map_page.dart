@@ -193,6 +193,20 @@ class _MapPageState extends ConsumerState<MapPage> {
                           ),
                       ],
                     ),
+                    // «Mi red» sin nadie en la zona: que no parezca que el mapa ha fallado.
+                    if (!s.loading && s.error == null && s.filters.soloRed && clusters.isEmpty)
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 32,
+                        child: Card(
+                          key: const Key('map-network-empty'),
+                          child: ListTile(
+                            leading: const Icon(Icons.people_outline),
+                            title: Text(l.mapNetworkEmpty),
+                          ),
+                        ),
+                      ),
                     if (!s.loading && s.error == null && me == null)
                       Positioned(
                         left: 12,

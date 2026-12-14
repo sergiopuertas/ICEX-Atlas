@@ -620,6 +620,12 @@ abstract class AppLocalizations {
   /// **'Mi red'**
   String get mapScopeNetwork;
 
+  /// No description provided for @mapNetworkEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie de tu red en esta zona. Aleja el mapa o sigue a más gente.'**
+  String get mapNetworkEmpty;
+
   /// No description provided for @mapAddCity.
   ///
   /// In es, this message translates to:

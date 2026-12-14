@@ -315,6 +315,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapScopeNetwork => 'Mi red';
 
   @override
+  String get mapNetworkEmpty => 'Nadie de tu red en esta zona. Aleja el mapa o sigue a más gente.';
+
+  @override
   String get mapAddCity => 'Pon tu ciudad y tu país en el perfil para salir en el mapa.';
 
   @override

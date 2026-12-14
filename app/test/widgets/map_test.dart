@@ -54,4 +54,23 @@ void main() {
     await settleData(t);
     expect(api.last('map_clusters').params['p_red'], isFalse);
   });
+
+  testWidgets('Mapa: «Mi red» vacía lo explica en lugar de mostrar un mapa sin nada', (t) async {
+    final api = fullDemoApi()
+      ..responders['map_clusters'] = (p) => {
+        'clusters': p['p_red'] == true
+            ? <Object>[]
+            : [
+                {'lat': 48.8, 'lng': 2.3, 'count': 1, 'alumni': cardJson(id: 'u-8')},
+              ],
+        'clubs': <Object>[],
+        'total': p['p_red'] == true ? 0 : 1,
+      };
+    await pumpApp(t, appHarness(api), location: '/mapa');
+    await settleData(t);
+    expect(find.byKey(const Key('map-network-empty')), findsNothing);
+    await t.tap(find.text('Mi red'));
+    await settleData(t);
+    expect(find.byKey(const Key('map-network-empty')), findsOneWidget);
+  });
 }
