@@ -84,19 +84,41 @@ class ChatController extends _$ChatController {
   /// Marcar como leído una vez por ráfaga de mensajes entrantes (no una por mensaje).
   final _readBurst = Debouncer(realtimeBurstWindow);
 
-  void _markReadSoon() => _readBurst(() {
-    final s = ref.mounted ? state.value : null;
-    if (s != null) unawaited(_markRead(s));
-  });
-  String get _me => ref.read(sessionUserIdProvider) ?? '';
+  /// Lo que falta por marcar como leído mientras corre la ráfaga (para no perderlo al salir).
+  ({String conversationId, String messageId})? _pendingRead;
+
+  void _markReadSoon() {
+    _pendingRead = _lastUnread(state.value);
+    _readBurst(() {
+      _pendingRead = null;
+      final s = ref.mounted ? state.value : null;
+      if (s != null) unawaited(_markRead(s));
+    });
+  }
+
+  String _meId = '';
+  String get _me => _meId;
 
   @override
   Future<ChatState> build({String? conversationId, String? toUserId}) async {
+    _meId = ref.read(sessionUserIdProvider) ?? '';
+    final repo = ref.read(messagingRepositoryProvider);
+    final unread = ref.read(unreadProvider.notifier);
     ref.onDispose(() {
+      // Si al salir quedaba pendiente marcar como leído (llegó un mensaje justo antes), se
+      // marca ahora: si no, el aviso de «mensaje nuevo» seguía encendido tras salir del chat.
+      final pending = _readBurst.isPending ? _pendingRead : null;
       _readBurst.dispose();
       unawaited(_sub?.cancel());
+      if (pending != null) {
+        unawaited(
+          repo
+              .markRead(pending.conversationId, pending.messageId)
+              .then((_) => unread.refresh())
+              .catchError((Object _) {}),
+        );
+      }
     });
-    final repo = ref.read(messagingRepositoryProvider);
     final outbox = ref.read(messageOutboxProvider);
 
     var convId = conversationId;
@@ -299,15 +321,25 @@ class ChatController extends _$ChatController {
     }
   }
 
-  Future<void> _markRead(ChatState s) async {
+  /// Último mensaje recibido (de la otra persona) que se puede marcar como leído.
+  ({String conversationId, String messageId})? _lastUnread(ChatState? s) {
+    final conv = s?.conversationId;
+    if (s == null || conv == null) return null;
     final last = s.messages
         .where((m) => m.remitenteId != _me && m.status == DeliveryStatus.enviado)
         .lastOrNull;
-    if (last == null || s.conversationId == null) return;
+    return last == null ? null : (conversationId: conv, messageId: last.id);
+  }
+
+  Future<void> _markRead(ChatState s) async {
+    final target = _lastUnread(s);
+    if (target == null) return;
     try {
-      await ref.read(messagingRepositoryProvider).markRead(s.conversationId!, last.id);
+      await ref.read(messagingRepositoryProvider).markRead(target.conversationId, target.messageId);
       if (!ref.mounted) return;
       unawaited(ref.read(unreadProvider.notifier).refresh());
+      // La lista de chats también: su punto de «no leído» se apaga al volver a ella.
+      ref.invalidate(conversationsControllerProvider);
     } on Object {
       // se marcará en la próxima apertura
     }
@@ -337,6 +369,7 @@ class ConversationsController extends _$ConversationsController {
       final sub = ref
           .read(realtimeGatewayProvider)
           .userEvents(userId)
+          .where((e) => e.affectsInbox)
           .listen((_) => burst(ref.invalidateSelf));
       ref.onDispose(() {
         burst.dispose();

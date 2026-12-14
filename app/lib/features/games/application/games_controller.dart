@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/errors/failure.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/utils/debouncer.dart';
 import 'package:icex_atlas/features/games/domain/daily_games.dart';
+import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'games_controller.g.dart';
@@ -129,11 +131,24 @@ class GamesController extends _$GamesController {
   }
 }
 
-/// Ranking de tu red (a quien sigues, quien te sigue y tú). Mientras está en pantalla se
-/// refresca solo cada minuto: así aparecen los resultados de los demás sin tener que salir.
+/// Ranking de tu red (a quien sigues, quien te sigue y tú). Se actualiza al momento: el
+/// servidor avisa por el canal personal cada vez que alguien de tu red mejora un resultado.
 @riverpod
 Future<List<LeaderboardEntry>> gamesLeaderboard(Ref ref, GameKind? kind, LeaderboardPeriod period) {
-  final t = Timer(const Duration(minutes: 1), ref.invalidateSelf);
-  ref.onDispose(t.cancel);
+  final userId = ref.watch(sessionUserIdProvider);
+  if (userId != null) {
+    // Varias partidas seguidas de la red = una sola recarga.
+    final burst = Debouncer(realtimeBurstWindow);
+    final sub = ref
+        .read(realtimeGatewayProvider)
+        .userEvents(userId)
+        .where((e) => e.kind == UserEvent.games)
+        .where((e) => kind == null || e.payload['juego'] == null || e.payload['juego'] == kind.code)
+        .listen((_) => burst(ref.invalidateSelf));
+    ref.onDispose(() {
+      burst.dispose();
+      unawaited(sub.cancel());
+    });
+  }
   return ref.read(gamesRepositoryProvider).leaderboard(kind: kind, period: period);
 }

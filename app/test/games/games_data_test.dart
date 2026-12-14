@@ -8,9 +8,11 @@ import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/db/app_database.dart';
 import 'package:icex_atlas/core/errors/failure.dart';
 import 'package:icex_atlas/core/providers.dart';
+import 'package:icex_atlas/core/utils/debouncer.dart';
 import 'package:icex_atlas/features/games/application/games_controller.dart';
 import 'package:icex_atlas/features/games/data/games_repository.dart';
 import 'package:icex_atlas/features/games/domain/daily_games.dart';
+import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 
 import '../helpers/fakes.dart';
 import 'fixtures.dart';
@@ -296,12 +298,12 @@ void main() {
   });
 
   group('GamesController', () {
-    ProviderContainer container(FakeApiClient api, {AppDatabase? db}) {
+    ProviderContainer container(FakeApiClient api, {AppDatabase? db, FakeRealtime? realtime}) {
       final c = ProviderContainer(
         overrides: [
           apiClientProvider.overrideWithValue(api),
           authGatewayProvider.overrideWithValue(FakeAuthGateway(currentUserId: 'u-1')),
-          realtimeGatewayProvider.overrideWithValue(FakeRealtime()),
+          realtimeGatewayProvider.overrideWithValue(realtime ?? FakeRealtime()),
           appDatabaseProvider.overrideWithValue(db ?? AppDatabase(NativeDatabase.memory())),
           idGeneratorProvider.overrideWithValue(FakeIds()),
         ],
@@ -492,6 +494,38 @@ void main() {
       expect(l, isEmpty);
       unawaited(c.read(gamesControllerProvider.notifier).refresh());
       await settle();
+    });
+
+    test('el ranking se recarga al momento cuando alguien de tu red juega', () async {
+      final api = FakeApiClient({
+        'me': (_) => meJson(),
+
+        'games_leaderboard': (_) => {'items': <Object>[]},
+      });
+      final rt = FakeRealtime();
+      final c = container(api, realtime: rt);
+      int loads() => api.calls.where((x) => x.name == 'games_leaderboard').length;
+      final general = c.listen(gamesLeaderboardProvider(null, LeaderboardPeriod.hoy), (_, _) {});
+      final sedes = c.listen(
+        gamesLeaderboardProvider(GameKind.sedes, LeaderboardPeriod.hoy),
+        (_, _) {},
+      );
+      addTearDown(general.close);
+      addTearDown(sedes.close);
+      await settle();
+      final base = loads();
+
+      final user = rt.users['u-1']!..add(const UserEvent(UserEvent.games, {'juego': 'sudoku'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(loads(), base + 1, reason: 'solo el general: el de sedes no cambia por un sudoku');
+
+      user.add(const UserEvent(UserEvent.games, {'juego': 'sedes'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(loads(), base + 3, reason: 'un resultado de sedes cambia el general y el de sedes');
+
+      user.add(const UserEvent('message', {'conversation_id': 'c'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(loads(), base + 3, reason: 'un mensaje no recarga el ranking');
     });
   });
 }

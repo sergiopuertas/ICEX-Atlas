@@ -16,6 +16,7 @@ import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/messaging/application/chat_controller.dart';
 import 'package:icex_atlas/features/messaging/data/realtime_gateway.dart';
 import 'package:icex_atlas/features/messaging/domain/messaging.dart';
+import 'package:icex_atlas/features/notifications/application/unread_counts.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/social/application/follow_sync.dart';
 
@@ -448,6 +449,76 @@ void main() {
       await settle();
       final mine = c.read(p).value!.messages.first;
       expect(c.read(p).value!.statusOf(mine), DeliveryStatus.leido);
+    });
+
+    test('al salir del chat justo después de recibir un mensaje, se marca como leído', () async {
+      final rt = FakeRealtime();
+      final auth = FakeAuthGateway(currentUserId: 'me');
+      var unreadCalls = 0;
+      final api = FakeApiClient({
+        'me': (_) => meJson(id: 'me'),
+        'get_profile': (_) =>
+            cardJson(id: '01900000-0000-7000-8000-0000000000b2', nombre: 'Javier'),
+        'find_direct_conversation': (_) => null,
+        'send_message': (p) => {
+          ...messageJson(p['p_id'] as String, conv: 'c-9', from: 'me'),
+          'duplicado': false,
+        },
+        'list_conversations': (_) => {'items': <Object>[]},
+        'unread_counts': (_) {
+          unreadCalls++;
+          return {'mensajes': 0, 'notificaciones': 0};
+        },
+        'mark_read': (_) => null,
+      });
+      final c = container(api, auth: auth, rt: rt)..read(sessionControllerProvider);
+      await settle();
+      final p = chatControllerProvider(toUserId: '01900000-0000-7000-8000-0000000000b2');
+      final sub = c.listen(p, (_, _) {});
+      await c.read(p.future);
+      await c.read(p.notifier).send('Hola');
+      rt.conversations['c-9']!.add(
+        MessageCreated(
+          Message.fromJson(messageJson('01900000-0000-7000-8000-0000000000ff', conv: 'c-9')),
+        ),
+      );
+      await settle();
+      expect(api.calls.where((x) => x.name == 'mark_read'), isEmpty, reason: 'aún en la ráfaga');
+      final before = unreadCalls;
+
+      sub.close(); // sale del chat antes de que pase la ventana de la ráfaga
+      await settle();
+      final read = api.calls.where((x) => x.name == 'mark_read').toList();
+      expect(read, hasLength(1));
+      expect(read.single.params['p_message_id'], '01900000-0000-7000-8000-0000000000ff');
+      expect(unreadCalls, greaterThan(before), reason: 'el aviso de mensaje nuevo se recalcula');
+
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(api.calls.where((x) => x.name == 'mark_read'), hasLength(1), reason: 'sin duplicar');
+    });
+
+    test('los avisos de pasatiempos no recargan chats ni contadores', () async {
+      final rt = FakeRealtime();
+      final auth = FakeAuthGateway(currentUserId: 'me');
+      final api = FakeApiClient({
+        'me': (_) => meJson(id: 'me'),
+        'list_conversations': (_) => {'items': <Object>[]},
+        'unread_counts': (_) => {'mensajes': 0, 'notificaciones': 0},
+      });
+      final c = container(api, auth: auth, rt: rt)..read(sessionControllerProvider);
+      await settle();
+      final list = c.listen(conversationsControllerProvider, (_, _) {});
+      addTearDown(list.close);
+      await c.read(unreadProvider.future);
+      await c.read(conversationsControllerProvider.future);
+      final before = api.calls.length;
+      rt.users['me']!.add(const UserEvent(UserEvent.games, {'juego': 'sudoku'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(api.calls.length, before);
+      rt.users['me']!.add(const UserEvent('conversation', {'conversation_id': 'c-9'}));
+      await Future<void>.delayed(realtimeBurstWindow + const Duration(milliseconds: 50));
+      expect(api.calls.where((x) => x.name == 'list_conversations').length, greaterThan(1));
+      expect(api.calls.where((x) => x.name == 'unread_counts').length, greaterThan(1));
     });
   });
 }

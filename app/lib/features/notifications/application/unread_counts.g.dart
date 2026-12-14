@@ -39,7 +39,7 @@ final class UnreadProvider
   Unread create() => Unread();
 }
 
-String _$unreadHash() => r'0dbc0eabdaf5a7426ceda22eb3d1ec65e86d73d3';
+String _$unreadHash() => r'3c09412aab7f279662dd8277b8fafc95f3582e82';
 
 /// No leídos (mensajes y notificaciones) para los badges. Se refresca con los eventos
 /// del canal privado `user:<id>` de Realtime.
