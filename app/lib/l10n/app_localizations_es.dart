@@ -324,6 +324,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapAddCityAction => 'Añadir';
 
   @override
+  String get mapAttributionShow => 'Ver atribución del mapa';
+
+  @override
+  String get mapAttributionHide => 'Ocultar atribución del mapa';
+
+  @override
   String get mapFilters => 'Filtros';
 
   @override

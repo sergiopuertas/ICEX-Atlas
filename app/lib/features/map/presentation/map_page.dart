@@ -224,14 +224,39 @@ class _MapPageState extends ConsumerState<MapPage> {
                           ),
                         ),
                       ),
-                    RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution(
-                          env.mapTileAttribution,
+                    SafeArea(
+                      child: ExpandableAttributionLayer(
+                        // Igual que el antiguo RichAttributionWidget: empieza plegado.
+                        initialExpansionDuration: Duration.zero,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        foregroundColor: Theme.of(context).colorScheme.onSurface,
+                        customButtonTooltipTextBuilder: (expanded) =>
+                            expanded ? l.mapAttributionHide : l.mapAttributionShow,
+                        // Botón y enlace con zona táctil mínima de 48 dp (WCAG / Material).
+                        customButtonIconBuilder: (context, expanded) => SizedBox.square(
+                          dimension: 40,
+                          child: Icon(
+                            expanded ? Icons.info_outline : Icons.info,
+                            size: 22,
+                            color: DefaultTextStyle.of(context).style.color,
+                          ),
+                        ),
+                        expandedBuilder: (context) => GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: () =>
                               openExternalUrl(context, 'https://www.openstreetmap.org/copyright'),
+                          child: SizedBox(
+                            height: 48,
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                env.mapTileAttribution,
+                                style: const TextStyle(decoration: TextDecoration.underline),
+                              ),
+                            ),
+                          ),
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),

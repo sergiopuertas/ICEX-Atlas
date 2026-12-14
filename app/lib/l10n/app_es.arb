@@ -110,6 +110,8 @@
   "mapNetworkEmpty": "Nadie de tu red en esta zona. Aleja el mapa o sigue a más gente.",
   "mapAddCity": "Pon tu ciudad y tu país en el perfil para salir en el mapa.",
   "mapAddCityAction": "Añadir",
+  "mapAttributionShow": "Ver atribución del mapa",
+  "mapAttributionHide": "Ocultar atribución del mapa",
   "mapFilters": "Filtros",
   "mapShowClubs": "Mostrar clubs locales",
   "mapPhases": "Fases",
