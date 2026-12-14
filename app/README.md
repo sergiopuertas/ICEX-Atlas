@@ -1,3 +1,3 @@
-# icex_atlas
+# ICEX Atlas · app móvil
 
-A new Flutter project.
+App Flutter para iOS y Android. Cómo arrancarla, probarla y publicarla: [README principal](../README.md) y [`docs/`](../docs/).

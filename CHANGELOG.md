@@ -1,0 +1,50 @@
+# Changelog
+
+Cambios relevantes de ICEX Atlas. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versión de la app es la de
+`app/pubspec.yaml`.
+
+## [Sin publicar]
+
+### Añadido
+- Licencia de código visible con todos los derechos reservados (`LICENSE`).
+- Política de seguridad (`SECURITY.md`) con aviso privado de vulnerabilidades.
+- Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
+- `CODEOWNERS`, plantillas de issues y de pull request, y este `CHANGELOG.md`.
+
+## [1.0.0-beta] - 2026-12-14
+
+Primera beta abierta para Android, con invitados y pasatiempos.
+
+### Añadido
+- **Beta de invitados:** probar la app entrando solo con un nombre, sin autenticación.
+- **Pasatiempos:** seis juegos diarios, ranking de tu red en vivo y avisos de cada interacción.
+- **Eventos y ofertas** con «Me apunto», fotos del después y novedades de la asociación.
+- **Clubes:** lista, creación, solicitudes de entrada y administradores.
+- **Mapa** con ubicación deducida de ciudad y país, y filtro entre toda la comunidad y «Mi red».
+- **Inicio** con pestañas General y Siguiendo; seguidores y siguiendo sincronizados en toda la app.
+- **Perfil:** editor de foto (encuadrar, zoom, girar y enderezar) y trayectoria editable.
+- **Notificaciones push** de mensajes al momento, con límite de un aviso al repartidor cada 2 s.
+- Sonidos de la app e icono «atlas».
+- Despliegue del backend a Supabase y de la beta a Firebase App Distribution y TestFlight.
+- Pruebas en móviles reales (Firebase Test Lab), prueba de carga y demo con comunidad ficticia.
+
+### Corregido
+- Interbloqueos cuando dos personas se siguen a la vez.
+- Fotos de perfil que salían giradas y botones del sistema Android que tapaban la app.
+
+## [0.1.0] - 2026-11-24
+
+Primera versión probada de extremo a extremo.
+
+### Añadido
+- Esquema de Supabase por módulos con RLS, API en el esquema `api`, datos semilla y tests pgTAP.
+- Autenticación OIDC contra la web de ICEX Alumni, con IdP de pruebas para desarrollo local.
+- Edge Functions: subida de medios, sincronización de membresías, Orientador y repartidor de avisos.
+- App Flutter (Riverpod, go_router, Drift) con feed, directorio, mensajes y perfiles.
+- Panel de administración web y herramientas RGPD (exportar y borrar la cuenta).
+- CI/CD con Fastlane, runbook de despliegue y guía de desarrollo local.
+
+[Sin publicar]: https://github.com/sergiopuertas/icex-atlas/compare/feature/beta-con-juegos...HEAD
+[1.0.0-beta]: https://github.com/sergiopuertas/icex-atlas/pull/7
+[0.1.0]: https://github.com/sergiopuertas/icex-atlas/pull/1
