@@ -638,6 +638,18 @@ abstract class AppLocalizations {
   /// **'Añadir'**
   String get mapAddCityAction;
 
+  /// No description provided for @mapAttributionShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver atribución del mapa'**
+  String get mapAttributionShow;
+
+  /// No description provided for @mapAttributionHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar atribución del mapa'**
+  String get mapAttributionHide;
+
   /// No description provided for @mapFilters.
   ///
   /// In es, this message translates to:
