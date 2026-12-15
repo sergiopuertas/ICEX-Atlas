@@ -1052,6 +1052,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copied => 'Copiado';
 
   @override
+  String get chatMute => 'Silenciar avisos';
+
+  @override
+  String get chatUnmute => 'Activar avisos';
+
+  @override
+  String get chatMuted => 'Conversación silenciada. No recibirás avisos de sus mensajes.';
+
+  @override
+  String get chatUnmuted => 'Avisos activados';
+
+  @override
+  String get chatViewProfile => 'Ver perfil';
+
+  @override
+  String get commentDelete => 'Eliminar comentario';
+
+  @override
+  String get commentDeleted => 'Comentario eliminado';
+
+  @override
   String viewProfileOf(String name) {
     return 'Ver el perfil de $name';
   }
@@ -1678,6 +1699,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gamesReset => 'Empezar de nuevo';
+
+  @override
+  String get gamesStale => 'Este pasatiempo era de otro día. Ya tienes los de hoy.';
 
   @override
   String get gamesTime => 'Tiempo';

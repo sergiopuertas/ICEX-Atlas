@@ -308,3 +308,14 @@ Guía: `docs/beta.md`.
 - **Guardados privados.** `feed.saved_posts` solo la ve su dueño; si la publicación deja de ser visible, desaparece
   de la lista.
 
+## D-042 · Push con el token de registro de FCM, no con el ID de instalación
+- firebase_messaging 17 recomienda `register()` y `onRegistered`, que entregan el ID de instalación (FID). Enviar
+  a un FID con `message.token` de la API HTTP v1 responde `UNREGISTERED` en Android (flutterfire#19017), y el
+  repartidor lo daba por caducado y lo borraba: no llegaba ningún aviso. La app registra el token de FCM
+  (`getToken` y `onTokenRefresh`, marcados como obsoletos pero soportados), el destino que FCM documenta para
+  `message.token`. Se revisará cuando FCM documente el envío a FID en la API HTTP v1.
+- Solo se borran tokens con 404 / `UNREGISTERED`, o `INVALID_ARGUMENT` que se refiera al token. Antes cualquier
+  `INVALID_ARGUMENT` (p. ej. un dato mal formado) borraba los tokens de todo el lote.
+- Los mensajes privados avisan aunque el destinatario figure «en línea» (ver D-041):
+  en iOS el aviso de salida de la app se perdía.
+

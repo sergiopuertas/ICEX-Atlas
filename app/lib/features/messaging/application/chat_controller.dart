@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/errors/failure.dart';
+import 'package:icex_atlas/core/lifecycle/app_foreground.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/utils/debouncer.dart';
@@ -27,6 +28,7 @@ class ChatState {
     this.otherLastReadId,
     this.hasMore = false,
     this.offline = false,
+    this.muted = false,
   });
 
   final ProfileCard other;
@@ -37,6 +39,9 @@ class ChatState {
   final bool hasMore;
   final bool offline;
 
+  /// Conversación silenciada: sin avisos de mensajes nuevos.
+  final bool muted;
+
   bool get isNew => conversationId == null;
 
   ChatState copyWith({
@@ -46,6 +51,7 @@ class ChatState {
     String? otherLastReadId,
     bool? hasMore,
     bool? offline,
+    bool? muted,
   }) => ChatState(
     other: other,
     messages: messages ?? this.messages,
@@ -54,6 +60,7 @@ class ChatState {
     otherLastReadId: otherLastReadId ?? this.otherLastReadId,
     hasMore: hasMore ?? this.hasMore,
     offline: offline ?? this.offline,
+    muted: muted ?? this.muted,
   );
 
   /// Estado visible de un mensaje propio: enviando → enviado → leído (doble check).
@@ -120,6 +127,8 @@ class ChatController extends _$ChatController {
       }
     });
     final outbox = ref.read(messageOutboxProvider);
+    // En segundo plano se corta Realtime: al volver se piden los mensajes que faltan.
+    ref.listen(appForegroundProvider, (_, _) => unawaited(_catchUpQuietly()));
 
     var convId = conversationId;
     ProfileCard? other;
@@ -147,6 +156,7 @@ class ChatController extends _$ChatController {
         conversationId: convId,
         categoria: conv.categoria,
         otherLastReadId: conv.otroUltimoLeidoId,
+        muted: conv.silenciado,
         messages: mergeMessages(batch.items, pending),
         hasMore: batch.hasMore,
       );
@@ -185,11 +195,15 @@ class ChatController extends _$ChatController {
         final s = state.value!;
         if (userId != _me) state = AsyncData(s.copyWith(otherLastReadId: messageId));
       case Resubscribed():
-        try {
-          await catchUp();
-        } on Object {
-          // Se reintentará en el siguiente evento o al reabrir.
-        }
+        await _catchUpQuietly();
+    }
+  }
+
+  Future<void> _catchUpQuietly() async {
+    try {
+      await catchUp();
+    } on Object {
+      // Se reintentará en el siguiente evento, al volver a la app o al reabrir.
     }
   }
 
@@ -321,6 +335,21 @@ class ChatController extends _$ChatController {
     }
   }
 
+  /// Silenciar / volver a recibir avisos. Optimista; si falla, se deshace y se relanza.
+  Future<void> setMuted({required bool muted}) async {
+    final s = state.value;
+    final conv = s?.conversationId;
+    if (s == null || conv == null || s.muted == muted) return;
+    state = AsyncData(s.copyWith(muted: muted));
+    try {
+      await ref.read(messagingRepositoryProvider).setMuted(conv, muted: muted);
+      if (ref.mounted) ref.invalidate(conversationsControllerProvider);
+    } on Object {
+      if (ref.mounted) state = AsyncData(state.value!.copyWith(muted: s.muted));
+      rethrow;
+    }
+  }
+
   /// Último mensaje recibido (de la otra persona) que se puede marcar como leído.
   ({String conversationId, String messageId})? _lastUnread(ChatState? s) {
     final conv = s?.conversationId;
@@ -371,6 +400,8 @@ class ConversationsController extends _$ConversationsController {
           .userEvents(userId)
           .where((e) => e.affectsInbox)
           .listen((_) => burst(ref.invalidateSelf));
+      // Lo que llegó con la app en segundo plano no avisa por Realtime.
+      ref.listen(appForegroundProvider, (_, _) => burst(ref.invalidateSelf));
       ref.onDispose(() {
         burst.dispose();
         unawaited(sub.cancel());

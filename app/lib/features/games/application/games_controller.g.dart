@@ -11,6 +11,10 @@ part of 'games_controller.dart';
 /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
 /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
 /// los resultados, que se envían en cuanto vuelve la red.
+///
+/// Se pone al día solo: al volver a la app y a medianoche de Madrid (el día del servidor).
+/// Antes la carga era única y, con la app abierta en segundo plano, seguían los juegos de
+/// días anteriores hasta tocar «actualizar» (y el servidor ya no aceptaba sus resultados).
 
 @ProviderFor(GamesController)
 final gamesControllerProvider = GamesControllerProvider._();
@@ -18,11 +22,19 @@ final gamesControllerProvider = GamesControllerProvider._();
 /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
 /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
 /// los resultados, que se envían en cuanto vuelve la red.
+///
+/// Se pone al día solo: al volver a la app y a medianoche de Madrid (el día del servidor).
+/// Antes la carga era única y, con la app abierta en segundo plano, seguían los juegos de
+/// días anteriores hasta tocar «actualizar» (y el servidor ya no aceptaba sus resultados).
 final class GamesControllerProvider
     extends $AsyncNotifierProvider<GamesController, DailyGames> {
   /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
   /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
   /// los resultados, que se envían en cuanto vuelve la red.
+  ///
+  /// Se pone al día solo: al volver a la app y a medianoche de Madrid (el día del servidor).
+  /// Antes la carga era única y, con la app abierta en segundo plano, seguían los juegos de
+  /// días anteriores hasta tocar «actualizar» (y el servidor ya no aceptaba sus resultados).
   GamesControllerProvider._()
     : super(
         from: null,
@@ -42,11 +54,15 @@ final class GamesControllerProvider
   GamesController create() => GamesController();
 }
 
-String _$gamesControllerHash() => r'eac88faeef583c8b52c62c91e7ea6c0e0b5f200b';
+String _$gamesControllerHash() => r'aeb94aadbb41ef1c9f624b408fff801c4382feee';
 
 /// Pasatiempos de hoy. Vive toda la sesión (la tarjeta de Inicio y la sección comparten
 /// una sola carga) y funciona sin conexión: muestra lo último guardado y deja pendientes
 /// los resultados, que se envían en cuanto vuelve la red.
+///
+/// Se pone al día solo: al volver a la app y a medianoche de Madrid (el día del servidor).
+/// Antes la carga era única y, con la app abierta en segundo plano, seguían los juegos de
+/// días anteriores hasta tocar «actualizar» (y el servidor ya no aceptaba sus resultados).
 
 abstract class _$GamesController extends $AsyncNotifier<DailyGames> {
   FutureOr<DailyGames> build();
@@ -131,7 +147,7 @@ final class GamesLeaderboardProvider
   }
 }
 
-String _$gamesLeaderboardHash() => r'e38a01f03d879683aa92fdd6318047eddd3d26cc';
+String _$gamesLeaderboardHash() => r'5e982f4c61292bdb2ab0cc9cdb4cd87817f91d4a';
 
 /// Ranking de tu red (a quien sigues, quien te sigue y tú). Se actualiza al momento: el
 /// servidor avisa por el canal personal cada vez que alguien de tu red mejora un resultado.

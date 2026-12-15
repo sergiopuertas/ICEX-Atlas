@@ -13,6 +13,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - **Guardados:** guardar publicaciones para leerlas después (menú ⋯, Ajustes y tu perfil).
 - **Contacto en el perfil:** email, teléfono, LinkedIn y web, cada uno con su visibilidad.
 - «Destacado de la comunidad» se puede quitar con una X o desde Ajustes.
+- **Chat:** menú con «Silenciar avisos», ver perfil, denunciar y bloquear; los mensajes recibidos se pueden
+  denunciar con una pulsación larga.
+- **Comentarios:** pulsación larga para copiar, borrar los tuyos o denunciar los de otras personas.
 - Licencia de código visible con todos los derechos reservados (`LICENSE`).
 - Política de seguridad (`SECURITY.md`) con aviso privado de vulnerabilidades.
 - Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
@@ -20,10 +23,17 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 
 ### Cambiado
 - Sonidos de la app más suaves (tono de marimba, menos volumen y agudos).
-- Los mensajes envían push aunque la app figure «en línea»: en iOS, al pasar a segundo plano, se perdía el aviso.
 
 ### Corregido
 - Al cambiar tu foto de perfil, ya se ve la nueva en los mensajes y publicaciones anteriores.
+- Pasatiempos que no se podían terminar: si la app llevaba abierta desde otro día, el servidor rechazaba el
+  resultado y el tablero se quedaba sin salida. Ahora se cargan los de hoy y la partida sigue abierta.
+- **Notificaciones push que no llegaban:** la app registraba un identificador con el que FCM no entrega en
+  Android, y el servidor lo borraba al primer envío. Ahora usa el token de FCM y solo se borran los tokens
+  caducados. Los mensajes avisan también si la app parecía abierta.
+- Un doble toque en «Seguir» ya no deja el botón distinto de lo guardado.
+- Juegos, conversaciones y chats se ponen al día solos al volver a la app (y los juegos, a medianoche), sin
+  tener que tocar «actualizar».
 
 ## [1.0.0-beta] - 2026-12-14
 

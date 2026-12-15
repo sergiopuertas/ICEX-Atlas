@@ -79,13 +79,28 @@ export class FcmSender implements PushSender {
       }),
     });
     if (r.ok) return { ok: true };
-    const status = (await r.json().catch(() => ({})))?.error?.status;
-    return { ok: false, invalidToken: r.status === 404 || status === 'UNREGISTERED' || status === 'INVALID_ARGUMENT' };
+    return { ok: false, invalidToken: isInvalidTokenError(r.status, await r.json().catch(() => ({}))) };
   }
 }
 
+/**
+ * ¿El token ya no sirve? Solo entonces se borra. 404 / `UNREGISTERED` siempre; un
+ * `INVALID_ARGUMENT` solo si se refiere al token: antes cualquier error de formato del
+ * mensaje borraba los tokens de todos los destinatarios del lote, y dejaban de llegar avisos.
+ */
+export function isInvalidTokenError(httpStatus: number, body: unknown): boolean {
+  const err = (body as { error?: { status?: string; message?: string; details?: unknown[] } })?.error;
+  if (httpStatus === 404 || err?.status === 'UNREGISTERED') return true;
+  if (err?.status !== 'INVALID_ARGUMENT') return false;
+  const detailNames = JSON.stringify(err.details ?? []);
+  return /registration token/i.test(err.message ?? '') || /"message\.token"|UNREGISTERED/.test(detailNames);
+}
+
 export function pushFromEnv(): PushSender {
-  if ((Deno.env.get('PUSH_PROVIDER') ?? 'mock') === 'fcm') {
+  // Con la cuenta de servicio configurada se usa FCM aunque falte PUSH_PROVIDER=fcm (antes, sin
+  // esa variable, los avisos se «enviaban» al simulador en silencio).
+  const provider = Deno.env.get('PUSH_PROVIDER') ?? (Deno.env.get('FCM_SERVICE_ACCOUNT_JSON') ? 'fcm' : 'mock');
+  if (provider === 'fcm') {
     return new FcmSender(JSON.parse(Deno.env.get('FCM_SERVICE_ACCOUNT_JSON') ?? '{}'));
   }
   return new MockPushSender();

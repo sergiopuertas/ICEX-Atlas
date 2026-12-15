@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:icex_atlas/core/errors/failure.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
@@ -27,7 +28,9 @@ class GameSession {
   GameSession._(this._onSave, this._onFinish, Duration start) : _base = start;
 
   final void Function(Map<String, dynamic>) _onSave;
-  final Future<void> Function(GameSubmission) _onFinish;
+
+  /// Envía el resultado; `false` si el servidor no lo aceptó (se puede volver a intentar).
+  final Future<bool> Function(GameSubmission) _onFinish;
   final Duration _base;
   final _watch = Stopwatch();
   final elapsedTick = ValueNotifier<Duration>(Duration.zero);
@@ -50,7 +53,13 @@ class GameSession {
     if (finished && !s.kind.replayable) return;
     finished = !s.kind.replayable;
     _watch.stop();
-    await _onFinish(s);
+    final accepted = await _onFinish(s);
+    // Si no se aceptó, la partida sigue abierta: antes quedaba «terminada» y el tablero ya
+    // no volvía a enviar, así que parecía imposible de resolver.
+    if (!accepted && !s.kind.replayable) {
+      finished = false;
+      start();
+    }
   }
 
   /// Serpiente se reinicia a cada partida (no lleva reloj acumulado).
@@ -169,17 +178,27 @@ class _GamePageState extends ConsumerState<GamePage> {
     if (mounted) s?.start();
   }
 
-  Future<void> _finish(DailyGame game, GameSubmission s) async {
+  Future<bool> _finish(DailyGame game, GameSubmission s) async {
     unawaited(HapticFeedback.mediumImpact());
     final l = AppLocalizations.of(context);
+    final games = ref.read(gamesControllerProvider.notifier);
     try {
-      final out = await ref.read(gamesControllerProvider.notifier).submit(s);
-      if (!mounted) return;
+      final out = await games.submit(s);
+      if (!mounted) return true;
       ref.read(uiSoundsProvider).play(out.completado ? UiSound.win : UiSound.finish);
-      if (game.kind == GameKind.serpiente) return; // la serpiente muestra su propio final
+      if (game.kind == GameKind.serpiente) return true; // la serpiente muestra su propio final
       await showCompletionSheet(context, kind: game.kind, outcome: out, submission: s);
+      return true;
+    } on AppFailure catch (e) {
+      // Un pasatiempo de otro día (la app llevaba abierta desde entonces) o que ya no existe:
+      // se cargan los de hoy y se explica, en vez de dejar el tablero sin salida.
+      final stale = e is NotFoundFailure || e.message.contains('ya no admite');
+      if (stale) unawaited(games.refresh());
+      if (mounted) showSnack(context, stale ? l.gamesStale : ErrorView.messageFor(l, e));
+      return false;
     } on Object catch (e) {
       if (mounted) showSnack(context, ErrorView.messageFor(l, e));
+      return false;
     }
   }
 

@@ -1,7 +1,7 @@
 import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import { dispatch } from '../push-dispatcher/index.ts';
 import { sync } from '../membership-sync/index.ts';
-import { MockPushSender, pushRoute, renderPush } from '../_shared/push.ts';
+import { isInvalidTokenError, MockPushSender, pushRoute, renderPush } from '../_shared/push.ts';
 import { fakeDb } from './fake_db.ts';
 
 Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', () => {
@@ -97,4 +97,19 @@ Deno.test('membership-sync: freno de seguridad ante bajas masivas', async () => 
   const r = await sync(db, (subs) => Promise.resolve(Object.fromEntries(subs.map((s) => [s, 'inactive'] as const))));
   strictEqual(r.aborted, true);
   ok(!calls.some((c) => c.fn === 'svc_revoke_member'));
+});
+
+Deno.test('FCM: solo se borra el token si el error es del token', () => {
+  strictEqual(isInvalidTokenError(404, {}), true);
+  strictEqual(isInvalidTokenError(400, { error: { status: 'UNREGISTERED' } }), true);
+  strictEqual(isInvalidTokenError(400, {
+    error: { status: 'INVALID_ARGUMENT', message: 'The registration token is not a valid FCM registration token' },
+  }), true);
+  // Un error del propio mensaje (formato, datos) no debe borrar los tokens de nadie.
+  strictEqual(isInvalidTokenError(400, {
+    error: { status: 'INVALID_ARGUMENT', message: 'Invalid value at \'message.data\'',
+      details: [{ fieldViolations: [{ field: 'message.data' }] }] },
+  }), false);
+  strictEqual(isInvalidTokenError(500, { error: { status: 'INTERNAL' } }), false);
+  strictEqual(isInvalidTokenError(429, { error: { status: 'RESOURCE_EXHAUSTED' } }), false);
 });
