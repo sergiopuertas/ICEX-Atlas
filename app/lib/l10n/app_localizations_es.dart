@@ -1666,6 +1666,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gamesReset => 'Empezar de nuevo';
 
   @override
+  String get gamesStale => 'Este pasatiempo era de otro día. Ya tienes los de hoy.';
+
+  @override
   String get gamesTime => 'Tiempo';
 
   @override

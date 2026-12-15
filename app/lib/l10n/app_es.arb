@@ -546,6 +546,7 @@
   "gamesHelp": "Cómo se juega",
   "gamesHelpOk": "Entendido",
   "gamesReset": "Empezar de nuevo",
+  "gamesStale": "Este pasatiempo era de otro día. Ya tienes los de hoy.",
   "gamesTime": "Tiempo",
   "gamesScore": "Puntos",
   "gamesPosition": "En tu red",

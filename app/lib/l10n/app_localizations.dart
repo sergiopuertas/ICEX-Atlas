@@ -2966,6 +2966,12 @@ abstract class AppLocalizations {
   /// **'Empezar de nuevo'**
   String get gamesReset;
 
+  /// No description provided for @gamesStale.
+  ///
+  /// In es, this message translates to:
+  /// **'Este pasatiempo era de otro día. Ya tienes los de hoy.'**
+  String get gamesStale;
+
   /// No description provided for @gamesTime.
   ///
   /// In es, this message translates to:

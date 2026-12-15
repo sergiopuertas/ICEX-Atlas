@@ -12,6 +12,12 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
 - `CODEOWNERS`, plantillas de issues y de pull request, y este `CHANGELOG.md`.
 
+### Corregido
+- Pasatiempos que no se podían terminar: si la app llevaba abierta desde otro día, el servidor rechazaba el
+  resultado y el tablero se quedaba sin salida. Ahora se cargan los de hoy y la partida sigue abierta.
+- Juegos, conversaciones y chats se ponen al día solos al volver a la app (y los juegos, a medianoche), sin
+  tener que tocar «actualizar».
+
 ## [1.0.0-beta] - 2026-12-14
 
 Primera beta abierta para Android, con invitados y pasatiempos.

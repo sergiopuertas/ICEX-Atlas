@@ -37,6 +37,9 @@ final class UserEvent {
 
   static const games = 'games';
 
+  /// El canal se ha vuelto a suscribir tras perder la conexión.
+  static const resubscribed = 'resubscribed';
+
   /// Eventos que cambian chats, mensajes o notificaciones (los de pasatiempos no).
   bool get affectsInbox => kind != games;
 
@@ -134,6 +137,7 @@ class SupabaseRealtimeGateway implements RealtimeGateway {
   Stream<UserEvent> _openUserEvents(String userId) {
     late final RealtimeChannel channel;
     late final StreamController<UserEvent> controller;
+    var wasSubscribed = false;
     Map<String, dynamic> body(Map<String, dynamic> p) =>
         Map<String, dynamic>.from(p['payload'] as Map? ?? p);
     controller = StreamController<UserEvent>(
@@ -156,7 +160,13 @@ class SupabaseRealtimeGateway implements RealtimeGateway {
               event: 'games.result',
               callback: (p) => controller.add(UserEvent(UserEvent.games, body(p))),
             )
-            .subscribe();
+            .subscribe((status, [error]) {
+              // Tras una reconexión no llegan los avisos perdidos: se avisa para recargar.
+              if (status == RealtimeSubscribeStatus.subscribed) {
+                if (wasSubscribed) controller.add(const UserEvent(UserEvent.resubscribed));
+                wasSubscribed = true;
+              }
+            });
       },
       onCancel: () => _client.removeChannel(channel),
     );

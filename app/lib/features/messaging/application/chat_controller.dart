@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/errors/failure.dart';
+import 'package:icex_atlas/core/lifecycle/app_foreground.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/utils/debouncer.dart';
@@ -120,6 +121,8 @@ class ChatController extends _$ChatController {
       }
     });
     final outbox = ref.read(messageOutboxProvider);
+    // En segundo plano se corta Realtime: al volver se piden los mensajes que faltan.
+    ref.listen(appForegroundProvider, (_, _) => unawaited(_catchUpQuietly()));
 
     var convId = conversationId;
     ProfileCard? other;
@@ -185,11 +188,15 @@ class ChatController extends _$ChatController {
         final s = state.value!;
         if (userId != _me) state = AsyncData(s.copyWith(otherLastReadId: messageId));
       case Resubscribed():
-        try {
-          await catchUp();
-        } on Object {
-          // Se reintentará en el siguiente evento o al reabrir.
-        }
+        await _catchUpQuietly();
+    }
+  }
+
+  Future<void> _catchUpQuietly() async {
+    try {
+      await catchUp();
+    } on Object {
+      // Se reintentará en el siguiente evento, al volver a la app o al reabrir.
     }
   }
 
@@ -371,6 +378,8 @@ class ConversationsController extends _$ConversationsController {
           .userEvents(userId)
           .where((e) => e.affectsInbox)
           .listen((_) => burst(ref.invalidateSelf));
+      // Lo que llegó con la app en segundo plano no avisa por Realtime.
+      ref.listen(appForegroundProvider, (_, _) => burst(ref.invalidateSelf));
       ref.onDispose(() {
         burst.dispose();
         unawaited(sub.cancel());

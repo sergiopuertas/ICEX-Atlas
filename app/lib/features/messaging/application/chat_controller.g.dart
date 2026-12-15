@@ -50,7 +50,7 @@ final class ChatControllerProvider
   }
 }
 
-String _$chatControllerHash() => r'385d4956eab40c3a2d511b23bbbea1477d6af0c5';
+String _$chatControllerHash() => r'78aec3d2229591f2d4e74054bd894ddd6b2aaecb';
 
 final class ChatControllerFamily extends $Family
     with
@@ -134,7 +134,7 @@ final class ConversationsControllerProvider
 }
 
 String _$conversationsControllerHash() =>
-    r'c2bbea0a66f774b0c8c754e07e90a326b9dc8f1a';
+    r'3d889528c3b72c626e16fa8e9dd05542b4eaf5b6';
 
 abstract class _$ConversationsController
     extends $AsyncNotifier<ConversationsState> {
