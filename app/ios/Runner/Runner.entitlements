@@ -5,5 +5,11 @@
 	<!-- Push (APNs). Fastlane/Xcode lo cambia a "production" al firmar para App Store. -->
 	<key>aps-environment</key>
 	<string>development</string>
+	<!-- Enlaces para compartir: abren la app (Universal Links). El dominio sirve
+	     /.well-known/apple-app-site-association (Edge Function `share`). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:atlas.icex-alumni.com</string>
+	</array>
 </dict>
 </plist>

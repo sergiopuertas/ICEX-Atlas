@@ -5,6 +5,25 @@ import 'package:icex_atlas/core/api/page.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 
+/// Club ofrecido al mencionar.
+class MentionClub {
+  const MentionClub({required this.id, required this.nombre, this.ciudad, this.miembros = 0});
+
+  factory MentionClub.fromJson(Map<String, dynamic> j) => MentionClub(
+    id: j['id'] as String,
+    nombre: j['nombre'] as String,
+    ciudad: j['ciudad'] as String?,
+    miembros: (j['miembros_count'] as num?)?.toInt() ?? 0,
+  );
+
+  final String id;
+  final String nombre;
+  final String? ciudad;
+  final int miembros;
+}
+
+typedef MentionSuggestions = ({List<ProfileCard> socios, List<MentionClub> clubs});
+
 class FeedRepository {
   const FeedRepository(this._api);
 
@@ -102,6 +121,31 @@ class FeedRepository {
   );
 
   Future<void> delete(String id) => _api.rpc('delete_post', {'p_id': id});
+
+  /// Guardar / quitar de «Guardados» (idempotente). Devuelve el estado final.
+  Future<bool> setSaved(String postId, {required bool value}) async {
+    final r = await _api.rpcJson(value ? 'save_post' : 'unsave_post', {'p_post': postId});
+    return r['guardado'] as bool? ?? value;
+  }
+
+  /// «Guardados», del último guardado al primero.
+  Future<CursorPage<Post>> saved({String? cursor}) async => CursorPage.fromJson(
+    await _api.rpcJson('get_saved_posts', {'p_cursor': cursor}),
+    Post.fromJson,
+  );
+
+  /// Socios y clubs que encajan con lo escrito tras «@» (tu red primero).
+  Future<MentionSuggestions> mentionSuggestions(String query) async {
+    final r = await _api.rpcJson('mention_suggestions', {'p_query': query, 'p_limit': 6});
+    return (
+      socios: (r['socios'] as List? ?? const [])
+          .map((e) => ProfileCard.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      clubs: (r['clubs'] as List? ?? const [])
+          .map((e) => MentionClub.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+    );
+  }
 
   Future<String> uploadImage(Uint8List bytes) => _api.uploadImage(bytes, bucket: 'post-media');
 

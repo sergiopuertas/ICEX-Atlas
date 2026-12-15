@@ -51,6 +51,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       'ciudad': TextEditingController(text: p?.ciudad),
       'sector': TextEditingController(text: p?.sector),
       'bio': TextEditingController(text: _me?.bio),
+      'email': TextEditingController(text: _me?.contacto.email),
+      'telefono': TextEditingController(text: _me?.contacto.telefono),
+      'linkedin': TextEditingController(text: _me?.contacto.linkedin),
+      'web': TextEditingController(text: _me?.contacto.web),
     };
     _fase = p?.fase ?? Fase.activo;
     _initialFase = _fase;
@@ -142,6 +146,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               bio: _c['bio']!.text,
             ),
           );
+      if (ContactInfo.fields.any((k) => _c[k]!.text != _initial[k])) {
+        await ref
+            .read(profilesRepositoryProvider)
+            .setMyContact(
+              email: _c['email']!.text,
+              telefono: _c['telefono']!.text,
+              linkedin: _c['linkedin']!.text,
+              web: _c['web']!.text,
+            );
+      }
       if (_beta && _promo != _initialPromo) {
         await ref.read(profilesRepositoryProvider).setMyPromocion(_promo);
       }
@@ -260,17 +274,31 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     // Lo más reciente primero, como en el perfil.
     final experiences = [...me.experiences]..sort((a, b) => b.desde.compareTo(a.desde));
     String? required(String? v) => (v ?? '').trim().isEmpty ? l.requiredField : null;
-    Widget field(String key, String label, {int lines = 1, String? Function(String?)? validator}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: TextFormField(
-            controller: _c[key],
-            minLines: lines,
-            maxLines: lines == 1 ? 1 : 8,
-            validator: validator,
-            decoration: InputDecoration(labelText: label),
-          ),
-        );
+    Widget field(
+      String key,
+      String label, {
+      int lines = 1,
+      String? Function(String?)? validator,
+      TextInputType? keyboard,
+      IconData? icon,
+      String? helper,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextFormField(
+        key: Key('edit-$key'),
+        controller: _c[key],
+        minLines: lines,
+        maxLines: lines == 1 ? 1 : 8,
+        validator: validator,
+        keyboardType: keyboard,
+        autocorrect: keyboard == null,
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helper,
+          prefixIcon: icon == null ? null : Icon(icon),
+        ),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(l.profileEdit),
@@ -336,6 +364,41 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             field('ciudad', l.fieldCity),
             field('sector', l.fieldSector),
             field('bio', l.fieldBio, lines: 4),
+            const SizedBox(height: 8),
+            Text(l.contactTitle, style: Theme.of(context).textTheme.titleMedium),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 12),
+              child: Text(l.contactPrivacyHint, style: Theme.of(context).textTheme.bodySmall),
+            ),
+            field(
+              'email',
+              l.contactEmail,
+              keyboard: TextInputType.emailAddress,
+              icon: Icons.mail_outline_rounded,
+              validator: (v) => ContactValidators.email(v) ? null : l.contactInvalidEmail,
+            ),
+            field(
+              'telefono',
+              l.contactPhone,
+              keyboard: TextInputType.phone,
+              icon: Icons.phone_outlined,
+              validator: (v) => ContactValidators.phone(v) ? null : l.contactInvalidPhone,
+            ),
+            field(
+              'linkedin',
+              'LinkedIn',
+              keyboard: TextInputType.url,
+              icon: Icons.business_center_outlined,
+              helper: l.contactLinkedinHint,
+              validator: (v) => ContactValidators.linkedin(v) ? null : l.contactInvalidLinkedin,
+            ),
+            field(
+              'web',
+              l.contactWeb,
+              keyboard: TextInputType.url,
+              icon: Icons.language_rounded,
+              validator: (v) => ContactValidators.web(v) ? null : l.contactInvalidWeb,
+            ),
             const SizedBox(height: 8),
             Text(l.profileTrajectory, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),

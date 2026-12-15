@@ -954,6 +954,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get highlightsSubtitle => 'De alumni a los que aún no sigues';
 
   @override
+  String get highlightsHide => 'Ocultar destacados';
+
+  @override
+  String get highlightsHidden =>
+      'No volverás a ver los destacados. Puedes recuperarlos en Ajustes.';
+
+  @override
+  String get settingsShowHighlights => 'Destacado en la comunidad';
+
+  @override
+  String get settingsShowHighlightsHint =>
+      'Publicaciones de alumni a los que aún no sigues, cuando tu feed tiene poco';
+
+  @override
   String completionTitle(int percent) {
     return 'Tu perfil está al $percent %';
   }
@@ -2026,4 +2040,130 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get prefInAppAlertsHelp =>
       'Mientras usas la app, un aviso discreto cuando alguien interactúa contigo.';
+
+  @override
+  String get linkCopied => 'Enlace copiado';
+
+  @override
+  String get shareExternalHint =>
+      'Envía un enlace con vista previa por WhatsApp, LinkedIn, correo…';
+
+  @override
+  String get copyLink => 'Copiar enlace';
+
+  @override
+  String get savePost => 'Guardar';
+
+  @override
+  String get savePostHint => 'Para leerla después en «Guardados». Solo lo ves tú.';
+
+  @override
+  String get unsavePost => 'Quitar de guardados';
+
+  @override
+  String get postSaved => 'Guardada. La tienes en «Guardados».';
+
+  @override
+  String get postUnsaved => 'Quitada de guardados';
+
+  @override
+  String shareTitleEvent(String title, String name) {
+    return '$title · evento de $name en ICEX Atlas';
+  }
+
+  @override
+  String shareTitleJob(String title, String name) {
+    return '$title · oferta de $name en ICEX Atlas';
+  }
+
+  @override
+  String shareTitleNews(String title) {
+    return '$title · ICEX Alumni';
+  }
+
+  @override
+  String shareTitlePost(String name) {
+    return 'Publicación de $name en ICEX Atlas';
+  }
+
+  @override
+  String shareTitleProfile(String name) {
+    return '$name en ICEX Atlas';
+  }
+
+  @override
+  String shareTitleClub(String name) {
+    return '$name · club de ICEX Alumni';
+  }
+
+  @override
+  String notifMention(String name) {
+    return '$name te mencionó en una publicación';
+  }
+
+  @override
+  String notifMentionMany(String name, int others) {
+    return '$name y $others más te mencionaron en publicaciones';
+  }
+
+  @override
+  String get mentionSomeone => 'Mencionar a alguien o a un club';
+
+  @override
+  String get mentionNoResults => 'Nadie con ese nombre. Sigue escribiendo o borra la @.';
+
+  @override
+  String get mentionInYourNetwork => 'Tu red';
+
+  @override
+  String get savedTitle => 'Guardados';
+
+  @override
+  String get savedSubtitle =>
+      'Publicaciones, ofertas y eventos para leer después. Solo los ves tú.';
+
+  @override
+  String get savedEmpty => 'Aún no has guardado nada. Toca ⋯ en una publicación y elige «Guardar».';
+
+  @override
+  String get contactTitle => 'Información de contacto';
+
+  @override
+  String get contactEdit => 'Editar contacto';
+
+  @override
+  String get contactEmpty => 'No comparte datos de contacto contigo.';
+
+  @override
+  String get contactEmptySelf =>
+      'Añade tu email, teléfono, LinkedIn o web para que otros alumni puedan contactarte.';
+
+  @override
+  String get contactEmail => 'Email';
+
+  @override
+  String get contactPhone => 'Teléfono';
+
+  @override
+  String get contactWeb => 'Web';
+
+  @override
+  String get contactPrivacyHint =>
+      'Por defecto, el email y el teléfono solo los ven quienes te siguen. Lo cambias en Ajustes › Privacidad.';
+
+  @override
+  String get contactLinkedinHint => 'Por ejemplo, linkedin.com/in/tu-nombre';
+
+  @override
+  String get contactInvalidEmail => 'Escribe un email válido';
+
+  @override
+  String get contactInvalidPhone =>
+      'Escribe un teléfono válido (con prefijo si es de fuera de España)';
+
+  @override
+  String get contactInvalidLinkedin => 'Pega el enlace de tu perfil de LinkedIn';
+
+  @override
+  String get contactInvalidWeb => 'Escribe una dirección web válida';
 }

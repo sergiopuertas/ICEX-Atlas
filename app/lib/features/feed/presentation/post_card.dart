@@ -8,12 +8,13 @@ import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/core/utils/time_ago.dart';
+import 'package:icex_atlas/features/feed/domain/mentions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/badges.dart';
-import 'package:icex_atlas/shared/widgets/expandable_text.dart';
 import 'package:icex_atlas/shared/widgets/image_viewer.dart';
+import 'package:icex_atlas/shared/widgets/mention_text.dart';
 
 /// Tarjeta de publicación.
 ///
@@ -175,12 +176,11 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
         if (post.texto.isNotEmpty)
           Padding(
             padding: EdgeInsets.fromLTRB(16, post.titulo == null ? 12 : 6, 16, 0),
-            child: widget.fullText
-                ? Text(post.texto, style: t.bodyLarge?.copyWith(fontSize: 15.5, height: 1.45))
-                : ExpandableText(
-                    post.texto,
-                    style: t.bodyLarge?.copyWith(fontSize: 15.5, height: 1.45),
-                  ),
+            child: MentionText(
+              post.texto,
+              expandable: !widget.fullText,
+              style: t.bodyLarge?.copyWith(fontSize: 15.5, height: 1.45),
+            ),
           ),
         if (post.tipo.isActivity &&
             (post.fechaInicio != null || post.lugar != null || post.inscripcion))
@@ -625,7 +625,7 @@ class _SharedPreview extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
+                MentionText(
                   shared.texto,
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
@@ -782,7 +782,7 @@ class FeaturedNewsBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      post.texto,
+                      plainText(post.texto),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: t.bodySmall,

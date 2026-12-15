@@ -103,6 +103,8 @@ String notificationText(AppLocalizations l, AppNotification n) {
           ? l.notifClubRequestMany(name, others, n.payload['nombre'] as String? ?? '')
           : l.notifClubRequest(name, n.payload['nombre'] as String? ?? ''),
     NotificationTipo.clubAceptado => l.notifClubAccepted(n.payload['nombre'] as String? ?? ''),
+    NotificationTipo.mencion =>
+      others > 0 ? l.notifMentionMany(name, others) : l.notifMention(name),
     _ => l.notifGeneric,
   };
 }
@@ -128,6 +130,7 @@ IconData _typeIcon(NotificationTipo t) => switch (t) {
   NotificationTipo.clubMiembro => Icons.groups_rounded,
   NotificationTipo.clubSolicitud => Icons.person_add_alt_1_rounded,
   NotificationTipo.clubAceptado => Icons.verified_rounded,
+  NotificationTipo.mencion => Icons.alternate_email_rounded,
 };
 
 class NotificationsPage extends ConsumerWidget {

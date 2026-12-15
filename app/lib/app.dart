@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/presence/presence.dart';
 import 'package:icex_atlas/core/push/push_service.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
+import 'package:icex_atlas/core/share/deep_links.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/notifications/presentation/in_app_alert_host.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
@@ -17,7 +18,8 @@ class AtlasApp extends ConsumerWidget {
     // Servicios ligados a la sesión (heartbeat de presencia, push y reintento del outbox).
     ref
       ..watch(presenceProvider)
-      ..watch(pushServiceProvider);
+      ..watch(pushServiceProvider)
+      ..watch(deepLinksProvider);
     return MaterialApp.router(
       title: 'ICEX Atlas',
       debugShowCheckedModeBanner: false,

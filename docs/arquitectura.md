@@ -75,8 +75,8 @@ La sesión se guarda en Keychain/Keystore.
 que valida membresía y bloqueos, inserta el mensaje (idempotente), actualiza no leídos y encola en `pgmq`, todo en
 una transacción. Un trigger publica en el canal privado `conversation:<id>` (autorizado por RLS sobre
 `realtime.messages`). Al leer, `mark_read` actualiza el último leído (doble check). Al reconectar, la app pide
-`get_messages(p_after = último conocido)`. `push-dispatcher` envía push solo a los destinatarios sin conexión
-(heartbeat de más de 90 s).
+`get_messages(p_after = último conocido)`. `push-dispatcher` envía push a todos los destinatarios (agrupado por
+conversación); con la app en primer plano el sistema no muestra el aviso y el mensaje llega por Realtime (D-041).
 
 **Feed.** `get_feed(cursor)` reúne las publicaciones propias, las de quien sigo y las de mis clubs, más las novedades
 oficiales, con un *index scan* por autor (`posts_autor_created_idx`) limitado a una página por autor. Las novedades

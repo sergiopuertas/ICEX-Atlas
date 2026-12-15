@@ -14,10 +14,15 @@ class ExpandableText extends StatefulWidget {
     this.style,
     this.trimLines = 6,
     this.fadeColor = IcexColors.card,
+    this.span,
     super.key,
   });
 
   final String text;
+
+  /// Texto con formato (p. ej. menciones que se pueden tocar). Si se da, se pinta este en
+  /// lugar de [text]; [text] sigue sirviendo para saber si el contenido ha cambiado.
+  final InlineSpan? span;
   final TextStyle? style;
   final int trimLines;
 
@@ -39,7 +44,7 @@ class _ExpandableTextState extends State<ExpandableText> {
       return m.overflows;
     }
     final painter = TextPainter(
-      text: TextSpan(text: widget.text, style: style),
+      text: TextSpan(style: style, children: [_content]),
       maxLines: widget.trimLines,
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -50,13 +55,15 @@ class _ExpandableTextState extends State<ExpandableText> {
     return overflows;
   }
 
+  InlineSpan get _content => widget.span ?? TextSpan(text: widget.text);
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final style = widget.style ?? DefaultTextStyle.of(context).style;
     return LayoutBuilder(
       builder: (context, c) {
-        if (!_overflows(context, style, c.maxWidth)) return Text(widget.text, style: style);
+        if (!_overflows(context, style, c.maxWidth)) return Text.rich(_content, style: style);
         final toggle = Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -81,7 +88,7 @@ class _ExpandableTextState extends State<ExpandableText> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_expanded)
-              Text(widget.text, style: style)
+              Text.rich(_content, style: style)
             else
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -91,8 +98,8 @@ class _ExpandableTextState extends State<ExpandableText> {
                 // composición por publicación y encarece el scroll).
                 child: Stack(
                   children: [
-                    Text(
-                      widget.text,
+                    Text.rich(
+                      _content,
                       style: style,
                       maxLines: widget.trimLines,
                       overflow: TextOverflow.clip,

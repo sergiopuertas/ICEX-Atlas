@@ -65,7 +65,7 @@ Supabase Studio: http://127.0.0.1:54323.
 
 ```bash
 supabase test db                                    # pgTAP: RLS (positivo y negativo), API, hooks, colas
-(cd supabase/functions && deno lint && deno check --no-lock */index.ts tests/*.ts && deno test --no-lock --allow-env --allow-net tests/)
+(cd supabase/functions && deno lint && deno check --no-lock */index.ts tests/*.ts && deno test --no-lock --allow-env --allow-net --allow-read=. tests/)
 (cd app && flutter analyze --fatal-infos && flutter test --coverage && python3 ../scripts/coverage_layers.py coverage/lcov.info 80)
 (cd scripts/e2e && npm ci && node --test)          # E2E: login OIDC → feed → publicar → seguir → mensaje en tiempo real
 ./scripts/perf.sh                                   # p95 de get_feed y search_directory (< 200 ms) + EXPLAIN ANALYZE

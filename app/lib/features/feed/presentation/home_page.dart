@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
+import 'package:icex_atlas/core/db/local_flag.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
@@ -30,8 +31,8 @@ import 'package:icex_atlas/shared/widgets/follow_button.dart';
 /// el carrusel de «Personas que quizá conozcas»: el feed tiene que leerse sin anuncios.
 ///
 /// Arranque en frío (quien acaba de llegar no sigue a nadie): bajo un feed vacío o corto
-/// aparece «Destacado en la comunidad» y, si al perfil le falta lo básico, el aviso de
-/// completarlo (descartable).
+/// aparece «Destacado en la comunidad» (se cierra con la X) y, si al perfil le falta lo
+/// básico, el aviso de completarlo (descartable).
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
@@ -75,7 +76,10 @@ class _HomePageState extends ConsumerState<HomePage> {
       _ => false,
     };
     final known = feed.value?.posts.map((p) => p.id).toSet() ?? const <String>{};
-    final highlights = cold
+    // «Destacado en la comunidad» se puede cerrar con la X (y no vuelve en este dispositivo).
+    final highlightsHidden =
+        ref.watch(localFlagProvider(LocalFlags.highlightsHidden)).value ?? false;
+    final highlights = cold && !highlightsHidden
         ? (ref.watch(communityHighlightsProvider).value ?? const <Post>[])
               .where((p) => !known.contains(p.id))
               .toList()
@@ -254,16 +258,16 @@ class _ColdStartIntro extends StatelessWidget {
   }
 }
 
-class _HighlightsHeader extends StatelessWidget {
+class _HighlightsHeader extends ConsumerWidget {
   const _HighlightsHeader();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     return Padding(
       key: const Key('highlights-header'),
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 20, 4, 8),
       child: Row(
         children: [
           const Icon(Icons.local_fire_department_outlined, size: 20, color: IcexColors.primary),
@@ -276,6 +280,17 @@ class _HighlightsHeader extends StatelessWidget {
                 Text(l.highlightsSubtitle, style: t.bodySmall),
               ],
             ),
+          ),
+          IconButton(
+            key: const Key('highlights-dismiss'),
+            tooltip: l.highlightsHide,
+            icon: const Icon(Icons.close, size: 20),
+            onPressed: () async {
+              await ref
+                  .read(localFlagProvider(LocalFlags.highlightsHidden).notifier)
+                  .set(value: true);
+              if (context.mounted) showSnack(context, l.highlightsHidden);
+            },
           ),
         ],
       ),

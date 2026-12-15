@@ -8,6 +8,7 @@
   "SENTRY_DSN": "",
   "FEEDBACK_URL": "",
   "PRIVACY_URL": "",
+  "SHARE_BASE_URL": "https://atlas.icex-alumni.com",
   "SHOW_DEMO_BANNER": false,
   "DEV_LOGIN": false
 }

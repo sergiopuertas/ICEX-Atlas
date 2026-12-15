@@ -7,8 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
+import 'package:icex_atlas/core/share/share_links.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/feed/application/post_interactions.dart';
+import 'package:icex_atlas/features/feed/domain/mentions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/feed/presentation/compose_page.dart';
 import 'package:icex_atlas/features/feed/presentation/post_card.dart';
@@ -17,6 +19,7 @@ import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/media/image_processing.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/person_tile.dart';
+import 'package:icex_atlas/shared/widgets/share_link.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -130,9 +133,21 @@ class ConnectedPostCard extends ConsumerWidget {
                 onTap: () => Navigator.pop(c, 'copy'),
               ),
             ListTile(
+              key: const Key('post-save'),
+              leading: Icon(p.guardado ? Icons.bookmark_rounded : Icons.bookmark_border_rounded),
+              title: Text(p.guardado ? l.unsavePost : l.savePost),
+              subtitle: p.guardado ? null : Text(l.savePostHint),
+              onTap: () => Navigator.pop(c, 'save'),
+            ),
+            ListTile(
               leading: const Icon(Icons.ios_share),
               title: Text(l.shareExternal),
               onTap: () => Navigator.pop(c, 'external'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.link_rounded),
+              title: Text(l.copyLink),
+              onTap: () => Navigator.pop(c, 'link'),
             ),
             if (isOwn)
               ListTile(
@@ -159,10 +174,16 @@ class ConnectedPostCard extends ConsumerWidget {
     if (!context.mounted || choice == null) return;
     switch (choice) {
       case 'copy':
-        await Clipboard.setData(ClipboardData(text: p.texto));
+        await Clipboard.setData(ClipboardData(text: plainText(p.texto)));
         if (context.mounted) showSnack(context, l.copied);
+      case 'save':
+        final saving = !p.guardado;
+        await _guard(context, l, ref.read(postOverridesProvider.notifier).toggleSaved(p));
+        if (context.mounted) showSnack(context, saving ? l.postSaved : l.postUnsaved);
       case 'external':
-        _shareExternal(p);
+        await _shareExternal(context, ref, p);
+      case 'link':
+        await copyLink(context, ref.read(shareLinksProvider).post(p.id));
       case 'delete':
         await _confirmDelete(context, ref, p);
       case 'profile':
@@ -203,12 +224,28 @@ Future<void> _guard(BuildContext context, AppLocalizations l, Future<void> f) as
   }
 }
 
-void _shareExternal(Post post) {
-  final excerpt = post.texto.length > 280 ? '${post.texto.substring(0, 280)}…' : post.texto;
-  unawaited(
-    SharePlus.instance.share(ShareParams(text: '${post.autor.nombre} en ICEX Atlas:\n\n$excerpt')),
-  );
+/// Fuera de la app se comparte un enlace a la publicación (con vista previa en WhatsApp,
+/// LinkedIn, Mail…). Antes se pegaba el texto, sin forma de llegar a la publicación.
+Future<void> _shareExternal(BuildContext context, WidgetRef ref, Post post) async {
+  final l = AppLocalizations.of(context);
+  final links = ref.read(shareLinksProvider);
+  final title = shareTitleFor(l, post);
+  if (!links.enabled) {
+    final text = plainText(post.texto);
+    final excerpt = text.length > 280 ? '${text.substring(0, 280)}…' : text;
+    await SharePlus.instance.share(ShareParams(text: '$title\n\n$excerpt'));
+    return;
+  }
+  await shareLink(context, link: links.post(post.id), title: title);
 }
+
+/// Primera línea del mensaje al compartir: «Cena de otoño · evento de Ana en ICEX Atlas».
+String shareTitleFor(AppLocalizations l, Post post) => switch (post.tipo) {
+  PostTipo.evento => l.shareTitleEvent(post.titulo ?? l.postTypeEvent, post.autor.nombre),
+  PostTipo.oportunidadLaboral => l.shareTitleJob(post.titulo ?? l.composerOffer, post.autor.nombre),
+  PostTipo.novedadOficial => l.shareTitleNews(post.titulo ?? ''),
+  _ => l.shareTitlePost(post.autor.nombre),
+};
 
 /// Compartir: en la red (abre el compositor con la publicación citada) o fuera de la app.
 Future<void> showShareSheet(BuildContext context, WidgetRef ref, Post post) async {
@@ -230,7 +267,13 @@ Future<void> showShareSheet(BuildContext context, WidgetRef ref, Post post) asyn
           ListTile(
             leading: const Icon(Icons.ios_share),
             title: Text(l.shareExternal),
+            subtitle: Text(l.shareExternalHint),
             onTap: () => Navigator.pop(c, 'fuera'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.link_rounded),
+            title: Text(l.copyLink),
+            onTap: () => Navigator.pop(c, 'copiar'),
           ),
         ],
       ),
@@ -244,7 +287,9 @@ Future<void> showShareSheet(BuildContext context, WidgetRef ref, Post post) asyn
     final published = await context.push<bool>(Routes.compose, extra: ComposeArgs(shared: quoted));
     if ((published ?? false) && context.mounted) showSnack(context, l.sharedDone);
   } else if (choice == 'fuera') {
-    _shareExternal(post);
+    await _shareExternal(context, ref, post);
+  } else if (choice == 'copiar') {
+    await copyLink(context, ref.read(shareLinksProvider).post(post.id));
   }
 }
 

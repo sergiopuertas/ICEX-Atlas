@@ -106,7 +106,7 @@ jobs:
           deno-version: v2.x
       - run: deno lint
       - run: deno check --no-lock */index.ts tests/*.ts
-      - run: deno test --no-lock --allow-env --allow-net tests/
+      - run: deno test --no-lock --allow-env --allow-net --allow-read=. tests/
 
   database:
     name: Base de datos (migraciones, pgTAP, RLS) + E2E

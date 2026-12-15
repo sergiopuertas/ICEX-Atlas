@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
@@ -26,11 +27,27 @@ final signedImageUrlProvider = FutureProvider.autoDispose.family<String, (String
   return url;
 });
 
+/// Foto actual del socio con la sesión abierta.
+///
+/// Las publicaciones, comentarios, conversaciones y avisos ya cargados (en memoria o en la
+/// caché local) traen la tarjeta del autor de cuando se descargaron. Al cambiar la foto,
+/// [Avatar] usa esta en lugar de la guardada en cada tarjeta propia, así se ve la nueva en
+/// todas partes al momento y no solo en lo que se vuelva a descargar.
+final myAvatarProvider = Provider<({String userId, String? fotoPath})?>((ref) {
+  final me = ref.watch(
+    sessionControllerProvider.select(
+      (s) => s is SignedIn ? (userId: s.me.userId, fotoPath: s.me.profile.card.fotoPath) : null,
+    ),
+  );
+  return me;
+});
+
 /// Avatar circular con anillo del color de la fase (mockup). Iniciales si no hay foto.
 class Avatar extends ConsumerWidget {
   const Avatar({
     required this.nombre,
     required this.fase,
+    this.userId,
     this.fotoPath,
     this.size = 44,
     this.ring = false,
@@ -40,6 +57,7 @@ class Avatar extends ConsumerWidget {
   factory Avatar.of(ProfileCard p, {double size = 44, bool ring = false, Key? key}) => Avatar(
     nombre: p.nombre,
     fase: p.fase,
+    userId: p.userId,
     fotoPath: p.fotoPath,
     size: size,
     ring: ring,
@@ -48,6 +66,9 @@ class Avatar extends ConsumerWidget {
 
   final String nombre;
   final Fase fase;
+
+  /// Socio al que pertenece la foto: si es quien usa la app, se muestra su foto actual.
+  final String? userId;
   final String? fotoPath;
   final double size;
   final bool ring;
@@ -74,9 +95,11 @@ class Avatar extends ConsumerWidget {
         ),
       ),
     );
+    final mine = userId == null ? null : ref.watch(myAvatarProvider);
+    final fotoPath = mine != null && mine.userId == userId ? mine.fotoPath : this.fotoPath;
     Widget image = fallback;
     if (fotoPath != null) {
-      final url = ref.watch(signedImageUrlProvider(('avatars', fotoPath!, px)));
+      final url = ref.watch(signedImageUrlProvider(('avatars', fotoPath, px)));
       image = url.maybeWhen(
         data: (u) => ClipOval(
           child: CachedNetworkImage(

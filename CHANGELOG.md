@@ -7,10 +7,23 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 ## [Sin publicar]
 
 ### Añadido
+- **Compartir con enlace:** publicaciones, clubes y perfiles se comparten como enlace con vista previa
+  (título, extracto e imagen) que abre la app si está instalada (Universal Links y App Links).
+- **Menciones:** escribir `@` en una publicación sugiere socios y clubs; la persona mencionada recibe un aviso.
+- **Guardados:** guardar publicaciones para leerlas después (menú ⋯, Ajustes y tu perfil).
+- **Contacto en el perfil:** email, teléfono, LinkedIn y web, cada uno con su visibilidad.
+- «Destacado de la comunidad» se puede quitar con una X o desde Ajustes.
 - Licencia de código visible con todos los derechos reservados (`LICENSE`).
 - Política de seguridad (`SECURITY.md`) con aviso privado de vulnerabilidades.
 - Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
 - `CODEOWNERS`, plantillas de issues y de pull request, y este `CHANGELOG.md`.
+
+### Cambiado
+- Sonidos de la app más suaves (tono de marimba, menos volumen y agudos).
+- Los mensajes envían push aunque la app figure «en línea»: en iOS, al pasar a segundo plano, se perdía el aviso.
+
+### Corregido
+- Al cambiar tu foto de perfil, ya se ve la nueva en los mensajes y publicaciones anteriores.
 
 ## [1.0.0-beta] - 2026-12-14
 

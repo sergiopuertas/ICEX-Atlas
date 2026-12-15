@@ -290,3 +290,21 @@ Guía: `docs/beta.md`.
   en Ajustes. Push de retos con su propia preferencia (`push_juegos`).
 - **Operación.** `games.enabled` en `config.app_config` oculta un juego sin publicar versión. El número del
   pasatiempo cuenta desde el 1/12/2026.
+
+## D-041 · Menciones, enlaces para compartir, guardados y contacto
+- **Push de mensajes siempre.** Antes no se enviaba push a quien tenía el heartbeat de presencia reciente (< 90 s).
+  En iOS la app pasa a segundo plano sin avisar de que se va, así que el aviso se perdía. Ahora se envía siempre,
+  agrupado por conversación (`collapse_key`). Con la app en primer plano, iOS y Android no muestran el aviso
+  (no se activan las opciones de presentación en primer plano), así que no se duplica con lo que llega por Realtime.
+- **Marcado de menciones en el texto.** `@[Nombre](u:<uuid>)` y `@[Club](c:<uuid>)`. El nombre queda fijado al
+  publicar y el id sirve para abrir el perfil o el club. Un trigger guarda las menciones en `feed.post_mentions`
+  (máximo 20, solo socios y clubs activos) y avisa solo a quien puede ver la publicación.
+- **Enlaces públicos sin datos privados.** `https://atlas.icex-alumni.com/p|c|u/...` lo sirve la Edge Function
+  `share` detrás de un proxy en el dominio propio (Supabase no sirve HTML en su dominio y Universal Links necesita
+  `/.well-known` en la raíz). La vista previa solo muestra lo que cualquier socio podría ver: de una publicación de
+  un club, oculta o de un socio inactivo, solo el tipo. Las páginas llevan `noindex`.
+- **Contacto con visibilidad por campo.** `profiles.contacts` es privada (RLS del dueño) y se sirve con
+  `profiles.contact_json`, que aplica la visibilidad de `privacy`. Por defecto email y teléfono solo para seguidores.
+- **Guardados privados.** `feed.saved_posts` solo la ve su dueño; si la publicación deja de ser visible, desaparece
+  de la lista.
+

@@ -71,6 +71,7 @@ class Post {
     this.inscripcion = false,
     this.inscritosCount = 0,
     this.inscrito = false,
+    this.guardado = false,
   });
 
   factory Post.fromJson(Map<String, dynamic> j) => Post(
@@ -98,6 +99,7 @@ class Post {
     inscripcion: j['inscripcion'] as bool? ?? false,
     inscritosCount: (j['inscritos_count'] as num?)?.toInt() ?? 0,
     inscrito: j['inscrito'] as bool? ?? false,
+    guardado: j['guardado'] as bool? ?? false,
   );
 
   final String id;
@@ -131,6 +133,9 @@ class Post {
   /// La persona que mira está apuntada.
   final bool inscrito;
 
+  /// La persona que mira la tiene en «Guardados».
+  final bool guardado;
+
   int? get plazasLibres => plazas == null ? null : (plazas! - inscritosCount).clamp(0, plazas!);
 
   bool get completo => plazasLibres == 0;
@@ -152,6 +157,7 @@ class Post {
     bool? inscrito,
     int? inscritosCount,
     List<String>? mediaDespues,
+    bool? guardado,
   }) => Post(
     id: id,
     tipo: tipo,
@@ -175,6 +181,7 @@ class Post {
     inscripcion: inscripcion,
     inscritosCount: inscritosCount ?? this.inscritosCount,
     inscrito: inscrito ?? this.inscrito,
+    guardado: guardado ?? this.guardado,
   );
 }
 

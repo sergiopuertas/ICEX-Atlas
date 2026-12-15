@@ -174,7 +174,7 @@ Las plantillas que documentan cada variable (`.env.example`, `app/env/example.js
 
 - **Flutter:** pestaña *Testing* (icono del matraz), o la configuración «Tests Flutter · app».
 - **Base de datos:** `supabase test db`.
-- **Edge Functions:** `cd supabase/functions && deno test --no-lock --allow-env --allow-net tests/`.
+- **Edge Functions:** `cd supabase/functions && deno test --no-lock --allow-env --allow-net --allow-read=. tests/`.
 - **De extremo a extremo:**
   ```bash
   source scripts/lib/supabase-env.sh      # desde la raíz: API_URL, ANON_KEY, SERVICE_ROLE_KEY…

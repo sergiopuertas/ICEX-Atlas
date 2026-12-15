@@ -1718,6 +1718,30 @@ abstract class AppLocalizations {
   /// **'De alumni a los que aún no sigues'**
   String get highlightsSubtitle;
 
+  /// No description provided for @highlightsHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar destacados'**
+  String get highlightsHide;
+
+  /// No description provided for @highlightsHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No volverás a ver los destacados. Puedes recuperarlos en Ajustes.'**
+  String get highlightsHidden;
+
+  /// No description provided for @settingsShowHighlights.
+  ///
+  /// In es, this message translates to:
+  /// **'Destacado en la comunidad'**
+  String get settingsShowHighlights;
+
+  /// No description provided for @settingsShowHighlightsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones de alumni a los que aún no sigues, cuando tu feed tiene poco'**
+  String get settingsShowHighlightsHint;
+
   /// No description provided for @completionTitle.
   ///
   /// In es, this message translates to:
@@ -3475,6 +3499,216 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mientras usas la app, un aviso discreto cuando alguien interactúa contigo.'**
   String get prefInAppAlertsHelp;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace copiado'**
+  String get linkCopied;
+
+  /// No description provided for @shareExternalHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía un enlace con vista previa por WhatsApp, LinkedIn, correo…'**
+  String get shareExternalHint;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar enlace'**
+  String get copyLink;
+
+  /// No description provided for @savePost.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get savePost;
+
+  /// No description provided for @savePostHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para leerla después en «Guardados». Solo lo ves tú.'**
+  String get savePostHint;
+
+  /// No description provided for @unsavePost.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de guardados'**
+  String get unsavePost;
+
+  /// No description provided for @postSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardada. La tienes en «Guardados».'**
+  String get postSaved;
+
+  /// No description provided for @postUnsaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitada de guardados'**
+  String get postUnsaved;
+
+  /// No description provided for @shareTitleEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} · evento de {name} en ICEX Atlas'**
+  String shareTitleEvent(String title, String name);
+
+  /// No description provided for @shareTitleJob.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} · oferta de {name} en ICEX Atlas'**
+  String shareTitleJob(String title, String name);
+
+  /// No description provided for @shareTitleNews.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} · ICEX Alumni'**
+  String shareTitleNews(String title);
+
+  /// No description provided for @shareTitlePost.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación de {name} en ICEX Atlas'**
+  String shareTitlePost(String name);
+
+  /// No description provided for @shareTitleProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} en ICEX Atlas'**
+  String shareTitleProfile(String name);
+
+  /// No description provided for @shareTitleClub.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · club de ICEX Alumni'**
+  String shareTitleClub(String name);
+
+  /// No description provided for @notifMention.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} te mencionó en una publicación'**
+  String notifMention(String name);
+
+  /// No description provided for @notifMentionMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más te mencionaron en publicaciones'**
+  String notifMentionMany(String name, int others);
+
+  /// No description provided for @mentionSomeone.
+  ///
+  /// In es, this message translates to:
+  /// **'Mencionar a alguien o a un club'**
+  String get mentionSomeone;
+
+  /// No description provided for @mentionNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie con ese nombre. Sigue escribiendo o borra la @.'**
+  String get mentionNoResults;
+
+  /// No description provided for @mentionInYourNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu red'**
+  String get mentionInYourNetwork;
+
+  /// No description provided for @savedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardados'**
+  String get savedTitle;
+
+  /// No description provided for @savedSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones, ofertas y eventos para leer después. Solo los ves tú.'**
+  String get savedSubtitle;
+
+  /// No description provided for @savedEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has guardado nada. Toca ⋯ en una publicación y elige «Guardar».'**
+  String get savedEmpty;
+
+  /// No description provided for @contactTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Información de contacto'**
+  String get contactTitle;
+
+  /// No description provided for @contactEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar contacto'**
+  String get contactEdit;
+
+  /// No description provided for @contactEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No comparte datos de contacto contigo.'**
+  String get contactEmpty;
+
+  /// No description provided for @contactEmptySelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade tu email, teléfono, LinkedIn o web para que otros alumni puedan contactarte.'**
+  String get contactEmptySelf;
+
+  /// No description provided for @contactEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Email'**
+  String get contactEmail;
+
+  /// No description provided for @contactPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get contactPhone;
+
+  /// No description provided for @contactWeb.
+  ///
+  /// In es, this message translates to:
+  /// **'Web'**
+  String get contactWeb;
+
+  /// No description provided for @contactPrivacyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto, el email y el teléfono solo los ven quienes te siguen. Lo cambias en Ajustes › Privacidad.'**
+  String get contactPrivacyHint;
+
+  /// No description provided for @contactLinkedinHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo, linkedin.com/in/tu-nombre'**
+  String get contactLinkedinHint;
+
+  /// No description provided for @contactInvalidEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un email válido'**
+  String get contactInvalidEmail;
+
+  /// No description provided for @contactInvalidPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un teléfono válido (con prefijo si es de fuera de España)'**
+  String get contactInvalidPhone;
+
+  /// No description provided for @contactInvalidLinkedin.
+  ///
+  /// In es, this message translates to:
+  /// **'Pega el enlace de tu perfil de LinkedIn'**
+  String get contactInvalidLinkedin;
+
+  /// No description provided for @contactInvalidWeb.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una dirección web válida'**
+  String get contactInvalidWeb;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

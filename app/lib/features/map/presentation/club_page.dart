@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
+import 'package:icex_atlas/core/share/share_links.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/core/utils/time_ago.dart';
 import 'package:icex_atlas/features/map/application/map_controller.dart';
 import 'package:icex_atlas/features/map/domain/map_models.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/share_link.dart';
 
 /// Club local: descripción, unirse/salir y próximos eventos con inscripción (aforo y lista de espera).
 class ClubPage extends ConsumerWidget {
@@ -30,7 +32,16 @@ class ClubPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(club.value?.nombre ?? '')),
+      appBar: AppBar(
+        title: Text(club.value?.nombre ?? ''),
+        actions: [
+          if (club.value case final shown? when ref.watch(shareLinksProvider).enabled)
+            ShareLinkButton(
+              link: ref.watch(shareLinksProvider).club(shown.id),
+              title: l.shareTitleClub(shown.nombre),
+            ),
+        ],
+      ),
       body: switch (club) {
         AsyncData(:final value) => ListView(
           padding: const EdgeInsets.all(16),

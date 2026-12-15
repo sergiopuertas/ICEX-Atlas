@@ -38,6 +38,22 @@ void main() {
       expect(api.calls.where((c) => c.name == 'community_highlights'), isNotEmpty);
     });
 
+    testWidgets('la X oculta lo destacado y no vuelve a pedirse', (t) async {
+      final api = coldApi(posts: 2);
+      await pumpApp(t, appHarness(api));
+      await showFollowingTab(t);
+      await t.scrollUntilVisible(
+        find.byKey(const Key('highlights-dismiss')),
+        300,
+        scrollable: _feedScroll,
+      );
+      await t.tap(find.byKey(const Key('highlights-dismiss')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('highlights-header')), findsNothing);
+      expect(find.text('Publicación destacada de Pablo Destacado'), findsNothing);
+      expect(find.byKey(const ValueKey('p0')), findsOneWidget);
+    });
+
     testWidgets('sin nada destacado, se mantiene el estado vacío de siempre', (t) async {
       final api = coldApi()..responders['community_highlights'] = (_) => <Object>[];
       await pumpApp(t, appHarness(api));

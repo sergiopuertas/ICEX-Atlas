@@ -128,6 +128,7 @@ export function renderPush(tipo: string, actorName: string | null, total: number
     case 'reto_resultado': return { title: 'Resultado de tu reto', body: payload.supera
         ? `${quien} ha superado tu marca en ${juegoNombre(payload.juego)}` : `${quien} ha jugado ${juegoNombre(payload.juego)}: sigues por delante` };
     case 'club_solicitud': return { title: String(payload.nombre ?? 'Tu club'), body: `${quien}${mas} ${total > 1 ? 'quieren' : 'quiere'} entrar en el club` };
+    case 'mencion': return { title: 'Te han mencionado', body: `${quien}${mas} te ${total > 1 ? 'mencionaron' : 'mencionó'} en una publicación` };
     case 'club_aceptado': return { title: String(payload.nombre ?? 'Tu club'), body: 'Ya eres miembro del club' };
     case 'novedad': return { title: 'Novedad de la asociación', body: String(payload.titulo ?? 'Nuevo comunicado') };
     default: return { title: 'ICEX Atlas', body: 'Tienes novedades' };

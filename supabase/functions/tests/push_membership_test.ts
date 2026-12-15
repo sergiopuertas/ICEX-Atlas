@@ -19,9 +19,11 @@ Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', (
   strictEqual(renderPush('club_solicitud', 'Ana', 1, { nombre: 'Club Lisboa' }).body, 'Ana quiere entrar en el club');
   strictEqual(renderPush('club_aceptado', null, 1, { nombre: 'Club Lisboa' }).title, 'Club Lisboa');
   strictEqual(renderPush('club_miembro', 'Ana', 2, { nombre: 'Club Lima' }).body, 'Ana y 1 más se han unido al club');
+  strictEqual(renderPush('mencion', 'Ana', 1, { post_id: 'p1' }).body, 'Ana te mencionó en una publicación');
+  strictEqual(pushRoute('mencion', { post_id: 'p1' }), '/post/p1');
 });
 
-Deno.test('dispatch: push de mensaje solo a destinatarios sin conexión; tokens inválidos se eliminan', async () => {
+Deno.test('dispatch: push de mensaje a todos los destinatarios, también conectados; tokens inválidos se eliminan', async () => {
   const acked: Record<string, unknown[]> = {};
   const { db, calls } = fakeDb({
     svc_queue_read: (a) => a.p_queue === 'message_events'
@@ -37,10 +39,13 @@ Deno.test('dispatch: push de mensaje solo a destinatarios sin conexión; tokens 
   });
   const sender = new MockPushSender();
   const stats = await dispatch(db, sender);
-  deepStrictEqual(sender.sent.map((s) => s.token), ['tok-bea', 'invalid-viejo']);
+  // carla tiene la app abierta: el push le llega igual (el sistema no lo muestra con la app
+  // delante). Antes se omitía y, si el aviso de «salgo de la app» se perdía, no avisaba.
+  deepStrictEqual(sender.sent.map((s) => s.token), ['tok-bea', 'invalid-viejo', 'tok-carla']);
   strictEqual(sender.sent[0].data.route, '/mensajes/c1');
-  strictEqual(stats.omitidos_online, 1);
-  strictEqual(stats.enviados, 1);
+  strictEqual(sender.sent[0].collapseKey, 'conv-c1');
+  strictEqual(stats.destinatarios_online, 1);
+  strictEqual(stats.enviados, 2);
   strictEqual(stats.tokens_invalidos, 1);
   deepStrictEqual(acked.message_events, [1]);
   ok(calls.some((c) => c.fn === 'svc_drop_tokens'));

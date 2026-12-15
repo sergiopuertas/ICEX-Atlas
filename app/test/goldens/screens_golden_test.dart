@@ -212,7 +212,8 @@ void main() {
             ),
           ),
         ),
-        FakeApiClient(),
+        // Los avatares consultan la sesión (foto actual de quien usa la app).
+        FakeApiClient({'me': (_) => meJson()}),
       ),
     );
     expect(find.text('Evento'), findsOneWidget);

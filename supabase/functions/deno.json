@@ -15,6 +15,6 @@
   },
   "tasks": {
     "check": "deno check --no-lock */index.ts tests/*.ts",
-    "test": "deno test --no-lock --allow-env --allow-net tests/"
+    "test": "deno test --no-lock --allow-env --allow-net --allow-read=. tests/"
   }
 }

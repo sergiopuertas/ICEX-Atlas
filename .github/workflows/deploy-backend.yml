@@ -49,7 +49,7 @@ jobs:
         run: supabase db push --remote --yes
       - name: Edge Functions
         run: |
-          for fn in orientador orientador-indexer push-dispatcher media-upload account-delete membership-sync; do
+          for fn in orientador orientador-indexer push-dispatcher media-upload account-delete membership-sync share; do
             supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --yes
           done
       - name: Configurar el proyecto (Auth, API, Vault, modo de acceso, secretos)
