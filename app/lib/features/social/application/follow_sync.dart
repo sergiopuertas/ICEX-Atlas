@@ -10,6 +10,8 @@ import 'package:icex_atlas/features/social/data/social_repository.dart';
 /// si seguías a alguien desde la Red, en Inicio seguía saliendo «Seguir». Ahora todo seguir /
 /// dejar de seguir pasa por aquí y las listas aplican [applyFollow] a sus tarjetas.
 class FollowSync extends Notifier<Map<String, bool>> {
+  final _inFlight = <String>{};
+
   @override
   Map<String, bool> build() {
     ref.watch(sessionUserIdProvider); // al cambiar de cuenta se empieza de cero
@@ -17,7 +19,12 @@ class FollowSync extends Notifier<Map<String, bool>> {
   }
 
   /// Sigue o deja de seguir (optimista; si falla, se deshace y se relanza el error).
-  Future<FollowResult> setFollowing(String userId, {required bool follow}) async {
+  ///
+  /// Mientras hay una petición en curso para esa persona se ignoran más toques: antes un
+  /// doble toque lanzaba «seguir» y «dejar de seguir» a la vez y, si llegaban desordenadas,
+  /// el botón y el servidor acababan distintos. Devuelve `null` si se ignoró.
+  Future<FollowResult?> setFollowing(String userId, {required bool follow}) async {
+    if (!_inFlight.add(userId)) return null;
     final before = state[userId];
     state = {...state, userId: follow};
     try {
@@ -31,6 +38,8 @@ class FollowSync extends Notifier<Map<String, bool>> {
         if (before != null) state = {...state, userId: before};
       }
       rethrow;
+    } finally {
+      _inFlight.remove(userId);
     }
   }
 }

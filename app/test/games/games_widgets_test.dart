@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icex_atlas/core/errors/failure.dart';
 import 'package:icex_atlas/features/games/domain/daily_games.dart';
 import 'package:icex_atlas/features/games/domain/engines/sedes.dart';
 import 'package:icex_atlas/features/games/presentation/games_home_card.dart';
@@ -160,6 +161,51 @@ void main() {
     await settleData(t, frames: 20);
     final p = api.last('games_submit').params;
     expect(p['p_respuesta'], {'queens': queens});
+    expect(find.text('¡Resuelto!'), findsOneWidget);
+  });
+
+  testWidgets('Sedes de otro día: el servidor lo rechaza, se cargan los de hoy y se puede reenviar', (
+    t,
+  ) async {
+    var rejected = false;
+    final api = gamesApi(
+      submit: (_) {
+        if (!rejected) {
+          rejected = true;
+          throw const ValidationFailure('Este pasatiempo ya no admite resultados');
+        }
+        return {'completado': true, 'puntuacion': 170, 'racha': 4};
+      },
+    );
+    await pumpApp(t, appHarness(api), location: '/pasatiempos/sedes');
+    await dismissHelp(t);
+    final board = SedesBoard.fromJson(contenido('sedes'));
+    final queens = (solucion('sedes')['queens'] as List).cast<int>();
+    Finder cell(int r) => find.bySemanticsLabel(
+      RegExp(
+        '^Fila ${r + 1}, columna ${queens[r] + 1}, región ${board.regionAt(board.index(r, queens[r])) + 1},',
+      ),
+    );
+    for (var r = 0; r < queens.length; r++) {
+      await t.tap(cell(r));
+      await t.pump();
+      await t.tap(cell(r));
+      await t.pump();
+    }
+    await settleData(t, frames: 20);
+    final todayCalls = api.calls.where((c) => c.name == 'games_today').length;
+    expect(find.text('Este pasatiempo era de otro día. Ya tienes los de hoy.'), findsOneWidget);
+    expect(todayCalls, greaterThanOrEqualTo(2), reason: 'recarga los de hoy');
+    // La partida sigue abierta: quitar y volver a poner la última sede reenvía.
+    final lastRow = queens.length - 1;
+    await t.tap(cell(lastRow));
+    await t.pump();
+    await t.tap(cell(lastRow));
+    await t.pump();
+    await t.tap(cell(lastRow));
+    await t.pump();
+    await settleData(t, frames: 20);
+    expect(api.calls.where((c) => c.name == 'games_submit'), hasLength(2));
     expect(find.text('¡Resuelto!'), findsOneWidget);
   });
 

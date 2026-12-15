@@ -107,6 +107,12 @@ class PostOverrides extends _$PostOverrides {
     _put(current.copyWith(comentariosCount: current.comentariosCount + 1));
   }
 
+  void commentRemoved(Post post) {
+    final current = state.updated[post.id] ?? post;
+    final n = current.comentariosCount - 1;
+    _put(current.copyWith(comentariosCount: n < 0 ? 0 : n));
+  }
+
   Future<void> delete(Post post) async {
     await ref.read(feedRepositoryProvider).delete(post.id);
     if (!ref.mounted) return;

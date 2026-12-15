@@ -1868,6 +1868,48 @@ abstract class AppLocalizations {
   /// **'Copiado'**
   String get copied;
 
+  /// No description provided for @chatMute.
+  ///
+  /// In es, this message translates to:
+  /// **'Silenciar avisos'**
+  String get chatMute;
+
+  /// No description provided for @chatUnmute.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar avisos'**
+  String get chatUnmute;
+
+  /// No description provided for @chatMuted.
+  ///
+  /// In es, this message translates to:
+  /// **'Conversación silenciada. No recibirás avisos de sus mensajes.'**
+  String get chatMuted;
+
+  /// No description provided for @chatUnmuted.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos activados'**
+  String get chatUnmuted;
+
+  /// No description provided for @chatViewProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver perfil'**
+  String get chatViewProfile;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar comentario'**
+  String get commentDelete;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario eliminado'**
+  String get commentDeleted;
+
   /// No description provided for @viewProfileOf.
   ///
   /// In es, this message translates to:
@@ -2965,6 +3007,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Empezar de nuevo'**
   String get gamesReset;
+
+  /// No description provided for @gamesStale.
+  ///
+  /// In es, this message translates to:
+  /// **'Este pasatiempo era de otro día. Ya tienes los de hoy.'**
+  String get gamesStale;
 
   /// No description provided for @gamesTime.
   ///

@@ -6,10 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
+import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/feed/presentation/post_actions.dart' show showReportSheet;
 import 'package:icex_atlas/features/messaging/application/chat_controller.dart';
 import 'package:icex_atlas/features/messaging/domain/messaging.dart';
+import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/badges.dart';
@@ -116,6 +119,80 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
   }
 
+  Future<void> _toggleMute(ChatState s) async {
+    final l = AppLocalizations.of(context);
+    try {
+      await ref.read(_provider.notifier).setMuted(muted: !s.muted);
+      if (mounted) showSnack(context, s.muted ? l.chatUnmuted : l.chatMuted);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, ErrorView.messageFor(l, e));
+    }
+  }
+
+  Future<void> _confirmBlock(ChatState s) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.profileBlock),
+        content: Text(l.profileBlockConfirm(s.other.nombre)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: IcexColors.destructive),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.profileBlock),
+          ),
+        ],
+      ),
+    );
+    if (!(ok ?? false) || !mounted) return;
+    try {
+      await ref.read(socialRepositoryProvider).block(s.other.userId);
+      ref.invalidate(conversationsControllerProvider);
+      if (!mounted) return;
+      showSnack(context, l.profileBlocked(s.other.nombre));
+      context.canPop() ? context.pop() : context.go(Routes.messages);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, ErrorView.messageFor(l, e));
+    }
+  }
+
+  Widget _menu(ChatState s) {
+    final l = AppLocalizations.of(context);
+    Widget item(IconData icon, String text, {Color? color}) => ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(text),
+      contentPadding: EdgeInsets.zero,
+    );
+    return PopupMenuButton<String>(
+      key: const Key('chat-menu'),
+      tooltip: l.moreOptions,
+      onSelected: (v) => switch (v) {
+        'mute' => unawaited(_toggleMute(s)),
+        'profile' => unawaited(context.push<void>(Routes.profile(s.other.slug))),
+        'report' => unawaited(showReportSheet(context, ref, ReportTarget.perfil, s.other.userId)),
+        _ => unawaited(_confirmBlock(s)),
+      },
+      itemBuilder: (_) => [
+        if (!s.isNew)
+          PopupMenuItem(
+            key: const Key('chat-mute'),
+            value: 'mute',
+            child: s.muted
+                ? item(Icons.notifications_active_outlined, l.chatUnmute)
+                : item(Icons.notifications_off_outlined, l.chatMute),
+          ),
+        PopupMenuItem(value: 'profile', child: item(Icons.person_outline, l.chatViewProfile)),
+        PopupMenuItem(value: 'report', child: item(Icons.flag_outlined, l.report)),
+        PopupMenuItem(
+          value: 'block',
+          child: item(Icons.block, l.profileBlock, color: IcexColors.destructive),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -129,6 +206,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ),
         titleSpacing: 0,
         title: value == null ? null : _ChatHeader(state: value),
+        actions: [if (value != null) _menu(value)],
         bottom: value == null
             ? null
             : PreferredSize(
@@ -172,6 +250,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         me: me,
                         controller: _scroll,
                         onRetry: (id) => ref.read(_provider.notifier).retry(id).ignore(),
+                        onReport: (id) =>
+                            unawaited(showReportSheet(context, ref, ReportTarget.mensaje, id)),
                       ),
               ),
             ),
@@ -196,12 +276,14 @@ class _MessageList extends StatelessWidget {
     required this.me,
     required this.controller,
     required this.onRetry,
+    required this.onReport,
   });
 
   final ChatState state;
   final String me;
   final ScrollController controller;
   final ValueChanged<String> onRetry;
+  final ValueChanged<String> onReport;
 
   static bool _sameDay(DateTime a, DateTime b) {
     final x = a.toLocal();
@@ -243,6 +325,7 @@ class _MessageList extends StatelessWidget {
                 status: state.statusOf(m),
                 tail: lastOfGroup,
                 onRetry: () => onRetry(m.id),
+                onReport: m.remitenteId == me ? null : () => onReport(m.id),
               ),
             ),
           ],
@@ -507,6 +590,7 @@ class MessageBubble extends StatelessWidget {
     required this.status,
     required this.onRetry,
     this.tail = true,
+    this.onReport,
     super.key,
   });
 
@@ -514,6 +598,9 @@ class MessageBubble extends StatelessWidget {
   final bool mine;
   final DeliveryStatus status;
   final VoidCallback onRetry;
+
+  /// Mensajes de la otra persona: la pulsación larga ofrece también «Denunciar».
+  final VoidCallback? onReport;
 
   /// Último mensaje de un grupo: lleva la esquina «de cola».
   final bool tail;
@@ -579,17 +666,53 @@ class MessageBubble extends StatelessWidget {
       if (context.mounted) showSnack(context, l.copied);
     }
 
+    final report = onReport;
+    Future<void> actions() async {
+      if (report == null) {
+        await copy();
+        return;
+      }
+      final v = await showModalBottomSheet<String>(
+        context: context,
+        showDragHandle: true,
+        builder: (c) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                key: const Key('message-copy'),
+                leading: const Icon(Icons.copy_rounded),
+                title: Text(l.copyText),
+                onTap: () => Navigator.pop(c, 'copy'),
+              ),
+              ListTile(
+                key: const Key('message-report'),
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(l.report),
+                onTap: () => Navigator.pop(c, 'report'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (v == 'copy') await copy();
+      if (v == 'report') report();
+    }
+
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       // Copiar (pulsación larga) llega al lector de pantalla como acción «Copiar» del
       // mensaje; el gesto en sí no se anuncia como un botón diminuto.
       child: Semantics(
-        customSemanticsActions: {CustomSemanticsAction(label: l.copyText): copy},
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l.copyText): copy,
+          CustomSemanticsAction(label: l.report): ?report,
+        },
         onTap: failed ? onRetry : null,
         child: GestureDetector(
           excludeFromSemantics: true,
           onTap: failed ? onRetry : null,
-          onLongPress: copy,
+          onLongPress: actions,
           child: Column(
             crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [

@@ -84,6 +84,10 @@ class MessagingRepository {
     {'p_conversation': conversationId, 'p_categoria': categoria.code},
   );
 
+  /// Silenciar: la conversación deja de enviar avisos (push y emergentes), sin salir de ella.
+  Future<void> setMuted(String conversationId, {required bool muted}) =>
+      _api.rpc('mute_conversation', {'p_conversation': conversationId, 'p_silenciado': muted});
+
   /// [online] false al salir de la app: así los mensajes que lleguen después avisan por push.
   Future<void> heartbeat({bool online = true}) =>
       _api.rpc('heartbeat', online ? null : {'p_online': false});

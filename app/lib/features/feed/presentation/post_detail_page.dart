@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
@@ -10,6 +14,7 @@ import 'package:icex_atlas/features/feed/application/post_interactions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/feed/presentation/news_page.dart';
 import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
+import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
@@ -36,6 +41,21 @@ class CommentsController extends _$CommentsController {
     // Contador +1 sobre la versión actual (antes se ponía el nº de comentarios cargados,
     // que con paginación no es el total).
     if (post != null) ref.read(postOverridesProvider.notifier).commentAdded(post);
+  }
+
+  /// Borra un comentario propio. Desaparece al momento; si falla, vuelve a su sitio.
+  Future<void> remove(Comment c, {Post? post}) async {
+    final before = state.value;
+    state = AsyncData([...?before?.where((x) => x.id != c.id)]);
+    try {
+      await ref.read(feedRepositoryProvider).deleteComment(c.id);
+      if (ref.mounted && post != null) {
+        ref.read(postOverridesProvider.notifier).commentRemoved(post);
+      }
+    } on Object {
+      if (ref.mounted && before != null) state = AsyncData(before);
+      rethrow;
+    }
   }
 }
 
@@ -161,7 +181,9 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                           ),
                         ),
                       ],
-                      AsyncData(:final value) => [for (final c in value) _CommentTile(c)],
+                      AsyncData(:final value) => [
+                        for (final c in value) _CommentTile(c, postId: widget.postId),
+                      ],
                       AsyncError(:final error) => [
                         ErrorView(
                           error: error,
@@ -269,14 +291,82 @@ class _CommentInput extends ConsumerWidget {
   }
 }
 
-class _CommentTile extends StatelessWidget {
-  const _CommentTile(this.c);
+class _CommentTile extends ConsumerWidget {
+  const _CommentTile(this.c, {required this.postId});
 
   final Comment c;
+  final String postId;
+
+  /// Pulsación larga: copiar, y borrar el propio o denunciar el de otra persona.
+  Future<void> _actions(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final mine = ref.read(sessionUserIdProvider) == c.autor.userId;
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (s) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: Text(l.copyText),
+              onTap: () => Navigator.pop(s, 'copy'),
+            ),
+            if (mine)
+              ListTile(
+                key: const Key('comment-delete'),
+                leading: const Icon(Icons.delete_outline, color: IcexColors.destructive),
+                title: Text(l.commentDelete),
+                onTap: () => Navigator.pop(s, 'delete'),
+              )
+            else
+              ListTile(
+                key: const Key('comment-report'),
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(l.report),
+                onTap: () => Navigator.pop(s, 'report'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    switch (v) {
+      case 'copy':
+        await Clipboard.setData(ClipboardData(text: c.texto));
+        if (context.mounted) showSnack(context, l.copied);
+      case 'report':
+        await showReportSheet(context, ref, ReportTarget.comentario, c.id);
+      case 'delete':
+        try {
+          await ref
+              .read(commentsControllerProvider(postId).notifier)
+              .remove(c, post: ref.read(postDetailProvider(postId)).value);
+          if (context.mounted) showSnack(context, l.commentDeleted);
+        } on Object catch (e) {
+          if (context.mounted) showSnack(context, ErrorView.messageFor(l, e));
+        }
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l.moreOptions): () => unawaited(_actions(context, ref)),
+      },
+      child: GestureDetector(
+        key: ValueKey('comment-${c.id}'),
+        onLongPress: () => unawaited(_actions(context, ref)),
+        child: _body(context, t),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, TextTheme t) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
