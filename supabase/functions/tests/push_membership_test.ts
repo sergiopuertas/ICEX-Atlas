@@ -1,7 +1,7 @@
 import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import { dispatch } from '../push-dispatcher/index.ts';
 import { sync } from '../membership-sync/index.ts';
-import { MockPushSender, pushRoute, renderPush } from '../_shared/push.ts';
+import { isInvalidTokenError, MockPushSender, pushRoute, renderPush } from '../_shared/push.ts';
 import { fakeDb } from './fake_db.ts';
 
 Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', () => {
@@ -21,7 +21,7 @@ Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', (
   strictEqual(renderPush('club_miembro', 'Ana', 2, { nombre: 'Club Lima' }).body, 'Ana y 1 más se han unido al club');
 });
 
-Deno.test('dispatch: push de mensaje solo a destinatarios sin conexión; tokens inválidos se eliminan', async () => {
+Deno.test('dispatch: push de mensaje a todos los destinatarios, también conectados; tokens inválidos se eliminan', async () => {
   const acked: Record<string, unknown[]> = {};
   const { db, calls } = fakeDb({
     svc_queue_read: (a) => a.p_queue === 'message_events'
@@ -37,10 +37,13 @@ Deno.test('dispatch: push de mensaje solo a destinatarios sin conexión; tokens 
   });
   const sender = new MockPushSender();
   const stats = await dispatch(db, sender);
-  deepStrictEqual(sender.sent.map((s) => s.token), ['tok-bea', 'invalid-viejo']);
+  // carla tiene la app abierta: el push le llega igual (el sistema no lo muestra con la app
+  // delante). Antes se omitía y, si el aviso de «salgo de la app» se perdía, no avisaba.
+  deepStrictEqual(sender.sent.map((s) => s.token), ['tok-bea', 'invalid-viejo', 'tok-carla']);
   strictEqual(sender.sent[0].data.route, '/mensajes/c1');
-  strictEqual(stats.omitidos_online, 1);
-  strictEqual(stats.enviados, 1);
+  strictEqual(sender.sent[0].collapseKey, 'conv-c1');
+  strictEqual(stats.destinatarios_online, 1);
+  strictEqual(stats.enviados, 2);
   strictEqual(stats.tokens_invalidos, 1);
   deepStrictEqual(acked.message_events, [1]);
   ok(calls.some((c) => c.fn === 'svc_drop_tokens'));
@@ -92,4 +95,19 @@ Deno.test('membership-sync: freno de seguridad ante bajas masivas', async () => 
   const r = await sync(db, (subs) => Promise.resolve(Object.fromEntries(subs.map((s) => [s, 'inactive'] as const))));
   strictEqual(r.aborted, true);
   ok(!calls.some((c) => c.fn === 'svc_revoke_member'));
+});
+
+Deno.test('FCM: solo se borra el token si el error es del token', () => {
+  strictEqual(isInvalidTokenError(404, {}), true);
+  strictEqual(isInvalidTokenError(400, { error: { status: 'UNREGISTERED' } }), true);
+  strictEqual(isInvalidTokenError(400, {
+    error: { status: 'INVALID_ARGUMENT', message: 'The registration token is not a valid FCM registration token' },
+  }), true);
+  // Un error del propio mensaje (formato, datos) no debe borrar los tokens de nadie.
+  strictEqual(isInvalidTokenError(400, {
+    error: { status: 'INVALID_ARGUMENT', message: 'Invalid value at \'message.data\'',
+      details: [{ fieldViolations: [{ field: 'message.data' }] }] },
+  }), false);
+  strictEqual(isInvalidTokenError(500, { error: { status: 'INTERNAL' } }), false);
+  strictEqual(isInvalidTokenError(429, { error: { status: 'RESOURCE_EXHAUSTED' } }), false);
 });

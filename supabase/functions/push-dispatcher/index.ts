@@ -1,5 +1,6 @@
 // push-dispatcher · invocada por pg_cron cada minuto (service_role).
-// 1) message_events → push "mensaje" a destinatarios sin conexión (heartbeat > 90 s) que lo desean.
+// 1) message_events → push "mensaje" a los destinatarios que lo desean (conectados o no: con la
+//    app en primer plano el sistema no lo muestra y la app enseña su propio aviso).
 // 2) push → notificaciones ya filtradas por preferencias; las novedades se expanden por socio.
 // Elimina tokens inválidos y confirma (ack) los mensajes procesados.
 // Vacía la cola por lotes dentro de un presupuesto de tiempo, con envíos en paralelo acotados;
@@ -46,7 +47,7 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
   const { batch = 200, concurrency = 16, budgetMs = 45_000, maxReads = 5, now = Date.now } = opts;
   const deadline = now() + budgetMs;
   const stats = {
-    mensajes: 0, notificaciones: 0, enviados: 0, fallidos: 0, tokens_invalidos: 0, omitidos_online: 0,
+    mensajes: 0, notificaciones: 0, enviados: 0, fallidos: 0, tokens_invalidos: 0, destinatarios_online: 0,
     descartados: 0, lotes: 0,
   };
   const invalid = new Set<string>();
@@ -98,7 +99,12 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
       for (const uid of (e.message.destinatarios as string[]) ?? []) {
         const t = byId.get(uid);
         if (!t || !t.wants) continue;
-        if (t.online) { stats.omitidos_online++; continue; }      // ya lo recibe por Realtime
+        // Siempre se envía, también a quien parece conectado. Antes se omitía si el último
+        // heartbeat era de hace menos de 90 s, pero al pasar la app a segundo plano (sobre todo
+        // en iOS, que la congela al momento) el aviso de «me voy» no siempre llegaba, y los
+        // mensajes de ese rato no avisaban. Con la app delante el sistema no muestra el push
+        // (iOS y Android lo entregan a la app, que ya enseña su aviso emergente por Realtime).
+        if (t.online) stats.destinatarios_online++;
         const { title, body } = renderPush('mensaje', names[String(e.message.remitente_id)] ?? null, 1, {});
         await deliver(t, title, body,
           { tipo: 'mensaje', conversation_id: String(e.message.conversation_id), route: `/mensajes/${e.message.conversation_id}` },

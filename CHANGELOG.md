@@ -15,6 +15,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 ### Corregido
 - Pasatiempos que no se podían terminar: si la app llevaba abierta desde otro día, el servidor rechazaba el
   resultado y el tablero se quedaba sin salida. Ahora se cargan los de hoy y la partida sigue abierta.
+- **Notificaciones push que no llegaban:** la app registraba un identificador con el que FCM no entrega en
+  Android, y el servidor lo borraba al primer envío. Ahora usa el token de FCM y solo se borran los tokens
+  caducados. Los mensajes avisan también si la app parecía abierta.
 - Juegos, conversaciones y chats se ponen al día solos al volver a la app (y los juegos, a medianoche), sin
   tener que tocar «actualizar».
 
