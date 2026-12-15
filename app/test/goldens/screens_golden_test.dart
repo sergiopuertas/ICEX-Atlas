@@ -263,7 +263,7 @@ void main() {
             ],
           ),
         ),
-        FakeApiClient(),
+        FakeApiClient({'me': (_) => meJson()}),
       ),
     );
     expect(find.text('Solicitud de información'), findsOneWidget);
