@@ -50,7 +50,7 @@ final class ChatControllerProvider
   }
 }
 
-String _$chatControllerHash() => r'78aec3d2229591f2d4e74054bd894ddd6b2aaecb';
+String _$chatControllerHash() => r'cc36afe5501634a37ec5b850632bdaf15f08a679';
 
 final class ChatControllerFamily extends $Family
     with

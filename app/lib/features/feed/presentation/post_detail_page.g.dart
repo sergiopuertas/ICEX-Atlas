@@ -120,7 +120,7 @@ final class CommentsControllerProvider
 }
 
 String _$commentsControllerHash() =>
-    r'a37a0aa030e601bec221f570779f8dabeab1d791';
+    r'fc81e217679bc819ca278bf5ac62f4454891b2ba';
 
 final class CommentsControllerFamily extends $Family
     with

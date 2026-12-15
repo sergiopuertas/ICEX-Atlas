@@ -28,6 +28,7 @@ class ChatState {
     this.otherLastReadId,
     this.hasMore = false,
     this.offline = false,
+    this.muted = false,
   });
 
   final ProfileCard other;
@@ -38,6 +39,9 @@ class ChatState {
   final bool hasMore;
   final bool offline;
 
+  /// Conversación silenciada: sin avisos de mensajes nuevos.
+  final bool muted;
+
   bool get isNew => conversationId == null;
 
   ChatState copyWith({
@@ -47,6 +51,7 @@ class ChatState {
     String? otherLastReadId,
     bool? hasMore,
     bool? offline,
+    bool? muted,
   }) => ChatState(
     other: other,
     messages: messages ?? this.messages,
@@ -55,6 +60,7 @@ class ChatState {
     otherLastReadId: otherLastReadId ?? this.otherLastReadId,
     hasMore: hasMore ?? this.hasMore,
     offline: offline ?? this.offline,
+    muted: muted ?? this.muted,
   );
 
   /// Estado visible de un mensaje propio: enviando → enviado → leído (doble check).
@@ -150,6 +156,7 @@ class ChatController extends _$ChatController {
         conversationId: convId,
         categoria: conv.categoria,
         otherLastReadId: conv.otroUltimoLeidoId,
+        muted: conv.silenciado,
         messages: mergeMessages(batch.items, pending),
         hasMore: batch.hasMore,
       );
@@ -324,6 +331,21 @@ class ChatController extends _$ChatController {
       if (ref.mounted) ref.invalidate(conversationsControllerProvider);
     } on Object {
       if (ref.mounted) state = AsyncData(state.value!.copyWith(categoria: s.categoria));
+      rethrow;
+    }
+  }
+
+  /// Silenciar / volver a recibir avisos. Optimista; si falla, se deshace y se relanza.
+  Future<void> setMuted({required bool muted}) async {
+    final s = state.value;
+    final conv = s?.conversationId;
+    if (s == null || conv == null || s.muted == muted) return;
+    state = AsyncData(s.copyWith(muted: muted));
+    try {
+      await ref.read(messagingRepositoryProvider).setMuted(conv, muted: muted);
+      if (ref.mounted) ref.invalidate(conversationsControllerProvider);
+    } on Object {
+      if (ref.mounted) state = AsyncData(state.value!.copyWith(muted: s.muted));
       rethrow;
     }
   }

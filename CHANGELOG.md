@@ -7,6 +7,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 ## [Sin publicar]
 
 ### Añadido
+- **Chat:** menú con «Silenciar avisos», ver perfil, denunciar y bloquear; los mensajes recibidos se pueden
+  denunciar con una pulsación larga.
+- **Comentarios:** pulsación larga para copiar, borrar los tuyos o denunciar los de otras personas.
 - Licencia de código visible con todos los derechos reservados (`LICENSE`).
 - Política de seguridad (`SECURITY.md`) con aviso privado de vulnerabilidades.
 - Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
@@ -18,6 +21,7 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - **Notificaciones push que no llegaban:** la app registraba un identificador con el que FCM no entrega en
   Android, y el servidor lo borraba al primer envío. Ahora usa el token de FCM y solo se borran los tokens
   caducados. Los mensajes avisan también si la app parecía abierta.
+- Un doble toque en «Seguir» ya no deja el botón distinto de lo guardado.
 - Juegos, conversaciones y chats se ponen al día solos al volver a la app (y los juegos, a medianoche), sin
   tener que tocar «actualizar».
 
