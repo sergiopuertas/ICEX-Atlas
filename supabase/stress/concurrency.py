@@ -401,13 +401,17 @@ def event_capacity_race():
              p_inicio=datetime.now(timezone.utc) + timedelta(days=3), p_aforo=10)
     org.close()
     first, later = ids[1:61], ids[61:]
-    cs = {i: Client(i) for i in ids[1:]}
+    # Conexiones solo para cada fase: abrir las 80 a la vez dejaba a Postgres (100, con las
+    # de Realtime, PostgREST, pg_net y las Edge Functions) sin huecos en CI.
+    cs = {i: Client(i) for i in first}
     o = run_parallel([lambda i=i: cs[i].call("register_event", p_event=ev) for i in first], 60)
     no_unexpected(o)
     check_event(ev, "tras 60 altas")
+    close(cs.values())
 
     inscritos = [r[0] for r in q("select user_id::text from clubs.event_attendees where event_id=%s and estado='inscrito'", ev)]
     espera = [r[0] for r in q("select user_id::text from clubs.event_attendees where event_id=%s and estado='lista_espera'", ev)]
+    cs = {i: Client(i) for i in {*inscritos[:8], *espera[:10], *later}}
     tasks = [lambda i=i: cs[i].call("cancel_event_registration", p_event=ev) for i in inscritos[:8]]
     tasks += [lambda i=i: cs[i].call("cancel_event_registration", p_event=ev) for i in espera[:10]]
     tasks += [lambda i=i: cs[i].call("register_event", p_event=ev) for i in later]
@@ -416,10 +420,12 @@ def event_capacity_race():
     o = run_parallel(tasks, len(tasks))
     no_unexpected(o)
     check_event(ev, "tras bajas y altas cruzadas")
+    close(cs.values())
 
     # Vaciar del todo en paralelo: nadie queda en espera con plazas libres.
     everyone = [r[0] for r in q("select user_id::text from clubs.event_attendees where event_id=%s", ev)]
     drop = everyone[: len(everyone) - 5]
+    cs = {i: Client(i) for i in drop}
     o = run_parallel([lambda i=i: cs[i].call("cancel_event_registration", p_event=ev) for i in drop], len(drop))
     no_unexpected(o)
     check_event(ev, "tras vaciado masivo")
@@ -665,6 +671,7 @@ def content_deleted_during_interaction():
         tasks = [lambda cl=cl: interact(cl) for cl in cs] + [lambda: ac.call("delete_post", p_id=post)]
         rnd.shuffle(tasks)
         run_parallel(tasks, len(tasks), total)
+    close(cs)   # cada fase cierra sus conexiones: antes se acumulaban 77 (y Postgres admite 100)
     print(f"    · {total.ok} correctas, errores controlados {total.errors}")
     no_unexpected(total, allowed)
     check(q1("select count(*) from feed.recommendations r where not exists (select 1 from feed.posts p where p.id=r.post_id)") == 0,
@@ -674,6 +681,7 @@ def content_deleted_during_interaction():
     rc = clients([author], 16)
     o = run_parallel([lambda cl=cl: cl.call("create_post", p_id=pid, p_texto="reintento") for cl in rc], 16)
     no_unexpected(o, label="create_post reintentado: ")
+    close(rc)
     check(q1("select count(*) from feed.posts where id=%s", pid) == 1, "create_post idempotente en paralelo")
     # Un club que se borra mientras la gente se une.
     club = make_club(author)
@@ -681,7 +689,7 @@ def content_deleted_during_interaction():
     o = run_parallel([lambda cl=cl: cl.call("join_club", p_club=club) for cl in jc]
                      + [lambda: q("delete from clubs.clubs where id=%s", club)], 31)
     no_unexpected(o, allowed, "club borrado: ")
-    close(cs + rc + jc + [ac])
+    close(jc + [ac])
 
 
 @scenario
