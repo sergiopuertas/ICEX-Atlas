@@ -2243,53 +2243,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefPushNetworkHelp => 'Cuando alguien a quien sigues o un club tuyo publica algo';
 
   @override
-  String get pushTestTitle => 'Probar notificaciones';
-
-  @override
-  String get pushTestSubtitle => 'Te mandamos un aviso a este móvil y te decimos qué ha pasado';
-
-  @override
-  String get pushTestSending => 'Enviando un aviso de prueba…';
-
-  @override
-  String get pushTestOk =>
-      'Aviso entregado. Debería aparecer en unos segundos (con la app cerrada o en segundo plano). Si no lo ves, revisa que las notificaciones de ICEX Atlas estén permitidas en los ajustes del móvil y que no esté en modo «No molestar».';
-
-  @override
-  String get pushTestNotConfigured =>
-      'Esta versión de la app no tiene configuradas las notificaciones push. Instala la última beta.';
-
-  @override
-  String get pushTestPermissionDenied =>
-      'Las notificaciones de ICEX Atlas están desactivadas en este móvil. Actívalas en los ajustes del sistema y vuelve a probar.';
-
-  @override
-  String get pushTestNoToken =>
-      'Este móvil no ha podido darse de alta para recibir avisos (sin conexión o sin servicios de Google). Vuelve a intentarlo en un momento.';
-
-  @override
-  String pushTestRejected(String error) {
-    return 'Firebase ha rechazado el aviso: $error';
-  }
-
-  @override
-  String get pushTestMock =>
-      'El servidor está en modo de pruebas y no manda avisos reales: falta configurar Firebase en el servidor.';
-
-  @override
-  String get pushTestNoDevice =>
-      'El servidor no tiene registrado este móvil. Cierra sesión y vuelve a entrar, o vuelve a probar.';
-
-  @override
-  String pushTestTimeout(int pending) {
-    return 'El servidor todavía no ha repartido el aviso ($pending pendientes). Si pasa siempre, el repartidor de avisos no está funcionando.';
-  }
-
-  @override
-  String get pushTestUnauthorized =>
-      'El servidor no consigue poner en marcha el repartidor de avisos (las claves de servicio no coinciden). Hay que volver a desplegar el backend.';
-
-  @override
   String get chatReply => 'Responder';
 
   @override
@@ -2309,6 +2262,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatYou => 'Tú';
 
   @override
-  String get pushTestReceived =>
-      '¡Funciona! El aviso de prueba ha llegado a este móvil. Con la app cerrada o en segundo plano lo verás en la barra de notificaciones.';
+  String get orientadorChatTitle => 'Pregunta al orientador';
+
+  @override
+  String get orientadorChatCta => 'Cuéntale tu caso a la IA';
+
+  @override
+  String get orientadorChatCtaSubtitle =>
+      'Haz preguntas más concretas y conversa con el orientador.';
+
+  @override
+  String get orientadorChatNew => 'Nueva conversación';
+
+  @override
+  String get orientadorChatHint => 'Escribe tu pregunta…';
+
+  @override
+  String get orientadorChatIntro =>
+      'Cuéntame tu situación con tus palabras y te ayudo a ordenar los siguientes pasos. Las respuestas son orientativas.';
+
+  @override
+  String get orientadorChatExample1 => '¿Cómo preparo la entrevista de Fase II?';
+
+  @override
+  String get orientadorChatExample2 =>
+      'Quiero cambiar de sector al acabar la beca, ¿por dónde empiezo?';
+
+  @override
+  String get orientadorChatExample3 => '¿Qué debo saber antes de mudarme a mi país de destino?';
+
+  @override
+  String get orientadorChatThinking => 'El orientador está escribiendo…';
 }

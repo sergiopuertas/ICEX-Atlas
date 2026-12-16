@@ -22,12 +22,7 @@ class PushService {
 
   final Ref _ref;
   final _subs = <StreamSubscription<Object?>>[];
-  final _foreground = StreamController<RemoteMessage>.broadcast();
   String? _token;
-
-  /// Avisos que llegan con la app delante (el sistema no los enseña). «Probar
-  /// notificaciones» lo usa para confirmar que el aviso ha llegado de verdad a este móvil.
-  Stream<RemoteMessage> get foregroundMessages => _foreground.stream;
 
   Future<void> start() async {
     if (Firebase.apps.isEmpty) return;
@@ -37,8 +32,7 @@ class PushService {
     _subs
       // ignore: deprecated_member_use (FID sin soporte fiable en Android; ver arriba)
       ..add(fm.onTokenRefresh.listen((t) => unawaited(_register(t))))
-      ..add(FirebaseMessaging.onMessageOpenedApp.listen(_open))
-      ..add(FirebaseMessaging.onMessage.listen(_foreground.add));
+      ..add(FirebaseMessaging.onMessageOpenedApp.listen(_open));
     await _register(await _initialToken(fm));
     final initial = await fm.getInitialMessage();
     if (initial != null) _open(initial);
@@ -64,7 +58,6 @@ class PushService {
     for (final s in _subs) {
       await s.cancel();
     }
-    await _foreground.close();
     final t = _token;
     if (t != null) {
       try {
@@ -75,33 +68,17 @@ class PushService {
     }
   }
 
-  /// Comprobación para «Probar notificaciones»: Firebase configurado, permiso del sistema y
-  /// token registrado de nuevo en el servidor (por si se borró allí).
-  Future<PushReadiness> ensureReady() async {
-    if (Firebase.apps.isEmpty) return PushReadiness.notConfigured;
-    final fm = FirebaseMessaging.instance;
-    final perm = await fm.requestPermission();
-    if (perm.authorizationStatus == AuthorizationStatus.denied) {
-      return PushReadiness.permissionDenied;
-    }
-    final token = await _initialToken(fm);
-    if (token == null) return PushReadiness.noToken;
-    await _register(token, force: true);
-    return PushReadiness.ready;
-  }
-
-  Future<void> _register(String? token, {bool force = false}) async {
-    if (token == null || (token == _token && !force)) return;
+  Future<void> _register(String? token) async {
+    if (token == null || token == _token) return;
     _token = token;
     try {
       await _ref
           .read(notificationsRepositoryProvider)
           .registerPushToken(token, platform: Platform.isIOS ? 'ios' : 'android');
     } on Object {
-      // Sin red al arrancar: se reintenta con el siguiente token, al volver a primer plano o
-      // al probar las notificaciones. Antes el fallo se perdía y el móvil quedaba sin registrar.
+      // Sin red al arrancar: se reintenta con el siguiente token o al volver a primer plano.
+      // Antes el fallo se perdía y el móvil quedaba sin registrar.
       _token = null;
-      if (force) rethrow;
     }
   }
 
@@ -122,8 +99,6 @@ class PushService {
     }
   }
 }
-
-enum PushReadiness { ready, notConfigured, permissionDenied, noToken }
 
 final pushServiceProvider = Provider<PushService?>((ref) {
   if (ref.watch(sessionUserIdProvider) == null) return null;

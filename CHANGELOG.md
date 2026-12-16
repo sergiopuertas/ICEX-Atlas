@@ -6,9 +6,14 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 
 ## [Sin publicar]
 
+## [1.2.1-beta] - 2026-12-16
+
 ### Añadido
-- **Compartir con enlace:** publicaciones, clubes y perfiles se comparten como enlace con vista previa
-  (título, extracto e imagen) que abre la app si está instalada (Universal Links y App Links).
+- **Chat con el Orientador:** además de la orientación guiada, una conversación libre con la IA para casos
+  concretos. Usa el contexto del perfil (fase, país y sector), sugiere alumni con quienes hablar y comparte el
+  límite diario de consultas.
+- **Compartir con enlace** (oculto en esta beta, ver «Cambiado»): publicaciones, clubes y perfiles se
+  comparten como enlace con vista previa que abre la app si está instalada (Universal Links y App Links).
 - **Menciones:** escribir `@` en una publicación sugiere socios y clubs; la persona mencionada recibe un aviso.
 - **Guardados:** guardar publicaciones para leerlas después (menú ⋯, Ajustes y tu perfil).
 - **Contacto en el perfil:** email, teléfono, LinkedIn y web, cada uno con su visibilidad.
@@ -18,7 +23,6 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - **Comentarios:** pulsación larga para copiar, borrar los tuyos o denunciar los de otras personas.
 - **Avisos nuevos:** publicaciones de quien sigues y de tus clubs, menciones en comentarios, respuestas en
   publicaciones que comentaste, eventos nuevos de tus clubs y recordatorio de los eventos a los que vas.
-- **Probar notificaciones** (Ajustes › Notificaciones): manda un aviso de prueba y explica qué ha pasado.
 - **Responder a un mensaje** en el chat (mantener pulsado › Responder, o deslizarlo a la derecha).
 - **Menciones en comentarios:** escribir `@` sugiere socios y clubs, como al publicar.
 - Licencia de código visible con todos los derechos reservados (`LICENSE`).
@@ -27,6 +31,11 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - `CODEOWNERS`, plantillas de issues y de pull request, y este `CHANGELOG.md`.
 
 ### Cambiado
+- **Compartir fuera de la app, oculto** mientras el dominio de los enlaces no funcione: no salen «Compartir
+  fuera de la app», «Copiar enlace» ni el botón de compartir de perfiles y clubs. Compartir en la red sigue
+  igual. El código se mantiene y se enciende con `EXTERNAL_SHARE=true`.
+- Quitado «Probar notificaciones» de Ajustes: los avisos ya funcionan. El diagnóstico sigue disponible para
+  el equipo con `scripts/deploy/push_diagnostico.py`.
 - Sonidos de la app más suaves (tono de marimba, menos volumen y agudos).
 
 ### Corregido

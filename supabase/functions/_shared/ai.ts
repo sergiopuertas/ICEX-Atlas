@@ -26,9 +26,22 @@ export interface OrientadorDraft {
   pasos: string[];
 }
 
+/** Conversación libre con el Orientador (chat): el último mensaje es siempre del socio. */
+export interface ChatTurn { rol: 'usuario' | 'orientador'; texto: string }
+
+export interface OrientadorChatInput {
+  mensajes: ChatTurn[];
+  /** Contexto del perfil, si lo hay (ayuda a concretar la respuesta). */
+  fase?: string;
+  pais?: string;
+  sector?: string;
+  contexto: OrientadorInput['contexto'];
+}
+
 export interface LlmProvider {
   readonly name: string;
   draft(input: OrientadorInput): Promise<OrientadorDraft>;
+  chat(input: OrientadorChatInput): Promise<string>;
 }
 
 // ------------------------------------------------------------------ mock -------
@@ -109,6 +122,16 @@ const PASOS_TEMA: [RegExp, string][] = [
 
 export class MockLlm implements LlmProvider {
   readonly name = 'mock';
+  /** Respuesta determinista: pasos según el tema de la pregunta y la fase. */
+  async chat(input: OrientadorChatInput): Promise<string> {
+    const pregunta = input.mensajes.at(-1)?.texto ?? '';
+    const d = await this.draft({
+      fase: input.fase ?? 'activo', pais: input.pais ?? 'tu mercado', sector: input.sector ?? 'tu sector',
+      consulta: pregunta, contexto: input.contexto,
+    });
+    return `Por lo que me cuentas, te propongo:\n${d.pasos.map((p) => `- ${p}`).join('\n')}`;
+  }
+
   draft(input: OrientadorInput): Promise<OrientadorDraft> {
     const q = normalize(input.consulta).join(' ');
     const tema = PASOS_TEMA.filter(([re]) => re.test(q)).map(([, p]) => p);
@@ -132,6 +155,34 @@ function userPrompt(i: OrientadorInput): string {
   const ctx = i.contexto.publicaciones.slice(0, 5).map((p, n) => `${n + 1}. ${p.extracto}`).join('\n');
   return `Fase: ${i.fase}\nPaís de interés: ${i.pais}\nSector: ${i.sector}\nConsulta: ${i.consulta}\n\n`
     + `Experiencias de la comunidad (pueden ayudar):\n${ctx || '(sin resultados)'}`;
+}
+
+const CHAT_PROMPT = `Eres el Orientador de ICEX Alumni, una red profesional de becarios y alumni del programa de
+becas de internacionalización de ICEX. Respondes en español de España, con tono cercano y profesional, de forma
+concreta y accionable (máximo 180 palabras; listas con «- » si ayudan). Puedes usar las experiencias de la
+comunidad que se te dan como contexto. No inventes datos legales, salariales ni de visados: remite a fuentes
+oficiales. No menciones a personas concretas (la app sugiere alumni por su cuenta). Si la pregunta no tiene que
+ver con la carrera profesional, la beca o la internacionalización, dilo con amabilidad y reconduce.`;
+
+function chatContext(i: OrientadorChatInput): string {
+  const perfil = [i.fase && `Fase: ${i.fase}`, i.pais && `País: ${i.pais}`, i.sector && `Sector: ${i.sector}`]
+    .filter(Boolean).join(' · ');
+  const ctx = i.contexto.publicaciones.slice(0, 5).map((p, n) => `${n + 1}. ${p.extracto}`).join('\n');
+  return `${CHAT_PROMPT}\n\nPerfil del socio: ${perfil || '(sin datos)'}\n`
+    + `Experiencias de la comunidad (pueden ayudar):\n${ctx || '(sin resultados)'}`;
+}
+
+/** Turnos para la API: alterna usuario/asistente y empieza por el usuario. */
+function chatMessages(i: OrientadorChatInput) {
+  const msgs = i.mensajes.map((m) => ({ role: m.rol === 'usuario' ? 'user' : 'assistant', content: m.texto }));
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  return msgs;
+}
+
+export function cleanChatReply(text: string): string {
+  const t = text.trim();
+  if (!t) throw new Error('Respuesta vacía');
+  return t.slice(0, 2500);
 }
 
 export function parseDraft(text: string): OrientadorDraft {
@@ -165,6 +216,20 @@ export class OpenAiCompatibleLlm implements LlmProvider {
     const body = await r.json();
     return parseDraft(body.choices?.[0]?.message?.content ?? '');
   }
+  async chat(input: OrientadorChatInput): Promise<string> {
+    const r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: this.model, temperature: 0.4, max_tokens: 700,
+        messages: [{ role: 'system', content: chatContext(input) }, ...chatMessages(input)],
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
+    const body = await r.json();
+    return cleanChatReply(body.choices?.[0]?.message?.content ?? '');
+  }
 }
 
 export class AnthropicLlm implements LlmProvider {
@@ -185,6 +250,20 @@ export class AnthropicLlm implements LlmProvider {
     if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
     const body = await r.json();
     return parseDraft(body.content?.find((c: { type: string }) => c.type === 'text')?.text ?? '');
+  }
+  async chat(input: OrientadorChatInput): Promise<string> {
+    const r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/v1/messages`, {
+      method: 'POST',
+      headers: { 'x-api-key': this.apiKey, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: this.model, max_tokens: 700, temperature: 0.4, system: chatContext(input),
+        messages: chatMessages(input),
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
+    const body = await r.json();
+    return cleanChatReply(body.content?.find((c: { type: string }) => c.type === 'text')?.text ?? '');
   }
 }
 

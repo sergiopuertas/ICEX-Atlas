@@ -53,9 +53,4 @@ class NotificationsRepository {
 
   Future<void> unregisterPushToken(String token) =>
       _api.rpc('unregister_push_token', {'p_token': token});
-
-  /// Se manda un aviso de prueba a sí mismo (lo reparte el servidor al momento).
-  Future<void> sendTestPush() => _api.rpc('send_test_push');
-
-  Future<PushStatus> pushStatus() async => PushStatus.fromJson(await _api.rpcJson('push_status'));
 }

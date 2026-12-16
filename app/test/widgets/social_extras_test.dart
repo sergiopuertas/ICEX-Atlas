@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:icex_atlas/core/config/app_env.dart';
 
 import '../helpers/app_harness.dart';
 import '../helpers/fakes.dart';
@@ -131,7 +132,7 @@ void main() {
           null,
         ),
       );
-      await pumpApp(t, appHarness(fullDemoApi()));
+      await pumpApp(t, appHarness(fullDemoApi(), env: _shareEnv));
       await t.tap(find.byTooltip('Más opciones').first);
       await t.pumpAndSettle();
       await t.tap(find.text('Copiar enlace'));
@@ -139,8 +140,28 @@ void main() {
       expect(copied, 'https://atlas.icex-alumni.com/p/p0');
       expect(find.text('Enlace copiado'), findsOneWidget);
     });
+
+    testWidgets('por defecto no se ofrece compartir fuera de la app', (t) async {
+      await pumpApp(t, appHarness(fullDemoApi()));
+      await t.tap(find.byTooltip('Más opciones').first);
+      await t.pumpAndSettle();
+      expect(find.text('Copiar enlace'), findsNothing);
+      expect(find.text('Compartir fuera de la app'), findsNothing);
+      expect(find.byKey(const Key('post-save')), findsOneWidget);
+    });
   });
 }
+
+/// Entorno con compartir fuera encendido (`EXTERNAL_SHARE=true`).
+const _shareEnv = AppEnv(
+  supabaseUrl: 'http://x',
+  supabaseAnonKey: 'k',
+  oidcProvider: 'custom:icex-alumni',
+  authRedirect: 'x://y',
+  environment: 'test',
+  mapTileUrl: '',
+  externalShare: true,
+);
 
 /// Busca por el texto visible (sin las etiquetas de accesibilidad de las menciones).
 Finder _richTextContaining(String fragment) => find.byWidgetPredicate(

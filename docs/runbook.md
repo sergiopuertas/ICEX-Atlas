@@ -134,7 +134,8 @@ Los enlaces `https://atlas.icex-alumni.com/p/<id>`, `/c/<id>` y `/u/<slug>` los 
    `PLAY_STORE_URL`.
 3. Comprueba `https://atlas.icex-alumni.com/.well-known/apple-app-site-association` y `/.well-known/assetlinks.json`
    (deben responder JSON con `Content-Type: application/json`).
-4. En la app, `SHARE_BASE_URL` en `app/env/*.json` (por defecto `https://atlas.icex-alumni.com`).
+4. En la app, `SHARE_BASE_URL` en `app/env/*.json` (por defecto `https://atlas.icex-alumni.com`) y
+   `EXTERNAL_SHARE: true` para volver a enseñar las opciones de compartir fuera (apagadas desde la 1.2.1).
 
 Si cambia el dominio, cámbialo también en `AndroidManifest.xml` (intent-filter) y en `Runner.entitlements`.
 

@@ -349,3 +349,15 @@ Guía: `docs/beta.md`.
   acepta (comparación en tiempo constante) y sigue aceptando la clave clásica y las nuevas `sb_secret_…`.
 - El repartidor descarta sin enviar los avisos con más de 6 h en la cola: tras una avería no se mandan de golpe
   avisos de hace días.
+
+## D-045 · Beta 1.2.1: chat del Orientador y compartir fuera, apagado
+- El Orientador guiado (fase, país y sector) se queda corto para casos concretos. Se añade un chat libre en la
+  misma Edge Function (`modo: "chat"`): comparte la cuota diaria, el contexto de alumni por embeddings y el
+  respaldo al proveedor `mock` si el LLM falla. La app manda las 12 últimas intervenciones (máx. 2000
+  caracteres cada una) y el servidor no guarda la conversación, solo la consulta, como hasta ahora.
+- Compartir fuera de la app depende del dominio de los enlaces, que aún no responde. Se apaga con
+  `AppEnv.externalShare` (`EXTERNAL_SHARE`, falso por defecto) en vez de borrar el código: se ocultan las
+  opciones y botones, y los enlaces entrantes se siguen abriendo. Compartir el resultado de un pasatiempo
+  (texto, sin enlace) y exportar tus datos no cambian.
+- «Probar notificaciones» se quita de la app una vez confirmado que los avisos llegan. Las funciones
+  `api.send_test_push` y `api.push_status` se quedan en el servidor para el diagnóstico.

@@ -24,6 +24,7 @@ class AppEnv {
     this.feedbackUrl = '',
     this.privacyUrl = '',
     this.shareBaseUrl = defaultShareBaseUrl,
+    this.externalShare = false,
   });
 
   factory AppEnv.fromEnvironment() => const AppEnv(
@@ -52,6 +53,7 @@ class AppEnv {
     feedbackUrl: String.fromEnvironment('FEEDBACK_URL'),
     privacyUrl: String.fromEnvironment('PRIVACY_URL'),
     shareBaseUrl: String.fromEnvironment('SHARE_BASE_URL', defaultValue: defaultShareBaseUrl),
+    externalShare: bool.fromEnvironment('EXTERNAL_SHARE'),
   );
 
   /// Web de la asociación (antes `icex-alumni.es`, un dominio que no existe: el botón
@@ -97,6 +99,12 @@ class AppEnv {
 
   /// Base de los enlaces públicos: `https://<dominio>/p/<id>`… Vacío = compartir solo texto.
   final String shareBaseUrl;
+
+  /// Compartir fuera de la app (enlaces con vista previa, «Copiar enlace», botón de compartir
+  /// en perfiles y clubs). Apagado por defecto desde la beta 1.2.1 mientras el dominio de los
+  /// enlaces no funciona: el código sigue entero y se vuelve a encender con
+  /// `--dart-define=EXTERNAL_SHARE=true`, sin tocar nada más. Ver D-045.
+  final bool externalShare;
 
   bool get passwordAuth => authMode == 'password';
 
