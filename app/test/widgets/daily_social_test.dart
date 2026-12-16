@@ -43,7 +43,9 @@ void main() {
       expect(api.last('report').params['p_target_id'], '01900000-0000-7000-8000-000000000106');
     });
 
-    testWidgets('en un mensaje propio la pulsación larga solo copia', (t) async {
+    testWidgets('en un mensaje propio la pulsación larga ofrece copiar y responder, no denunciar', (
+      t,
+    ) async {
       String? copied;
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
         if (c.method == 'Clipboard.setData') copied = (c.arguments as Map)['text'] as String?;
@@ -60,7 +62,63 @@ void main() {
       await t.longPress(find.text('Mensaje 7 de la conversación'));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('message-report')), findsNothing);
+      expect(find.byKey(const Key('message-reply')), findsOneWidget);
+      await t.tap(find.byKey(const Key('message-copy')));
+      await t.pumpAndSettle();
       expect(copied, 'Mensaje 7 de la conversación');
+    });
+
+    testWidgets('responder a un mensaje: se cita encima del campo y se envía con la cita', (
+      t,
+    ) async {
+      final api = fullDemoApi();
+      api.responders['send_message'] = (p) => {
+        'id': p['p_id'],
+        'conversation_id': 'c0',
+        'remitente_id': 'u-1',
+        'cuerpo': p['p_cuerpo'],
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+        'respuesta': {
+          'id': p['p_respuesta_a'],
+          'cuerpo': 'Mensaje 6 de la conversación',
+          'remitente_id': 'u-2',
+        },
+        'duplicado': false,
+      };
+      await pumpApp(t, appHarness(api), location: '/mensajes/c0');
+      await t.longPress(find.text('Mensaje 6 de la conversación'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('message-reply')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('chat-reply-banner')), findsOneWidget);
+      expect(find.textContaining('Respondiendo a'), findsOneWidget);
+
+      // Cancelar quita la cita; volver a elegir y enviar.
+      await t.tap(find.byKey(const Key('chat-reply-cancel')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('chat-reply-banner')), findsNothing);
+      await t.longPress(find.text('Mensaje 6 de la conversación'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('message-reply')));
+      await t.pumpAndSettle();
+
+      await t.enterText(find.byKey(const Key('chat-input')), 'Te respondo');
+      await t.pump();
+      await t.tap(find.byKey(const Key('chat-send')));
+      await settleData(t);
+      final sent = api.last('send_message').params;
+      expect(sent['p_cuerpo'], 'Te respondo');
+      expect(sent['p_respuesta_a'], isNotNull);
+      expect(find.byKey(const Key('chat-reply-banner')), findsNothing);
+      expect(find.byKey(const Key('message-quote')), findsOneWidget);
+    });
+
+    testWidgets('deslizar un mensaje a la derecha también lo responde', (t) async {
+      final api = fullDemoApi();
+      await pumpApp(t, appHarness(api), location: '/mensajes/c0');
+      await t.drag(find.text('Mensaje 6 de la conversación'), const Offset(120, 0));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('chat-reply-banner')), findsOneWidget);
     });
   });
 

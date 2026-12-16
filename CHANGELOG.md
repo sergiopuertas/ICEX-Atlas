@@ -16,6 +16,11 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - **Chat:** menú con «Silenciar avisos», ver perfil, denunciar y bloquear; los mensajes recibidos se pueden
   denunciar con una pulsación larga.
 - **Comentarios:** pulsación larga para copiar, borrar los tuyos o denunciar los de otras personas.
+- **Avisos nuevos:** publicaciones de quien sigues y de tus clubs, menciones en comentarios, respuestas en
+  publicaciones que comentaste, eventos nuevos de tus clubs y recordatorio de los eventos a los que vas.
+- **Probar notificaciones** (Ajustes › Notificaciones): manda un aviso de prueba y explica qué ha pasado.
+- **Responder a un mensaje** en el chat (mantener pulsado › Responder, o deslizarlo a la derecha).
+- **Menciones en comentarios:** escribir `@` sugiere socios y clubs, como al publicar.
 - Licencia de código visible con todos los derechos reservados (`LICENSE`).
 - Política de seguridad (`SECURITY.md`) con aviso privado de vulnerabilidades.
 - Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
@@ -25,6 +30,8 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - Sonidos de la app más suaves (tono de marimba, menos volumen y agudos).
 
 ### Corregido
+- El registro del móvil para recibir avisos se reintenta si falla al abrir la app (antes se perdía).
+- El servidor apunta cada envío push con su resultado: los fallos de Firebase ya no pasan desapercibidos.
 - Al cambiar tu foto de perfil, ya se ve la nueva en los mensajes y publicaciones anteriores.
 - Pasatiempos que no se podían terminar: si la app llevaba abierta desde otro día, el servidor rechazaba el
   resultado y el tablero se quedaba sin salida. Ahora se cargan los de hoy y la partida sigue abierta.

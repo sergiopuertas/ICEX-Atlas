@@ -28,6 +28,32 @@ enum Categoria {
 /// Estado de entrega de un mensaje propio (outbox en Drift + confirmación del servidor).
 enum DeliveryStatus { enviando, enviado, leido, error }
 
+/// Mensaje al que responde otro (copia del servidor: sigue igual aunque el original se borre).
+class MessageQuote {
+  const MessageQuote({required this.id, required this.cuerpo, required this.remitenteId});
+
+  factory MessageQuote.of(Message m) => MessageQuote(
+    id: m.id,
+    cuerpo: m.cuerpo.length > 200 ? m.cuerpo.substring(0, 200) : m.cuerpo,
+    remitenteId: m.remitenteId,
+  );
+
+  static MessageQuote? fromJson(Object? j) {
+    if (j is! Map || j['id'] == null) return null;
+    return MessageQuote(
+      id: j['id'] as String,
+      cuerpo: j['cuerpo'] as String? ?? '',
+      remitenteId: j['remitente_id'] as String? ?? '',
+    );
+  }
+
+  final String id;
+  final String cuerpo;
+  final String remitenteId;
+
+  Map<String, dynamic> toJson() => {'id': id, 'cuerpo': cuerpo, 'remitente_id': remitenteId};
+}
+
 class Message {
   const Message({
     required this.id,
@@ -36,6 +62,7 @@ class Message {
     required this.cuerpo,
     required this.createdAt,
     this.status = DeliveryStatus.enviado,
+    this.respuesta,
   });
 
   factory Message.fromJson(Map<String, dynamic> j) => Message(
@@ -44,6 +71,7 @@ class Message {
     remitenteId: j['remitente_id'] as String? ?? '',
     cuerpo: j['cuerpo'] as String,
     createdAt: DateTime.parse(j['created_at'] as String),
+    respuesta: MessageQuote.fromJson(j['respuesta']),
   );
 
   final String id;
@@ -53,6 +81,9 @@ class Message {
   final DateTime createdAt;
   final DeliveryStatus status;
 
+  /// Mensaje al que responde, si es una respuesta.
+  final MessageQuote? respuesta;
+
   Message withStatus(DeliveryStatus s) => Message(
     id: id,
     conversationId: conversationId,
@@ -60,6 +91,7 @@ class Message {
     cuerpo: cuerpo,
     createdAt: createdAt,
     status: s,
+    respuesta: respuesta,
   );
 }
 

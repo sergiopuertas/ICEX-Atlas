@@ -61,6 +61,7 @@ class MessagingRepository {
     String? conversationId,
     String? toUserId,
     Categoria? categoria,
+    String? replyToId,
   }) async {
     final j = await _api.rpcJson('send_message', {
       'p_id': id,
@@ -68,6 +69,8 @@ class MessagingRepository {
       'p_conversation_id': conversationId,
       'p_to': toUserId,
       'p_categoria': categoria?.code,
+      // Solo si es una respuesta: así un servidor anterior sigue aceptando los demás envíos.
+      'p_respuesta_a': ?replyToId,
     });
     final message = Message.fromJson(j);
     final duplicate = j['duplicado'] as bool? ?? false;

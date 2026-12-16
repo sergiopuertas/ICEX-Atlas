@@ -44,6 +44,10 @@ class ChatPage extends ConsumerStatefulWidget {
 class _ChatPageState extends ConsumerState<ChatPage> {
   final _text = EmojiTextEditingController();
   final _scroll = ScrollController();
+  final _inputFocus = FocusNode();
+
+  /// Mensaje al que se está respondiendo (se ve encima del campo de texto).
+  Message? _replyTo;
 
   ChatControllerProvider get _provider =>
       chatControllerProvider(conversationId: widget.conversationId, toUserId: widget.toUserId);
@@ -62,16 +66,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void dispose() {
     _text.dispose();
     _scroll.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
   Future<void> _send() async {
     final v = _text.text;
     if (v.trim().isEmpty) return;
+    final replyTo = _replyTo;
     _text.clear();
+    setState(() => _replyTo = null);
     unawaited(HapticFeedback.selectionClick());
     try {
-      await ref.read(_provider.notifier).send(v);
+      await ref.read(_provider.notifier).send(v, replyTo: replyTo);
     } on Object catch (e) {
       if (mounted) showSnack(context, ErrorView.messageFor(AppLocalizations.of(context), e));
     }
@@ -82,6 +89,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         curve: Curves.easeOut,
       );
     }
+  }
+
+  void _reply(Message m) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() => _replyTo = m);
+    _inputFocus.requestFocus();
   }
 
   Future<void> _pickCategory(Categoria current) async {
@@ -252,10 +265,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         onRetry: (id) => ref.read(_provider.notifier).retry(id).ignore(),
                         onReport: (id) =>
                             unawaited(showReportSheet(context, ref, ReportTarget.mensaje, id)),
+                        onReply: _reply,
                       ),
               ),
             ),
-            _ChatInput(controller: _text, onSend: _send),
+            _ChatInput(
+              controller: _text,
+              focusNode: _inputFocus,
+              onSend: _send,
+              replyTo: _replyTo,
+              replyAuthor: _replyTo == null
+                  ? null
+                  : (_replyTo!.remitenteId == me ? l.chatYou : value.other.nombre),
+              onCancelReply: () => setState(() => _replyTo = null),
+            ),
           ],
         ),
         AsyncValue(:final error?) => ErrorView(
@@ -277,6 +300,7 @@ class _MessageList extends StatelessWidget {
     required this.controller,
     required this.onRetry,
     required this.onReport,
+    required this.onReply,
   });
 
   final ChatState state;
@@ -284,6 +308,7 @@ class _MessageList extends StatelessWidget {
   final ScrollController controller;
   final ValueChanged<String> onRetry;
   final ValueChanged<String> onReport;
+  final ValueChanged<Message> onReply;
 
   static bool _sameDay(DateTime a, DateTime b) {
     final x = a.toLocal();
@@ -326,6 +351,16 @@ class _MessageList extends StatelessWidget {
                 tail: lastOfGroup,
                 onRetry: () => onRetry(m.id),
                 onReport: m.remitenteId == me ? null : () => onReport(m.id),
+                // Solo se responde a lo que ya está en el servidor (lo citado debe existir allí).
+                onReply:
+                    m.status == DeliveryStatus.enviado && state.statusOf(m) != DeliveryStatus.error
+                    ? () => onReply(m)
+                    : null,
+                quoteAuthor: switch (m.respuesta) {
+                  null => null,
+                  final q when q.remitenteId == me => AppLocalizations.of(context).chatYou,
+                  _ => state.other.nombre,
+                },
               ),
             ),
           ],
@@ -455,10 +490,21 @@ class _EmptyChat extends StatelessWidget {
 /// Campo de mensaje: píldora + botón circular. Solo se reconstruye el botón al escribir
 /// (antes cada tecla reconstruía toda la página, lista de mensajes incluida).
 class _ChatInput extends StatelessWidget {
-  const _ChatInput({required this.controller, required this.onSend});
+  const _ChatInput({
+    required this.controller,
+    required this.focusNode,
+    required this.onSend,
+    required this.onCancelReply,
+    this.replyTo,
+    this.replyAuthor,
+  });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final VoidCallback onSend;
+  final Message? replyTo;
+  final String? replyAuthor;
+  final VoidCallback onCancelReply;
 
   @override
   Widget build(BuildContext context) {
@@ -471,58 +517,147 @@ class _ChatInput extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('chat-input'),
-                  controller: controller,
-                  minLines: 1,
-                  maxLines: 5,
-                  maxLength: 4000,
-                  buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
-                      null,
-                  textCapitalization: TextCapitalization.sentences,
-                  keyboardType: TextInputType.multiline,
-                  decoration: InputDecoration(
-                    hintText: l.messageHint,
-                    isDense: true,
-                    fillColor: IcexColors.muted,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: const OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: const OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: const OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: BorderSide(color: IcexColors.primary),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (replyTo case final r?)
+              _ReplyBanner(author: replyAuthor ?? '', text: r.cuerpo, onCancel: onCancelReply),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('chat-input'),
+                      controller: controller,
+                      focusNode: focusNode,
+                      minLines: 1,
+                      maxLines: 5,
+                      maxLength: 4000,
+                      buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                          null,
+                      textCapitalization: TextCapitalization.sentences,
+                      keyboardType: TextInputType.multiline,
+                      decoration: InputDecoration(
+                        hintText: l.messageHint,
+                        isDense: true,
+                        fillColor: IcexColors.muted,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        border: const OutlineInputBorder(
+                          borderRadius: radius,
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: const OutlineInputBorder(
+                          borderRadius: radius,
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: const OutlineInputBorder(
+                          borderRadius: radius,
+                          borderSide: BorderSide(color: IcexColors.primary),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller,
+                    builder: (_, v, _) => IconButton.filled(
+                      key: const Key('chat-send'),
+                      tooltip: l.messageSend,
+                      onPressed: v.text.trim().isEmpty ? null : onSend,
+                      icon: const Icon(Icons.send_rounded),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (_, v, _) => IconButton.filled(
-                  key: const Key('chat-send'),
-                  tooltip: l.messageSend,
-                  onPressed: v.text.trim().isEmpty ? null : onSend,
-                  icon: const Icon(Icons.send_rounded),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// «Respondiendo a Ana: …» encima del campo de texto, con una X para cancelar.
+class _ReplyBanner extends StatelessWidget {
+  const _ReplyBanner({required this.author, required this.text, required this.onCancel});
+
+  final String author;
+  final String text;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      key: const Key('chat-reply-banner'),
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: _Quote(
+              author: l.chatReplyingTo(author),
+              text: text,
+              color: IcexColors.primary,
+              background: IcexColors.muted,
+            ),
+          ),
+          IconButton(
+            key: const Key('chat-reply-cancel'),
+            tooltip: l.chatReplyCancel,
+            onPressed: onCancel,
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bloque citado: barra de color a la izquierda, autor y dos líneas del mensaje.
+class _Quote extends StatelessWidget {
+  const _Quote({
+    required this.author,
+    required this.text,
+    required this.color,
+    required this.background,
+    this.textColor = IcexColors.foreground,
+  });
+
+  final String author;
+  final String text;
+  final Color color;
+  final Color background;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(8),
+      border: Border(left: BorderSide(color: color, width: 3)),
+    ),
+    padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          author,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13),
+        ),
+        EmojiText(
+          text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: textColor.withValues(alpha: 0.85), fontSize: 13),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ChatHeader extends StatelessWidget {
@@ -591,6 +726,8 @@ class MessageBubble extends StatelessWidget {
     required this.onRetry,
     this.tail = true,
     this.onReport,
+    this.onReply,
+    this.quoteAuthor,
     super.key,
   });
 
@@ -604,6 +741,12 @@ class MessageBubble extends StatelessWidget {
 
   /// Último mensaje de un grupo: lleva la esquina «de cola».
   final bool tail;
+
+  /// Responder a este mensaje (pulsación larga › Responder, o deslizar a la derecha).
+  final VoidCallback? onReply;
+
+  /// Quién escribió el mensaje citado («Tú» o el nombre), si es una respuesta.
+  final String? quoteAuthor;
 
   @override
   Widget build(BuildContext context) {
@@ -636,6 +779,22 @@ class MessageBubble extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.end,
         spacing: 8,
         children: [
+          if (message.respuesta case final q?)
+            Padding(
+              key: const Key('message-quote'),
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Semantics(
+                label: l.chatQuotedMessage(quoteAuthor ?? '', q.cuerpo),
+                excludeSemantics: true,
+                child: _Quote(
+                  author: quoteAuthor ?? '',
+                  text: q.cuerpo,
+                  color: mine ? Colors.white : IcexColors.primary,
+                  background: mine ? Colors.white.withValues(alpha: 0.16) : IcexColors.muted,
+                  textColor: fg,
+                ),
+              ),
+            ),
           EmojiText(message.cuerpo, style: TextStyle(color: fg, fontSize: 15, height: 1.35)),
           Padding(
             padding: const EdgeInsets.only(top: 2),
@@ -667,8 +826,9 @@ class MessageBubble extends StatelessWidget {
     }
 
     final report = onReport;
+    final reply = onReply;
     Future<void> actions() async {
-      if (report == null) {
+      if (report == null && reply == null) {
         await copy();
         return;
       }
@@ -679,24 +839,33 @@ class MessageBubble extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (reply != null)
+                ListTile(
+                  key: const Key('message-reply'),
+                  leading: const Icon(Icons.reply_rounded),
+                  title: Text(l.chatReply),
+                  onTap: () => Navigator.pop(c, 'reply'),
+                ),
               ListTile(
                 key: const Key('message-copy'),
                 leading: const Icon(Icons.copy_rounded),
                 title: Text(l.copyText),
                 onTap: () => Navigator.pop(c, 'copy'),
               ),
-              ListTile(
-                key: const Key('message-report'),
-                leading: const Icon(Icons.flag_outlined),
-                title: Text(l.report),
-                onTap: () => Navigator.pop(c, 'report'),
-              ),
+              if (report != null)
+                ListTile(
+                  key: const Key('message-report'),
+                  leading: const Icon(Icons.flag_outlined),
+                  title: Text(l.report),
+                  onTap: () => Navigator.pop(c, 'report'),
+                ),
             ],
           ),
         ),
       );
       if (v == 'copy') await copy();
-      if (v == 'report') report();
+      if (v == 'report') report?.call();
+      if (v == 'reply') reply?.call();
     }
 
     return Align(
@@ -705,6 +874,7 @@ class MessageBubble extends StatelessWidget {
       // mensaje; el gesto en sí no se anuncia como un botón diminuto.
       child: Semantics(
         customSemanticsActions: {
+          CustomSemanticsAction(label: l.chatReply): ?reply,
           CustomSemanticsAction(label: l.copyText): copy,
           CustomSemanticsAction(label: l.report): ?report,
         },
@@ -713,21 +883,67 @@ class MessageBubble extends StatelessWidget {
           excludeFromSemantics: true,
           onTap: failed ? onRetry : null,
           onLongPress: actions,
-          child: Column(
-            crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            children: [
-              Opacity(opacity: failed ? 0.7 : 1, child: bubble),
-              if (failed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2, right: 4),
-                  child: Text(
-                    l.messageFailedTapRetry,
-                    style: const TextStyle(color: IcexColors.destructive, fontSize: 12),
+          child: _SwipeToReply(
+            onReply: reply,
+            child: Column(
+              crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                Opacity(opacity: failed ? 0.7 : 1, child: bubble),
+                if (failed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, right: 4),
+                    child: Text(
+                      l.messageFailedTapRetry,
+                      style: const TextStyle(color: IcexColors.destructive, fontSize: 12),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Deslizar un mensaje hacia la derecha para responderlo (como en WhatsApp): el mensaje se
+/// desplaza con el dedo, aparece la flecha y, pasado el umbral, se activa al soltar.
+class _SwipeToReply extends StatefulWidget {
+  const _SwipeToReply({required this.child, this.onReply});
+
+  final Widget child;
+  final VoidCallback? onReply;
+
+  @override
+  State<_SwipeToReply> createState() => _SwipeToReplyState();
+}
+
+class _SwipeToReplyState extends State<_SwipeToReply> {
+  static const _threshold = 56.0;
+  double _dx = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final onReply = widget.onReply;
+    if (onReply == null) return widget.child;
+    return GestureDetector(
+      excludeFromSemantics: true,
+      onHorizontalDragUpdate: (d) => setState(() => _dx = (_dx + d.delta.dx).clamp(0, 80)),
+      onHorizontalDragEnd: (_) {
+        if (_dx >= _threshold) onReply();
+        setState(() => _dx = 0);
+      },
+      onHorizontalDragCancel: () => setState(() => _dx = 0),
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          if (_dx > 8)
+            Opacity(
+              opacity: (_dx / _threshold).clamp(0, 1),
+              child: const Icon(Icons.reply_rounded, color: IcexColors.mutedForeground),
+            ),
+          Transform.translate(offset: Offset(_dx, 0), child: widget.child),
+        ],
       ),
     );
   }

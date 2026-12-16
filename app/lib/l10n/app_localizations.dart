@@ -3757,6 +3757,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Escribe una dirección web válida'**
   String get contactInvalidWeb;
+
+  /// No description provided for @notifMentionComment.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} te mencionó en un comentario'**
+  String notifMentionComment(String name);
+
+  /// No description provided for @notifReply.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} también comentó en una publicación que comentaste'**
+  String notifReply(String name);
+
+  /// No description provided for @notifReplyMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más también comentaron en una publicación que comentaste'**
+  String notifReplyMany(String name, int others);
+
+  /// No description provided for @notifNetworkPost.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ha publicado: «{excerpt}»'**
+  String notifNetworkPost(String name, String excerpt);
+
+  /// No description provided for @notifNetworkPostPlain.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ha publicado algo nuevo'**
+  String notifNetworkPostPlain(String name);
+
+  /// No description provided for @notifClubPost.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ha publicado en {club}'**
+  String notifClubPost(String name, String club);
+
+  /// No description provided for @notifClubPostMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y {others} más han publicado en {club}'**
+  String notifClubPostMany(String name, int others, String club);
+
+  /// No description provided for @notifEventNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo evento en {club}: «{title}»'**
+  String notifEventNew(String club, String title);
+
+  /// No description provided for @notifEventReminder.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» es pronto: no te lo pierdas'**
+  String notifEventReminder(String title);
+
+  /// No description provided for @prefPushNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones de tu red y tus clubs'**
+  String get prefPushNetwork;
+
+  /// No description provided for @prefPushNetworkHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando alguien a quien sigues o un club tuyo publica algo'**
+  String get prefPushNetworkHelp;
+
+  /// No description provided for @pushTestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar notificaciones'**
+  String get pushTestTitle;
+
+  /// No description provided for @pushTestSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te mandamos un aviso a este móvil y te decimos qué ha pasado'**
+  String get pushTestSubtitle;
+
+  /// No description provided for @pushTestSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando un aviso de prueba…'**
+  String get pushTestSending;
+
+  /// No description provided for @pushTestOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso entregado. Debería aparecer en unos segundos (con la app cerrada o en segundo plano). Si no lo ves, revisa que las notificaciones de ICEX Atlas estén permitidas en los ajustes del móvil y que no esté en modo «No molestar».'**
+  String get pushTestOk;
+
+  /// No description provided for @pushTestNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta versión de la app no tiene configuradas las notificaciones push. Instala la última beta.'**
+  String get pushTestNotConfigured;
+
+  /// No description provided for @pushTestPermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Las notificaciones de ICEX Atlas están desactivadas en este móvil. Actívalas en los ajustes del sistema y vuelve a probar.'**
+  String get pushTestPermissionDenied;
+
+  /// No description provided for @pushTestNoToken.
+  ///
+  /// In es, this message translates to:
+  /// **'Este móvil no ha podido darse de alta para recibir avisos (sin conexión o sin servicios de Google). Vuelve a intentarlo en un momento.'**
+  String get pushTestNoToken;
+
+  /// No description provided for @pushTestRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Firebase ha rechazado el aviso: {error}'**
+  String pushTestRejected(String error);
+
+  /// No description provided for @pushTestMock.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor está en modo de pruebas y no manda avisos reales: falta configurar Firebase en el servidor.'**
+  String get pushTestMock;
+
+  /// No description provided for @pushTestNoDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no tiene registrado este móvil. Cierra sesión y vuelve a entrar, o vuelve a probar.'**
+  String get pushTestNoDevice;
+
+  /// No description provided for @pushTestTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor todavía no ha repartido el aviso ({pending} pendientes). Si pasa siempre, el repartidor de avisos no está funcionando.'**
+  String pushTestTimeout(int pending);
+
+  /// No description provided for @pushTestUnauthorized.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no consigue poner en marcha el repartidor de avisos (las claves de servicio no coinciden). Hay que volver a desplegar el backend.'**
+  String get pushTestUnauthorized;
+
+  /// No description provided for @chatReply.
+  ///
+  /// In es, this message translates to:
+  /// **'Responder'**
+  String get chatReply;
+
+  /// No description provided for @chatReplyingTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Respondiendo a {name}'**
+  String chatReplyingTo(String name);
+
+  /// No description provided for @chatReplyCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar respuesta'**
+  String get chatReplyCancel;
+
+  /// No description provided for @chatQuotedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje citado de {name}: {text}'**
+  String chatQuotedMessage(String name, String text);
+
+  /// No description provided for @chatYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get chatYou;
+
+  /// No description provided for @pushTestReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Funciona! El aviso de prueba ha llegado a este móvil. Con la app cerrada o en segundo plano lo verás en la barra de notificaciones.'**
+  String get pushTestReceived;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

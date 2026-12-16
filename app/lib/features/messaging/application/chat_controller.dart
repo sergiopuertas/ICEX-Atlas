@@ -245,7 +245,8 @@ class ChatController extends _$ChatController {
   }
 
   /// Envío: UUIDv7 → Drift «enviando» → api.send_message → «enviado».
-  Future<void> send(String text) async {
+  /// Envía [text]; con [replyTo], como respuesta a ese mensaje (se ve citado encima).
+  Future<void> send(String text, {Message? replyTo}) async {
     final s = state.value;
     final body = text.trim();
     if (s == null || body.isEmpty) return;
@@ -258,6 +259,7 @@ class ChatController extends _$ChatController {
       conversationId: s.conversationId,
       toUserId: s.isNew ? s.other.userId : null,
       categoria: s.isNew ? s.categoria : null,
+      replyTo: replyTo == null ? null : MessageQuote.of(replyTo),
     );
     if (!ref.mounted) return;
     ref.read(uiSoundsProvider).play(UiSound.send);

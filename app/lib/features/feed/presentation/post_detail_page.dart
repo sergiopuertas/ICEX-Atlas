@@ -11,13 +11,16 @@ import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/core/utils/time_ago.dart';
 import 'package:icex_atlas/features/feed/application/post_interactions.dart';
+import 'package:icex_atlas/features/feed/domain/mentions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
+import 'package:icex_atlas/features/feed/presentation/mention_field.dart';
 import 'package:icex_atlas/features/feed/presentation/news_page.dart';
 import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/mention_text.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'post_detail_page.g.dart';
@@ -70,7 +73,8 @@ class PostDetailPage extends ConsumerStatefulWidget {
 }
 
 class _PostDetailPageState extends ConsumerState<PostDetailPage> {
-  final _text = TextEditingController();
+  // Con menciones: «@» abre la lista de socios y clubs, como al publicar.
+  final _text = MentionTextController();
   final _focus = FocusNode();
   final _scroll = ScrollController();
   bool _sending = false;
@@ -100,9 +104,15 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
       _pendingId ??= ref.read(idGeneratorProvider).next();
       await ref
           .read(commentsControllerProvider(widget.postId).notifier)
-          .add(v, id: _pendingId!, post: ref.read(postDetailProvider(widget.postId)).value);
+          .add(
+            _text.encodedText(v),
+            id: _pendingId!,
+            post: ref.read(postDetailProvider(widget.postId)).value,
+          );
       _pendingId = null;
-      _text.clear();
+      _text
+        ..clear()
+        ..draft.clear();
       // Mostrar el comentario recién publicado.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) {
@@ -196,6 +206,8 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                 ),
               ),
             ),
+            if (_text.activeQuery case final q?)
+              MentionSuggestionsPanel(query: q.query, onPick: _text.insertMention),
             _CommentInput(controller: _text, focusNode: _focus, sending: _sending, onSend: _send),
           ],
         ),
@@ -334,7 +346,7 @@ class _CommentTile extends ConsumerWidget {
     if (!context.mounted) return;
     switch (v) {
       case 'copy':
-        await Clipboard.setData(ClipboardData(text: c.texto));
+        await Clipboard.setData(ClipboardData(text: plainText(c.texto)));
         if (context.mounted) showSnack(context, l.copied);
       case 'report':
         await showReportSheet(context, ref, ReportTarget.comentario, c.id);
@@ -400,7 +412,7 @@ class _CommentTile extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(c.texto, style: t.bodyMedium),
+                  MentionText(c.texto, style: t.bodyMedium),
                 ],
               ),
             ),

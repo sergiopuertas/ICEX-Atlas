@@ -52,8 +52,9 @@ Deno.test('dispatch: push de mensaje a todos los destinatarios, también conecta
 });
 
 Deno.test('dispatch: notificaciones respetan preferencias y expanden novedades', async () => {
+  let reads = 0;   // como la cola real: lo leído y confirmado ya no vuelve
   const { db, calls } = fakeDb({
-    svc_queue_read: (a) => a.p_queue === 'push' ? [
+    svc_queue_read: (a) => a.p_queue === 'push' && reads++ === 0 ? [
       { msg_id: 7, read_ct: 1, message: { broadcast: 'novedad', post_id: 'p9', titulo: 'Reunión' } },
       { msg_id: 8, read_ct: 1, message: { user_id: 'bea', tipo: 'recomendacion', actor_id: 'ana', payload: { post_id: 'p1' } } },
       { msg_id: 9, read_ct: 1, message: { user_id: 'carla', tipo: 'recomendacion', actor_id: 'ana', payload: { post_id: 'p1' } } },

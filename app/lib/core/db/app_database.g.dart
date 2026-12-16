@@ -60,6 +60,17 @@ class $OutboxMessagesTable extends OutboxMessages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _respuestaMeta = const VerificationMeta(
+    'respuesta',
+  );
+  @override
+  late final GeneratedColumn<String> respuesta = GeneratedColumn<String>(
+    'respuesta',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -100,6 +111,7 @@ class $OutboxMessagesTable extends OutboxMessages
     toUserId,
     cuerpo,
     categoria,
+    respuesta,
     status,
     attempts,
     createdAt,
@@ -148,6 +160,12 @@ class $OutboxMessagesTable extends OutboxMessages
       context.handle(
         _categoriaMeta,
         categoria.isAcceptableOrUnknown(data['categoria']!, _categoriaMeta),
+      );
+    }
+    if (data.containsKey('respuesta')) {
+      context.handle(
+        _respuestaMeta,
+        respuesta.isAcceptableOrUnknown(data['respuesta']!, _respuestaMeta),
       );
     }
     if (data.containsKey('status')) {
@@ -199,6 +217,10 @@ class $OutboxMessagesTable extends OutboxMessages
         DriftSqlType.string,
         data['${effectivePrefix}categoria'],
       ),
+      respuesta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}respuesta'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -226,6 +248,9 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
   final String? toUserId;
   final String cuerpo;
   final String? categoria;
+
+  /// Mensaje al que responde (JSON de `MessageQuote`), desde la versión 2.
+  final String? respuesta;
   final String status;
   final int attempts;
   final DateTime createdAt;
@@ -235,6 +260,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     this.toUserId,
     required this.cuerpo,
     this.categoria,
+    this.respuesta,
     required this.status,
     required this.attempts,
     required this.createdAt,
@@ -252,6 +278,9 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     map['cuerpo'] = Variable<String>(cuerpo);
     if (!nullToAbsent || categoria != null) {
       map['categoria'] = Variable<String>(categoria);
+    }
+    if (!nullToAbsent || respuesta != null) {
+      map['respuesta'] = Variable<String>(respuesta);
     }
     map['status'] = Variable<String>(status);
     map['attempts'] = Variable<int>(attempts);
@@ -272,6 +301,9 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       categoria: categoria == null && nullToAbsent
           ? const Value.absent()
           : Value(categoria),
+      respuesta: respuesta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(respuesta),
       status: Value(status),
       attempts: Value(attempts),
       createdAt: Value(createdAt),
@@ -289,6 +321,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       toUserId: serializer.fromJson<String?>(json['toUserId']),
       cuerpo: serializer.fromJson<String>(json['cuerpo']),
       categoria: serializer.fromJson<String?>(json['categoria']),
+      respuesta: serializer.fromJson<String?>(json['respuesta']),
       status: serializer.fromJson<String>(json['status']),
       attempts: serializer.fromJson<int>(json['attempts']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -303,6 +336,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       'toUserId': serializer.toJson<String?>(toUserId),
       'cuerpo': serializer.toJson<String>(cuerpo),
       'categoria': serializer.toJson<String?>(categoria),
+      'respuesta': serializer.toJson<String?>(respuesta),
       'status': serializer.toJson<String>(status),
       'attempts': serializer.toJson<int>(attempts),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -315,6 +349,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     Value<String?> toUserId = const Value.absent(),
     String? cuerpo,
     Value<String?> categoria = const Value.absent(),
+    Value<String?> respuesta = const Value.absent(),
     String? status,
     int? attempts,
     DateTime? createdAt,
@@ -326,6 +361,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     toUserId: toUserId.present ? toUserId.value : this.toUserId,
     cuerpo: cuerpo ?? this.cuerpo,
     categoria: categoria.present ? categoria.value : this.categoria,
+    respuesta: respuesta.present ? respuesta.value : this.respuesta,
     status: status ?? this.status,
     attempts: attempts ?? this.attempts,
     createdAt: createdAt ?? this.createdAt,
@@ -339,6 +375,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       toUserId: data.toUserId.present ? data.toUserId.value : this.toUserId,
       cuerpo: data.cuerpo.present ? data.cuerpo.value : this.cuerpo,
       categoria: data.categoria.present ? data.categoria.value : this.categoria,
+      respuesta: data.respuesta.present ? data.respuesta.value : this.respuesta,
       status: data.status.present ? data.status.value : this.status,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -353,6 +390,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           ..write('toUserId: $toUserId, ')
           ..write('cuerpo: $cuerpo, ')
           ..write('categoria: $categoria, ')
+          ..write('respuesta: $respuesta, ')
           ..write('status: $status, ')
           ..write('attempts: $attempts, ')
           ..write('createdAt: $createdAt')
@@ -367,6 +405,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     toUserId,
     cuerpo,
     categoria,
+    respuesta,
     status,
     attempts,
     createdAt,
@@ -380,6 +419,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           other.toUserId == this.toUserId &&
           other.cuerpo == this.cuerpo &&
           other.categoria == this.categoria &&
+          other.respuesta == this.respuesta &&
           other.status == this.status &&
           other.attempts == this.attempts &&
           other.createdAt == this.createdAt);
@@ -391,6 +431,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
   final Value<String?> toUserId;
   final Value<String> cuerpo;
   final Value<String?> categoria;
+  final Value<String?> respuesta;
   final Value<String> status;
   final Value<int> attempts;
   final Value<DateTime> createdAt;
@@ -401,6 +442,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
     this.toUserId = const Value.absent(),
     this.cuerpo = const Value.absent(),
     this.categoria = const Value.absent(),
+    this.respuesta = const Value.absent(),
     this.status = const Value.absent(),
     this.attempts = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -412,6 +454,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
     this.toUserId = const Value.absent(),
     required String cuerpo,
     this.categoria = const Value.absent(),
+    this.respuesta = const Value.absent(),
     this.status = const Value.absent(),
     this.attempts = const Value.absent(),
     required DateTime createdAt,
@@ -425,6 +468,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
     Expression<String>? toUserId,
     Expression<String>? cuerpo,
     Expression<String>? categoria,
+    Expression<String>? respuesta,
     Expression<String>? status,
     Expression<int>? attempts,
     Expression<DateTime>? createdAt,
@@ -436,6 +480,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
       if (toUserId != null) 'to_user_id': toUserId,
       if (cuerpo != null) 'cuerpo': cuerpo,
       if (categoria != null) 'categoria': categoria,
+      if (respuesta != null) 'respuesta': respuesta,
       if (status != null) 'status': status,
       if (attempts != null) 'attempts': attempts,
       if (createdAt != null) 'created_at': createdAt,
@@ -449,6 +494,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
     Value<String?>? toUserId,
     Value<String>? cuerpo,
     Value<String?>? categoria,
+    Value<String?>? respuesta,
     Value<String>? status,
     Value<int>? attempts,
     Value<DateTime>? createdAt,
@@ -460,6 +506,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
       toUserId: toUserId ?? this.toUserId,
       cuerpo: cuerpo ?? this.cuerpo,
       categoria: categoria ?? this.categoria,
+      respuesta: respuesta ?? this.respuesta,
       status: status ?? this.status,
       attempts: attempts ?? this.attempts,
       createdAt: createdAt ?? this.createdAt,
@@ -485,6 +532,9 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
     if (categoria.present) {
       map['categoria'] = Variable<String>(categoria.value);
     }
+    if (respuesta.present) {
+      map['respuesta'] = Variable<String>(respuesta.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -508,6 +558,7 @@ class OutboxMessagesCompanion extends UpdateCompanion<OutboxRow> {
           ..write('toUserId: $toUserId, ')
           ..write('cuerpo: $cuerpo, ')
           ..write('categoria: $categoria, ')
+          ..write('respuesta: $respuesta, ')
           ..write('status: $status, ')
           ..write('attempts: $attempts, ')
           ..write('createdAt: $createdAt, ')
@@ -574,6 +625,17 @@ class $CachedMessagesTable extends CachedMessages
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _respuestaMeta = const VerificationMeta(
+    'respuesta',
+  );
+  @override
+  late final GeneratedColumn<String> respuesta = GeneratedColumn<String>(
+    'respuesta',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -581,6 +643,7 @@ class $CachedMessagesTable extends CachedMessages
     remitenteId,
     cuerpo,
     createdAt,
+    respuesta,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -637,6 +700,12 @@ class $CachedMessagesTable extends CachedMessages
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('respuesta')) {
+      context.handle(
+        _respuestaMeta,
+        respuesta.isAcceptableOrUnknown(data['respuesta']!, _respuestaMeta),
+      );
+    }
     return context;
   }
 
@@ -666,6 +735,10 @@ class $CachedMessagesTable extends CachedMessages
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      respuesta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}respuesta'],
+      ),
     );
   }
 
@@ -682,12 +755,16 @@ class CachedMessageRow extends DataClass
   final String remitenteId;
   final String cuerpo;
   final DateTime createdAt;
+
+  /// Mensaje al que responde (JSON de `MessageQuote`), desde la versión 2.
+  final String? respuesta;
   const CachedMessageRow({
     required this.id,
     required this.conversationId,
     required this.remitenteId,
     required this.cuerpo,
     required this.createdAt,
+    this.respuesta,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -697,6 +774,9 @@ class CachedMessageRow extends DataClass
     map['remitente_id'] = Variable<String>(remitenteId);
     map['cuerpo'] = Variable<String>(cuerpo);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || respuesta != null) {
+      map['respuesta'] = Variable<String>(respuesta);
+    }
     return map;
   }
 
@@ -707,6 +787,9 @@ class CachedMessageRow extends DataClass
       remitenteId: Value(remitenteId),
       cuerpo: Value(cuerpo),
       createdAt: Value(createdAt),
+      respuesta: respuesta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(respuesta),
     );
   }
 
@@ -721,6 +804,7 @@ class CachedMessageRow extends DataClass
       remitenteId: serializer.fromJson<String>(json['remitenteId']),
       cuerpo: serializer.fromJson<String>(json['cuerpo']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      respuesta: serializer.fromJson<String?>(json['respuesta']),
     );
   }
   @override
@@ -732,6 +816,7 @@ class CachedMessageRow extends DataClass
       'remitenteId': serializer.toJson<String>(remitenteId),
       'cuerpo': serializer.toJson<String>(cuerpo),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'respuesta': serializer.toJson<String?>(respuesta),
     };
   }
 
@@ -741,12 +826,14 @@ class CachedMessageRow extends DataClass
     String? remitenteId,
     String? cuerpo,
     DateTime? createdAt,
+    Value<String?> respuesta = const Value.absent(),
   }) => CachedMessageRow(
     id: id ?? this.id,
     conversationId: conversationId ?? this.conversationId,
     remitenteId: remitenteId ?? this.remitenteId,
     cuerpo: cuerpo ?? this.cuerpo,
     createdAt: createdAt ?? this.createdAt,
+    respuesta: respuesta.present ? respuesta.value : this.respuesta,
   );
   CachedMessageRow copyWithCompanion(CachedMessagesCompanion data) {
     return CachedMessageRow(
@@ -759,6 +846,7 @@ class CachedMessageRow extends DataClass
           : this.remitenteId,
       cuerpo: data.cuerpo.present ? data.cuerpo.value : this.cuerpo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      respuesta: data.respuesta.present ? data.respuesta.value : this.respuesta,
     );
   }
 
@@ -769,14 +857,21 @@ class CachedMessageRow extends DataClass
           ..write('conversationId: $conversationId, ')
           ..write('remitenteId: $remitenteId, ')
           ..write('cuerpo: $cuerpo, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('respuesta: $respuesta')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, conversationId, remitenteId, cuerpo, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    conversationId,
+    remitenteId,
+    cuerpo,
+    createdAt,
+    respuesta,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -785,7 +880,8 @@ class CachedMessageRow extends DataClass
           other.conversationId == this.conversationId &&
           other.remitenteId == this.remitenteId &&
           other.cuerpo == this.cuerpo &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.respuesta == this.respuesta);
 }
 
 class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
@@ -794,6 +890,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
   final Value<String> remitenteId;
   final Value<String> cuerpo;
   final Value<DateTime> createdAt;
+  final Value<String?> respuesta;
   final Value<int> rowid;
   const CachedMessagesCompanion({
     this.id = const Value.absent(),
@@ -801,6 +898,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
     this.remitenteId = const Value.absent(),
     this.cuerpo = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.respuesta = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CachedMessagesCompanion.insert({
@@ -809,6 +907,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
     required String remitenteId,
     required String cuerpo,
     required DateTime createdAt,
+    this.respuesta = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        conversationId = Value(conversationId),
@@ -821,6 +920,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
     Expression<String>? remitenteId,
     Expression<String>? cuerpo,
     Expression<DateTime>? createdAt,
+    Expression<String>? respuesta,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -829,6 +929,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
       if (remitenteId != null) 'remitente_id': remitenteId,
       if (cuerpo != null) 'cuerpo': cuerpo,
       if (createdAt != null) 'created_at': createdAt,
+      if (respuesta != null) 'respuesta': respuesta,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -839,6 +940,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
     Value<String>? remitenteId,
     Value<String>? cuerpo,
     Value<DateTime>? createdAt,
+    Value<String?>? respuesta,
     Value<int>? rowid,
   }) {
     return CachedMessagesCompanion(
@@ -847,6 +949,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
       remitenteId: remitenteId ?? this.remitenteId,
       cuerpo: cuerpo ?? this.cuerpo,
       createdAt: createdAt ?? this.createdAt,
+      respuesta: respuesta ?? this.respuesta,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -869,6 +972,9 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (respuesta.present) {
+      map['respuesta'] = Variable<String>(respuesta.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -883,6 +989,7 @@ class CachedMessagesCompanion extends UpdateCompanion<CachedMessageRow> {
           ..write('remitenteId: $remitenteId, ')
           ..write('cuerpo: $cuerpo, ')
           ..write('createdAt: $createdAt, ')
+          ..write('respuesta: $respuesta, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1180,6 +1287,7 @@ typedef $$OutboxMessagesTableCreateCompanionBuilder =
       Value<String?> toUserId,
       required String cuerpo,
       Value<String?> categoria,
+      Value<String?> respuesta,
       Value<String> status,
       Value<int> attempts,
       required DateTime createdAt,
@@ -1192,6 +1300,7 @@ typedef $$OutboxMessagesTableUpdateCompanionBuilder =
       Value<String?> toUserId,
       Value<String> cuerpo,
       Value<String?> categoria,
+      Value<String?> respuesta,
       Value<String> status,
       Value<int> attempts,
       Value<DateTime> createdAt,
@@ -1229,6 +1338,11 @@ class $$OutboxMessagesTableFilterComposer
 
   ColumnFilters<String> get categoria => $composableBuilder(
     column: $table.categoria,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get respuesta => $composableBuilder(
+    column: $table.respuesta,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1282,6 +1396,11 @@ class $$OutboxMessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get respuesta => $composableBuilder(
+    column: $table.respuesta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -1323,6 +1442,9 @@ class $$OutboxMessagesTableAnnotationComposer
 
   GeneratedColumn<String> get categoria =>
       $composableBuilder(column: $table.categoria, builder: (column) => column);
+
+  GeneratedColumn<String> get respuesta =>
+      $composableBuilder(column: $table.respuesta, builder: (column) => column);
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -1372,6 +1494,7 @@ class $$OutboxMessagesTableTableManager
                 Value<String?> toUserId = const Value.absent(),
                 Value<String> cuerpo = const Value.absent(),
                 Value<String?> categoria = const Value.absent(),
+                Value<String?> respuesta = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -1382,6 +1505,7 @@ class $$OutboxMessagesTableTableManager
                 toUserId: toUserId,
                 cuerpo: cuerpo,
                 categoria: categoria,
+                respuesta: respuesta,
                 status: status,
                 attempts: attempts,
                 createdAt: createdAt,
@@ -1394,6 +1518,7 @@ class $$OutboxMessagesTableTableManager
                 Value<String?> toUserId = const Value.absent(),
                 required String cuerpo,
                 Value<String?> categoria = const Value.absent(),
+                Value<String?> respuesta = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
                 required DateTime createdAt,
@@ -1404,6 +1529,7 @@ class $$OutboxMessagesTableTableManager
                 toUserId: toUserId,
                 cuerpo: cuerpo,
                 categoria: categoria,
+                respuesta: respuesta,
                 status: status,
                 attempts: attempts,
                 createdAt: createdAt,
@@ -1450,6 +1576,7 @@ typedef $$CachedMessagesTableCreateCompanionBuilder =
       required String remitenteId,
       required String cuerpo,
       required DateTime createdAt,
+      Value<String?> respuesta,
       Value<int> rowid,
     });
 typedef $$CachedMessagesTableUpdateCompanionBuilder =
@@ -1459,6 +1586,7 @@ typedef $$CachedMessagesTableUpdateCompanionBuilder =
       Value<String> remitenteId,
       Value<String> cuerpo,
       Value<DateTime> createdAt,
+      Value<String?> respuesta,
       Value<int> rowid,
     });
 
@@ -1493,6 +1621,11 @@ class $$CachedMessagesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get respuesta => $composableBuilder(
+    column: $table.respuesta,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1530,6 +1663,11 @@ class $$CachedMessagesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get respuesta => $composableBuilder(
+    column: $table.respuesta,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CachedMessagesTableAnnotationComposer
@@ -1559,6 +1697,9 @@ class $$CachedMessagesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get respuesta =>
+      $composableBuilder(column: $table.respuesta, builder: (column) => column);
 }
 
 class $$CachedMessagesTableTableManager
@@ -1603,6 +1744,7 @@ class $$CachedMessagesTableTableManager
                 Value<String> remitenteId = const Value.absent(),
                 Value<String> cuerpo = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> respuesta = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedMessagesCompanion(
                 id: id,
@@ -1610,6 +1752,7 @@ class $$CachedMessagesTableTableManager
                 remitenteId: remitenteId,
                 cuerpo: cuerpo,
                 createdAt: createdAt,
+                respuesta: respuesta,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1619,6 +1762,7 @@ class $$CachedMessagesTableTableManager
                 required String remitenteId,
                 required String cuerpo,
                 required DateTime createdAt,
+                Value<String?> respuesta = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedMessagesCompanion.insert(
                 id: id,
@@ -1626,6 +1770,7 @@ class $$CachedMessagesTableTableManager
                 remitenteId: remitenteId,
                 cuerpo: cuerpo,
                 createdAt: createdAt,
+                respuesta: respuesta,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

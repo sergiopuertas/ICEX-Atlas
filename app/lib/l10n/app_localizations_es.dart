@@ -2190,4 +2190,125 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contactInvalidWeb => 'Escribe una dirección web válida';
+
+  @override
+  String notifMentionComment(String name) {
+    return '$name te mencionó en un comentario';
+  }
+
+  @override
+  String notifReply(String name) {
+    return '$name también comentó en una publicación que comentaste';
+  }
+
+  @override
+  String notifReplyMany(String name, int others) {
+    return '$name y $others más también comentaron en una publicación que comentaste';
+  }
+
+  @override
+  String notifNetworkPost(String name, String excerpt) {
+    return '$name ha publicado: «$excerpt»';
+  }
+
+  @override
+  String notifNetworkPostPlain(String name) {
+    return '$name ha publicado algo nuevo';
+  }
+
+  @override
+  String notifClubPost(String name, String club) {
+    return '$name ha publicado en $club';
+  }
+
+  @override
+  String notifClubPostMany(String name, int others, String club) {
+    return '$name y $others más han publicado en $club';
+  }
+
+  @override
+  String notifEventNew(String club, String title) {
+    return 'Nuevo evento en $club: «$title»';
+  }
+
+  @override
+  String notifEventReminder(String title) {
+    return '«$title» es pronto: no te lo pierdas';
+  }
+
+  @override
+  String get prefPushNetwork => 'Publicaciones de tu red y tus clubs';
+
+  @override
+  String get prefPushNetworkHelp => 'Cuando alguien a quien sigues o un club tuyo publica algo';
+
+  @override
+  String get pushTestTitle => 'Probar notificaciones';
+
+  @override
+  String get pushTestSubtitle => 'Te mandamos un aviso a este móvil y te decimos qué ha pasado';
+
+  @override
+  String get pushTestSending => 'Enviando un aviso de prueba…';
+
+  @override
+  String get pushTestOk =>
+      'Aviso entregado. Debería aparecer en unos segundos (con la app cerrada o en segundo plano). Si no lo ves, revisa que las notificaciones de ICEX Atlas estén permitidas en los ajustes del móvil y que no esté en modo «No molestar».';
+
+  @override
+  String get pushTestNotConfigured =>
+      'Esta versión de la app no tiene configuradas las notificaciones push. Instala la última beta.';
+
+  @override
+  String get pushTestPermissionDenied =>
+      'Las notificaciones de ICEX Atlas están desactivadas en este móvil. Actívalas en los ajustes del sistema y vuelve a probar.';
+
+  @override
+  String get pushTestNoToken =>
+      'Este móvil no ha podido darse de alta para recibir avisos (sin conexión o sin servicios de Google). Vuelve a intentarlo en un momento.';
+
+  @override
+  String pushTestRejected(String error) {
+    return 'Firebase ha rechazado el aviso: $error';
+  }
+
+  @override
+  String get pushTestMock =>
+      'El servidor está en modo de pruebas y no manda avisos reales: falta configurar Firebase en el servidor.';
+
+  @override
+  String get pushTestNoDevice =>
+      'El servidor no tiene registrado este móvil. Cierra sesión y vuelve a entrar, o vuelve a probar.';
+
+  @override
+  String pushTestTimeout(int pending) {
+    return 'El servidor todavía no ha repartido el aviso ($pending pendientes). Si pasa siempre, el repartidor de avisos no está funcionando.';
+  }
+
+  @override
+  String get pushTestUnauthorized =>
+      'El servidor no consigue poner en marcha el repartidor de avisos (las claves de servicio no coinciden). Hay que volver a desplegar el backend.';
+
+  @override
+  String get chatReply => 'Responder';
+
+  @override
+  String chatReplyingTo(String name) {
+    return 'Respondiendo a $name';
+  }
+
+  @override
+  String get chatReplyCancel => 'Cancelar respuesta';
+
+  @override
+  String chatQuotedMessage(String name, String text) {
+    return 'Mensaje citado de $name: $text';
+  }
+
+  @override
+  String get chatYou => 'Tú';
+
+  @override
+  String get pushTestReceived =>
+      '¡Funciona! El aviso de prueba ha llegado a este móvil. Con la app cerrada o en segundo plano lo verás en la barra de notificaciones.';
 }

@@ -103,8 +103,25 @@ String notificationText(AppLocalizations l, AppNotification n) {
           ? l.notifClubRequestMany(name, others, n.payload['nombre'] as String? ?? '')
           : l.notifClubRequest(name, n.payload['nombre'] as String? ?? ''),
     NotificationTipo.clubAceptado => l.notifClubAccepted(n.payload['nombre'] as String? ?? ''),
+    NotificationTipo.mencion when n.payload['en'] == 'comentario' => l.notifMentionComment(name),
     NotificationTipo.mencion =>
       others > 0 ? l.notifMentionMany(name, others) : l.notifMention(name),
+    NotificationTipo.respuesta => others > 0 ? l.notifReplyMany(name, others) : l.notifReply(name),
+    NotificationTipo.publicacionRed => switch ((n.payload['extracto'] as String? ?? '').trim()) {
+      '' => l.notifNetworkPostPlain(name),
+      final e => l.notifNetworkPost(name, e.length > 90 ? '${e.substring(0, 89)}…' : e),
+    },
+    NotificationTipo.clubPublicacion =>
+      others > 0
+          ? l.notifClubPostMany(name, others, n.payload['nombre'] as String? ?? '')
+          : l.notifClubPost(name, n.payload['nombre'] as String? ?? ''),
+    NotificationTipo.evento => l.notifEventNew(
+      n.payload['nombre'] as String? ?? '',
+      n.payload['titulo'] as String? ?? '',
+    ),
+    NotificationTipo.eventoRecordatorio => l.notifEventReminder(
+      n.payload['titulo'] as String? ?? '',
+    ),
     _ => l.notifGeneric,
   };
 }
@@ -131,6 +148,10 @@ IconData _typeIcon(NotificationTipo t) => switch (t) {
   NotificationTipo.clubSolicitud => Icons.person_add_alt_1_rounded,
   NotificationTipo.clubAceptado => Icons.verified_rounded,
   NotificationTipo.mencion => Icons.alternate_email_rounded,
+  NotificationTipo.respuesta => Icons.forum_rounded,
+  NotificationTipo.publicacionRed => Icons.dynamic_feed_rounded,
+  NotificationTipo.clubPublicacion => Icons.groups_2_rounded,
+  NotificationTipo.eventoRecordatorio => Icons.alarm_rounded,
 };
 
 class NotificationsPage extends ConsumerWidget {
