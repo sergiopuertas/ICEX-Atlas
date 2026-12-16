@@ -118,6 +118,7 @@ class ConnectedPostCard extends ConsumerWidget {
     required bool isOwn,
   }) async {
     final l = AppLocalizations.of(context);
+    final shareOutside = ref.read(shareLinksProvider).enabled;
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -139,16 +140,20 @@ class ConnectedPostCard extends ConsumerWidget {
               subtitle: p.guardado ? null : Text(l.savePostHint),
               onTap: () => Navigator.pop(c, 'save'),
             ),
-            ListTile(
-              leading: const Icon(Icons.ios_share),
-              title: Text(l.shareExternal),
-              onTap: () => Navigator.pop(c, 'external'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.link_rounded),
-              title: Text(l.copyLink),
-              onTap: () => Navigator.pop(c, 'link'),
-            ),
+            // Compartir fuera de la app: oculto mientras el dominio de los enlaces no funcione
+            // (AppEnv.externalShare). El código se mantiene para volver a encenderlo.
+            if (shareOutside) ...[
+              ListTile(
+                leading: const Icon(Icons.ios_share),
+                title: Text(l.shareExternal),
+                onTap: () => Navigator.pop(c, 'external'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.link_rounded),
+                title: Text(l.copyLink),
+                onTap: () => Navigator.pop(c, 'link'),
+              ),
+            ],
             if (isOwn)
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: IcexColors.destructive),
@@ -250,35 +255,39 @@ String shareTitleFor(AppLocalizations l, Post post) => switch (post.tipo) {
 /// Compartir: en la red (abre el compositor con la publicación citada) o fuera de la app.
 Future<void> showShareSheet(BuildContext context, WidgetRef ref, Post post) async {
   final l = AppLocalizations.of(context);
-  final choice = await showModalBottomSheet<String>(
-    context: context,
-    showDragHandle: true,
-    useRootNavigator: true,
-    builder: (c) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.repeat_rounded),
-            title: Text(l.shareInNetwork),
-            subtitle: Text(l.shareInNetworkHint),
-            onTap: () => Navigator.pop(c, 'red'),
+  // Sin compartir fuera (AppEnv.externalShare) solo queda «en la red»: se va directo al
+  // compositor en vez de abrir una hoja con una sola opción.
+  final choice = !ref.read(shareLinksProvider).enabled
+      ? 'red'
+      : await showModalBottomSheet<String>(
+          context: context,
+          showDragHandle: true,
+          useRootNavigator: true,
+          builder: (c) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.repeat_rounded),
+                  title: Text(l.shareInNetwork),
+                  subtitle: Text(l.shareInNetworkHint),
+                  onTap: () => Navigator.pop(c, 'red'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.ios_share),
+                  title: Text(l.shareExternal),
+                  subtitle: Text(l.shareExternalHint),
+                  onTap: () => Navigator.pop(c, 'fuera'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.link_rounded),
+                  title: Text(l.copyLink),
+                  onTap: () => Navigator.pop(c, 'copiar'),
+                ),
+              ],
+            ),
           ),
-          ListTile(
-            leading: const Icon(Icons.ios_share),
-            title: Text(l.shareExternal),
-            subtitle: Text(l.shareExternalHint),
-            onTap: () => Navigator.pop(c, 'fuera'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.link_rounded),
-            title: Text(l.copyLink),
-            onTap: () => Navigator.pop(c, 'copiar'),
-          ),
-        ],
-      ),
-    ),
-  );
+        );
   if (!context.mounted) return;
   if (choice == 'red') {
     // Se comparte siempre el original (no una cadena de compartidos).

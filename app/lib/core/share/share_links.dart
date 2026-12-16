@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:icex_atlas/core/config/app_env.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 
@@ -6,11 +7,16 @@ import 'package:icex_atlas/core/router/app_router.dart';
 ///   publicación, evento u oferta → `/p/<id>` · club → `/c/<id>` · perfil → `/u/<slug>`
 /// Con la app instalada el enlace la abre en la pantalla que toca ([internalRoute]).
 class ShareLinks {
-  const ShareLinks(this.baseUrl);
+  const ShareLinks(this.baseUrl, {this.externalShare = true});
 
   final String baseUrl;
 
-  bool get enabled => baseUrl.isNotEmpty;
+  /// Interruptor general ([AppEnv.externalShare]); con él apagado no se ofrece compartir fuera.
+  final bool externalShare;
+
+  /// Hay enlaces públicos que ofrecer. Los enlaces entrantes ([internalRoute]) se siguen
+  /// abriendo aunque esté apagado, por si alguien tiene uno de antes.
+  bool get enabled => externalShare && baseUrl.isNotEmpty;
 
   String _base() => baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
 
@@ -47,6 +53,7 @@ String? sharePathToRoute(String path) {
   };
 }
 
-final shareLinksProvider = Provider<ShareLinks>(
-  (ref) => ShareLinks(ref.watch(appEnvProvider).shareBaseUrl),
-);
+final shareLinksProvider = Provider<ShareLinks>((ref) {
+  final env = ref.watch(appEnvProvider);
+  return ShareLinks(env.shareBaseUrl, externalShare: env.externalShare);
+});

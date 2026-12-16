@@ -16,7 +16,6 @@ import 'package:icex_atlas/features/notifications/application/in_app_alerts.dart
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/settings/data/account_repository.dart';
-import 'package:icex_atlas/features/settings/presentation/push_test.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
@@ -219,8 +218,6 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
           ? (loaded.hasError ? ErrorView(error: loaded.error!) : const LoadingView())
           : ListView(
               children: [
-                const PushTestTile(),
-                const Divider(),
                 ListTile(
                   title: Text(l.prefPushSection, style: Theme.of(context).textTheme.titleSmall),
                 ),

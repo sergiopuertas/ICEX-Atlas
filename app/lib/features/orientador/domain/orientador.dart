@@ -86,6 +86,39 @@ class OrientadorResult {
   final int? restantes;
 }
 
+/// Un turno del chat con el Orientador.
+class OrientadorChatMessage {
+  const OrientadorChatMessage.user(this.texto)
+    : fromUser = true,
+      alumni = const [],
+      aviso = null,
+      restantes = null;
+
+  const OrientadorChatMessage.reply(
+    this.texto, {
+    this.alumni = const [],
+    this.aviso,
+    this.restantes,
+  }) : fromUser = false;
+
+  factory OrientadorChatMessage.fromJson(Map<String, dynamic> j) => OrientadorChatMessage.reply(
+    j['respuesta'] as String? ?? '',
+    alumni: (j['alumni'] as List? ?? const [])
+        .map((e) => SuggestedAlumni.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList(),
+    aviso: j['aviso'] as String?,
+    restantes: (j['restantes'] as num?)?.toInt(),
+  );
+
+  final bool fromUser;
+  final String texto;
+  final List<SuggestedAlumni> alumni;
+  final String? aviso;
+  final int? restantes;
+
+  Map<String, dynamic> toJson() => {'rol': fromUser ? 'usuario' : 'orientador', 'texto': texto};
+}
+
 /// Catálogos del mockup.
 abstract final class OrientadorCatalog {
   static const paises = [

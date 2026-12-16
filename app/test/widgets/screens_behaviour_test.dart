@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/config/app_env.dart';
+import 'package:icex_atlas/core/errors/failure.dart';
 import 'package:icex_atlas/features/auth/domain/dev_accounts.dart';
 import 'package:icex_atlas/features/auth/presentation/login_page.dart';
 import 'package:icex_atlas/features/feed/presentation/home_page.dart';
@@ -85,6 +86,55 @@ void main() {
       expect(body['consulta'], '');
       expect(body['fase'], 'activo', reason: 'la fase de Ana');
       expect(find.text('Paso uno'), findsOneWidget);
+    });
+
+    testWidgets('el chat envía la conversación y muestra la respuesta con alumni', (t) async {
+      final api = fullDemoApi()
+        ..responders['orientador'] = (_) => {
+          'respuesta': 'Prepara ejemplos con el método STAR.',
+          'alumni': [
+            {
+              'user_id': 'u-luis',
+              'slug': 'luis-martin',
+              'nombre': 'Luis Martín',
+              'motivo': 'Mismo sector',
+            },
+          ],
+          'aviso': 'Respuesta orientativa generada con IA.',
+          'restantes': 3,
+        };
+      await pumpApp(t, appHarness(api), location: '/orientador');
+      await t.tap(find.byKey(const Key('orientador-chat')));
+      await settleData(t);
+      expect(find.text('Pregunta al orientador'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('orientador-chat-input')), '¿Cómo preparo Fase II?');
+      await t.pump();
+      await t.tap(find.byKey(const Key('orientador-chat-send')));
+      await settleData(t);
+      final body = api.last('orientador').params['body'] as Map;
+      expect(body['modo'], 'chat');
+      expect(body['fase'], 'activo', reason: 'el contexto del perfil acompaña al chat');
+      expect((body['mensajes'] as List).single, {
+        'rol': 'usuario',
+        'texto': '¿Cómo preparo Fase II?',
+      });
+      expect(find.text('Prepara ejemplos con el método STAR.'), findsOneWidget);
+      expect(find.text('Luis Martín'), findsOneWidget);
+      expect(find.text('Te quedan 3 consultas hoy'), findsOneWidget);
+    });
+
+    testWidgets('el chat avisa del límite diario sin perder la pregunta', (t) async {
+      final api = fullDemoApi()
+        ..responders['orientador'] = failWith(const RateLimitedFailure('límite'));
+      await pumpApp(t, appHarness(api), location: '/orientador/chat');
+      await t.tap(find.text('¿Cómo preparo la entrevista de Fase II?'));
+      await settleData(t);
+      expect(find.byKey(const Key('orientador-chat-error')), findsOneWidget);
+      expect(
+        find.text('Has alcanzado el límite de consultas de hoy. Vuelve mañana.'),
+        findsOneWidget,
+      );
+      expect(find.text('¿Cómo preparo la entrevista de Fase II?'), findsOneWidget);
     });
   });
 

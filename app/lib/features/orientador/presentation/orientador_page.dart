@@ -228,6 +228,22 @@ class _OrientadorPageState extends ConsumerState<OrientadorPage> {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: IcexCard(
+            accentLeft: true,
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              key: const Key('orientador-chat'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              leading: const Icon(Icons.forum_outlined, color: IcexColors.primary),
+              title: Text(l.orientadorChatCta, style: t.titleSmall),
+              subtitle: Text(l.orientadorChatCtaSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(context.push(Routes.orientadorChat)),
+            ),
+          ),
+        ),
         if (s.error != null)
           Padding(
             padding: const EdgeInsets.all(16),

@@ -23,6 +23,7 @@ import 'package:icex_atlas/features/map/presentation/map_page.dart';
 import 'package:icex_atlas/features/messaging/presentation/chat_page.dart';
 import 'package:icex_atlas/features/messaging/presentation/conversations_page.dart';
 import 'package:icex_atlas/features/notifications/presentation/notifications_page.dart';
+import 'package:icex_atlas/features/orientador/presentation/orientador_chat_page.dart';
 import 'package:icex_atlas/features/orientador/presentation/orientador_page.dart';
 import 'package:icex_atlas/features/profiles/presentation/edit_profile_page.dart';
 import 'package:icex_atlas/features/profiles/presentation/follows_page.dart';
@@ -49,6 +50,7 @@ abstract final class Routes {
   static const map = '/mapa';
   static const messages = '/mensajes';
   static const orientador = '/orientador';
+  static const orientadorChat = '/orientador/chat';
   static const news = '/novedades';
   static const notifications = '/notificaciones';
   static const settings = '/ajustes';
@@ -153,6 +155,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: Routes.orientador, builder: (_, _) => const OrientadorPage())],
           ),
         ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: Routes.orientadorChat,
+        builder: (_, _) => const OrientadorChatPage(),
       ),
       GoRoute(
         parentNavigatorKey: _rootKey,

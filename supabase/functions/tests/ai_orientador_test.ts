@@ -1,6 +1,6 @@
 import { deepStrictEqual, ok, rejects, strictEqual, throws } from 'node:assert/strict';
 import { EMBEDDING_DIM, MockEmbeddings, MockLlm, parseDraft, toPgVector } from '../_shared/ai.ts';
-import { motivo, orientar, validate } from '../orientador/index.ts';
+import { conversar, motivo, orientar, validate, validateChat } from '../orientador/index.ts';
 import { fakeDb } from './fake_db.ts';
 
 const cos = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
@@ -67,7 +67,7 @@ Deno.test('orientar: si el LLM falla, responde con el mock (degradación control
     orientador_context: () => ({ perfiles: [], publicaciones: [] }),
     orientador_complete: () => null,
   });
-  const broken = { name: 'roto', draft: () => Promise.reject(new Error('timeout')) };
+  const broken = { name: 'roto', draft: () => Promise.reject(new Error('timeout')), chat: () => Promise.reject(new Error('timeout')) };
   const r = await orientar(db, { fase: 'activo', pais: 'Perú', sector: 'Banca', consulta: 'x' }, new MockEmbeddings(), broken);
   strictEqual(r.proveedor, 'roto→mock');
 });
@@ -78,4 +78,53 @@ Deno.test('orientar: límite diario → 429 rate_limited', async () => {
   });
   await rejects(orientar(db, { fase: 'activo', pais: 'Perú', sector: 'Banca', consulta: 'x' }, new MockEmbeddings(), new MockLlm()),
     (e: { status?: number; code?: string }) => e.status === 429 && e.code === 'rate_limited');
+});
+
+// ------------------------------------------------------------------- chat -----
+Deno.test('validateChat: último turno del socio, recorta historial y textos, ignora fase rara', () => {
+  const r = validateChat({
+    mensajes: [
+      ...Array.from({ length: 20 }, (_, i) => ({ rol: i % 2 ? 'orientador' : 'usuario', texto: `turno ${i}` })),
+      { rol: 'usuario', texto: '  ¿Cómo preparo la entrevista de Fase II?  ' },
+    ],
+    fase: 'inventada', pais: 'Alemania',
+  });
+  strictEqual(r.mensajes.length, 12);
+  strictEqual(r.mensajes.at(-1)!.texto, '¿Cómo preparo la entrevista de Fase II?');
+  strictEqual(r.fase, undefined);
+  strictEqual(r.pais, 'Alemania');
+  throws(() => validateChat({ mensajes: [] }), /pregunta/);
+  throws(() => validateChat({ mensajes: [{ rol: 'orientador', texto: 'Hola' }] }), /pregunta/);
+  throws(() => validateChat({ mensajes: [{ rol: 'usuario', texto: '   ' }] }), /pregunta/);
+});
+
+Deno.test('conversar: gasta cupo, usa el contexto y responde con texto libre y alumni reales', async () => {
+  const { db, calls } = fakeDb({
+    orientador_reserve: () => ({ restantes: 4 }),
+    orientador_context: () => ({
+      perfiles: [{ user_id: 'u1', slug: 'ana-1', nombre: 'Ana', cargo: 'Export Manager', empresa: 'Vinos SA', pais: 'México' }],
+      publicaciones: [],
+    }),
+    orientador_complete: () => null,
+  });
+  const r = await conversar(db, { mensajes: [{ rol: 'usuario', texto: 'Quiero preparar una entrevista' }], pais: 'México' },
+    new MockEmbeddings(), new MockLlm());
+  deepStrictEqual(calls.map((c) => c.fn), ['orientador_reserve', 'orientador_context', 'orientador_complete']);
+  strictEqual(calls[0].args.p_consulta, 'Quiero preparar una entrevista');
+  strictEqual(calls[0].args.p_fase, null);
+  ok(r.respuesta.includes('situación–análisis–resultado'), 'responde al tema (entrevistas)');
+  strictEqual(r.alumni[0].slug, 'ana-1');
+  strictEqual(r.restantes, 4);
+});
+
+Deno.test('conversar: si el LLM falla, responde el mock', async () => {
+  const { db } = fakeDb({
+    orientador_reserve: () => ({ restantes: 1 }),
+    orientador_context: () => ({ perfiles: [], publicaciones: [] }),
+    orientador_complete: () => null,
+  });
+  const broken = { name: 'roto', draft: () => Promise.reject(new Error('x')), chat: () => Promise.reject(new Error('timeout')) };
+  const r = await conversar(db, { mensajes: [{ rol: 'usuario', texto: 'hola' }] }, new MockEmbeddings(), broken);
+  strictEqual(r.proveedor, 'roto→mock');
+  ok(r.respuesta.length > 0);
 });
