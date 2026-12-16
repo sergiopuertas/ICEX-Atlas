@@ -339,3 +339,13 @@ Guía: `docs/beta.md`.
   `respuesta_remitente_id`), porque la tabla está particionada por id y así la cita se pinta sin otra consulta.
   `send_message` solo acepta citar mensajes de la misma conversación. La base local de la app pasa a la
   versión 2 (columna `respuesta` en la cola y en la caché).
+
+## D-044 · Secreto propio para las llamadas del cron a las Edge Functions
+- En staging, las 418 llamadas por hora del cron a las funciones recibían 401: la clave de servicio que el
+  despliegue guarda en Vault (la clásica, de `/api-keys`) no era la que Supabase inyecta en las funciones como
+  `SUPABASE_SERVICE_ROLE_KEY`. El repartidor de push no llegó a correr nunca y la cola acumulaba días.
+- Ahora cada despliegue genera `SERVICE_CALL_SECRET`, lo guarda en los secretos de las funciones y en Vault
+  (`service_call_secret`), y `util.invoke_edge_function` lo manda en `x-service-secret`. `isServiceCall` lo
+  acepta (comparación en tiempo constante) y sigue aceptando la clave clásica y las nuevas `sb_secret_…`.
+- El repartidor descarta sin enviar los avisos con más de 6 h en la cola: tras una avería no se mandan de golpe
+  avisos de hace días.

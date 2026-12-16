@@ -11,7 +11,7 @@ import { handle, HttpError, json, log } from '../_shared/http.ts';
 import { type Db, isServiceCall, serviceClient } from '../_shared/supabase.ts';
 import { type PushSender, pushFromEnv, pushRoute, renderPush } from '../_shared/push.ts';
 
-type QueueMsg = { msg_id: number; read_ct: number; message: Record<string, unknown> };
+type QueueMsg = { msg_id: number; read_ct: number; enqueued_at?: string; message: Record<string, unknown> };
 type Target = { user_id: string; online: boolean; wants: boolean; tokens: string[] };
 
 async function rpc<T>(db: Db, fn: string, args: Record<string, unknown>): Promise<T> {
@@ -30,6 +30,9 @@ export interface DispatchOptions {
   budgetMs?: number;
   /** Lecturas tras las que un mensaje que siempre falla se descarta (y se registra). */
   maxReads?: number;
+  /** Avisos que llevan más que esto en la cola se descartan sin enviar (tras una avería, no
+   *  se mandan de golpe avisos de hace días). */
+  maxAgeMs?: number;
   now?: () => number;
 }
 
@@ -46,11 +49,11 @@ export async function pool<T>(items: T[], limit: number, fn: (item: T) => Promis
 }
 
 export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions = {}) {
-  const { batch = 200, concurrency = 16, budgetMs = 45_000, maxReads = 5, now = Date.now } = opts;
+  const { batch = 200, concurrency = 16, budgetMs = 45_000, maxReads = 5, maxAgeMs = 6 * 3_600_000, now = Date.now } = opts;
   const deadline = now() + budgetMs;
   const stats = {
     mensajes: 0, notificaciones: 0, enviados: 0, fallidos: 0, tokens_invalidos: 0, destinatarios_online: 0,
-    descartados: 0, lotes: 0, publicaciones_expandidas: 0,
+    descartados: 0, caducados: 0, lotes: 0, publicaciones_expandidas: 0,
   };
   const invalid = new Set<string>();
   const records: Record<string, unknown>[] = [];
@@ -80,6 +83,11 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
   const runBatch = async (queue: string, msgs: QueueMsg[], each: (m: QueueMsg) => Promise<void>) => {
     const done: number[] = [];
     await pool(msgs, concurrency, async (m) => {
+      if (m.enqueued_at && now() - Date.parse(m.enqueued_at) > maxAgeMs) {
+        stats.caducados++;
+        done.push(m.msg_id);
+        return;
+      }
       try {
         await each(m);
         done.push(m.msg_id);

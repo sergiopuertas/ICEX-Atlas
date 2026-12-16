@@ -30,6 +30,8 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - Sonidos de la app más suaves (tono de marimba, menos volumen y agudos).
 
 ### Corregido
+- **Avisos push que no salían:** las llamadas del servidor al repartidor de avisos se rechazaban (claves de
+  servicio distintas). Ahora usan un secreto propio que el despliegue configura a ambos lados.
 - El registro del móvil para recibir avisos se reintenta si falla al abrir la app (antes se perdía).
 - El servidor apunta cada envío push con su resultado: los fallos de Firebase ya no pasan desapercibidos.
 - Al cambiar tu foto de perfil, ya se ve la nueva en los mensajes y publicaciones anteriores.

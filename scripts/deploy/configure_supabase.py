@@ -16,6 +16,7 @@ Variables: ver docs/beta.md → «Secretos y variables».
 from __future__ import annotations
 
 import pathlib
+import secrets as secrets_mod
 import sys
 
 from supa import Project, lit, opt
@@ -100,7 +101,7 @@ def postgrest_config() -> dict:
     return {"db_schema": "api", "db_extra_search_path": "api, extensions", "max_rows": 1000}
 
 
-def database_sql(p: Project, service_key: str) -> str:
+def database_sql(p: Project, service_key: str, call_secret: str) -> str:
     mode = access_mode()
 
     def upsert_secret(name: str, value: str) -> str:
@@ -112,7 +113,7 @@ def database_sql(p: Project, service_key: str) -> str:
   end if;"""
 
     return f"""do $$
-begin{upsert_secret('project_url', p.url)}{upsert_secret('service_role_key', service_key)}
+begin{upsert_secret('project_url', p.url)}{upsert_secret('service_role_key', service_key)}{upsert_secret('service_call_secret', call_secret)}
 end $$;
 insert into config.app_config (key, value, descripcion)
 values ('access.mode', to_jsonb({lit(mode)}::text), 'alumni | open_beta (email y contraseña) | guest_beta (sin cuenta)')
@@ -146,12 +147,17 @@ def main(argv: list[str]) -> int:
     p.mgmt("PATCH", "/config/auth", auth)
     print("→ API REST: solo el esquema api")
     p.mgmt("PATCH", "/postgrest", postgrest_config())
-    print("→ Vault (tareas Cron) y modo de acceso")
-    result = p.sql(database_sql(p, p.keys()["service_role"]))
-    print(f"  {result}")
+    # Secreto compartido entre la base de datos (Vault) y las Edge Functions para las llamadas del
+    # cron (ver la migración 20261216000300). Nuevo en cada despliegue; las funciones lo leen al
+    # arrancar cada instancia, así que se guarda primero en las funciones y luego en Vault.
+    call_secret = secrets_mod.token_urlsafe(48)
+    secrets.append({"name": "SERVICE_CALL_SECRET", "value": call_secret})
     if secrets:
         print(f"→ Secretos de Edge Functions: {', '.join(s['name'] for s in secrets)}")
         p.mgmt("POST", "/secrets", secrets)
+    print("→ Vault (tareas Cron) y modo de acceso")
+    result = p.sql(database_sql(p, p.keys()["service_role"], call_secret))
+    print(f"  {result}")
 
     # Comprobación: lo que ha quedado guardado.
     saved = p.mgmt("GET", "/config/auth")
