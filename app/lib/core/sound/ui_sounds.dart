@@ -8,7 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/db/app_database.dart';
 import 'package:icex_atlas/core/providers.dart';
 
-/// Sonidos cortos de la interfaz (generados para la app, sin licencias de terceros).
+/// Sonidos cortos de la interfaz (generados para la app, sin licencias de terceros, con
+/// `scripts/brand/generate_ui_sounds.py`): timbre suave tipo marimba, notas medias y nivel bajo.
 enum UiSound {
   /// Mensaje enviado.
   send('send.wav'),

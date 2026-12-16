@@ -7,11 +7,13 @@ import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/feed/application/feed_controller.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
+import 'package:icex_atlas/features/feed/presentation/mention_field.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/media/image_processing.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/badges.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/mention_text.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -46,7 +48,7 @@ class ComposePage extends ConsumerStatefulWidget {
 class _ComposePageState extends ConsumerState<ComposePage> {
   static const _maxLength = 5000;
 
-  late final _text = TextEditingController(text: widget.args.text);
+  late final _text = MentionTextController(text: widget.args.text);
   late PostTipo _tipo = widget.args.tipo ?? PostTipo.general;
   Uint8List? _image;
 
@@ -147,7 +149,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     setState(() => _busy = true);
     try {
       _pendingId ??= ref.read(idGeneratorProvider).next();
-      final texto = _text.text.trim();
+      final texto = _text.encodedText(_text.text.trim());
       await ref
           .read(feedControllerProvider(ref.read(feedScopeSelectionProvider)).notifier)
           .publish(
@@ -430,7 +432,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text(s.texto, maxLines: 5, overflow: TextOverflow.ellipsis),
+                          MentionText(s.texto, maxLines: 5, overflow: TextOverflow.ellipsis),
                         ],
                       ),
                     ),
@@ -459,6 +461,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                 ],
               ),
             ),
+            // «@»: socios y clubs para mencionar, encima de la barra.
+            if (_text.activeQuery case final q?)
+              MentionSuggestionsPanel(query: q.query, onPick: _text.insertMention),
             // Barra de herramientas pegada al teclado.
             DecoratedBox(
               decoration: const BoxDecoration(
@@ -471,6 +476,12 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Row(
                     children: [
+                      IconButton(
+                        key: const Key('composer-mention'),
+                        tooltip: l.mentionSomeone,
+                        onPressed: _busy ? null : _text.startMention,
+                        icon: const Icon(Icons.alternate_email_rounded, color: IcexColors.primary),
+                      ),
                       if (!_isShare) ...[
                         IconButton(
                           tooltip: l.composerPhoto,

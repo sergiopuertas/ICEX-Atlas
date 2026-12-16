@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
+import 'package:icex_atlas/features/feed/application/saved_posts.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -81,6 +82,24 @@ class PostOverrides extends _$PostOverrides {
       rethrow;
     } finally {
       _inFlight.remove('signup:${post.id}');
+    }
+  }
+
+  /// Guardar / quitar de «Guardados», optimista.
+  Future<void> toggleSaved(Post post) async {
+    final current = state.updated[post.id] ?? post;
+    if (!_inFlight.add('saved:${post.id}')) return;
+    final next = !current.guardado;
+    _put(current.copyWith(guardado: next));
+    try {
+      final saved = await ref.read(feedRepositoryProvider).setSaved(post.id, value: next);
+      if (ref.mounted) _put(current.copyWith(guardado: saved));
+      ref.invalidate(savedPostsProvider);
+    } on Object {
+      if (ref.mounted) _put(current);
+      rethrow;
+    } finally {
+      _inFlight.remove('saved:${post.id}');
     }
   }
 

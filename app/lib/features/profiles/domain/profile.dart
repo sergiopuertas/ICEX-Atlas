@@ -165,9 +165,60 @@ class Experience {
   bool get isCurrent => hasta == null;
 }
 
+/// Información de contacto del perfil (como en LinkedIn). Cada campo llega solo si quien
+/// mira puede verlo según la privacidad de su dueño (por defecto, email y teléfono solo para
+/// seguidores).
+class ContactInfo {
+  const ContactInfo({this.email, this.telefono, this.linkedin, this.web});
+
+  factory ContactInfo.fromJson(Map<String, dynamic> j) => ContactInfo(
+    email: j['email'] as String?,
+    telefono: j['telefono'] as String?,
+    linkedin: j['linkedin'] as String?,
+    web: j['web'] as String?,
+  );
+
+  final String? email;
+  final String? telefono;
+  final String? linkedin;
+  final String? web;
+
+  bool get isEmpty => email == null && telefono == null && linkedin == null && web == null;
+
+  /// Claves de privacidad de cada campo (las mismas de `profiles.visibilidad`).
+  static const fields = ['email', 'telefono', 'linkedin', 'web'];
+
+  /// Privacidad por defecto si el socio no la ha cambiado.
+  static Visibilidad defaultVisibility(String field) =>
+      field == 'email' || field == 'telefono' ? Visibilidad.seguidores : Visibilidad.socios;
+}
+
+/// Validación en la app de los datos de contacto (la misma que en la base de datos). Vacío
+/// siempre vale: borra el dato.
+abstract final class ContactValidators {
+  static bool _blankOr(String? v, bool Function(String) ok) =>
+      (v ?? '').trim().isEmpty || ok(v!.trim());
+
+  static bool email(String? v) =>
+      _blankOr(v, (s) => s.length <= 254 && RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s));
+
+  static bool phone(String? v) => _blankOr(v, RegExp(r'^\+?[0-9 ().-]{6,25}$').hasMatch);
+
+  static bool linkedin(String? v) => _blankOr(
+    v,
+    (s) =>
+        s.length <= 300 &&
+        RegExp(r'^(https?://)?([a-z]{2,3}\.)?linkedin\.com/', caseSensitive: false).hasMatch(s),
+  );
+
+  static bool web(String? v) =>
+      _blankOr(v, (s) => s.length <= 300 && !s.contains(' ') && s.contains('.'));
+}
+
 class ProfileDetail {
   const ProfileDetail({
     required this.card,
+    this.contacto = const ContactInfo(),
     this.bio,
     this.postsCount = 0,
     this.experiences = const [],
@@ -179,6 +230,9 @@ class ProfileDetail {
 
   factory ProfileDetail.fromJson(Map<String, dynamic> j) => ProfileDetail(
     card: ProfileCard.fromJson(j),
+    contacto: j['contacto'] is Map
+        ? ContactInfo.fromJson(Map<String, dynamic>.from(j['contacto'] as Map))
+        : const ContactInfo(),
     bio: j['bio'] as String?,
     postsCount: (j['posts_count'] as num?)?.toInt() ?? 0,
     experiences: (j['experiences'] as List? ?? const [])
@@ -193,6 +247,7 @@ class ProfileDetail {
   );
 
   final ProfileCard card;
+  final ContactInfo contacto;
   final String? bio;
   final int postsCount;
   final List<Experience> experiences;
@@ -205,6 +260,7 @@ class ProfileDetail {
 
   ProfileDetail copyWith({ProfileCard? card, List<Experience>? experiences}) => ProfileDetail(
     card: card ?? this.card,
+    contacto: contacto,
     bio: bio,
     postsCount: postsCount,
     experiences: experiences ?? this.experiences,

@@ -96,6 +96,21 @@ class ProfilesRepository {
     }),
   );
 
+  /// Datos de contacto. Cadena vacía borra el campo.
+  Future<ProfileDetail> setMyContact({
+    required String email,
+    required String telefono,
+    required String linkedin,
+    required String web,
+  }) async => ProfileDetail.fromJson(
+    await _api.rpcJson('set_my_contact', {
+      'p_email': email.trim(),
+      'p_telefono': telefono.trim(),
+      'p_linkedin': linkedin.trim(),
+      'p_web': web.trim(),
+    }),
+  );
+
   Future<void> deleteExperience(String id) => _api.rpc('delete_experience', {'p_id': id});
 
   /// Sube la foto (la Edge Function valida y quita EXIF) y la asigna al perfil.

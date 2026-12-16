@@ -123,6 +123,21 @@ de uso justo). Antes del lanzamiento:
    y publica una nueva versión. La clave del proveedor es pública en la app: restríngela por *bundle id* o *package*
    en el panel del proveedor. Mantén el texto de atribución que exija el proveedor.
 
+## 6 bis. Enlaces para compartir
+
+Los enlaces `https://atlas.icex-alumni.com/p/<id>`, `/c/<id>` y `/u/<slug>` los sirve la Edge Function `share`
+(`verify_jwt = false`). Para que funcionen hace falta el dominio y un proxy delante (PARADAS_HUMANAS G3):
+1. Despliega `scripts/deploy/share_proxy_worker.js` como Cloudflare Worker en `atlas.icex-alumni.com` con la variable
+   `SHARE_FUNCTION_URL=https://<project-ref>.supabase.co/functions/v1/share`.
+2. Secretos de Supabase: `SHARE_BASE_URL`, `IOS_APP_IDS` (`<TEAM_ID>.es.icexalumni.atlas`), `ANDROID_PACKAGE`,
+   `ANDROID_SHA256_CERT_FINGERPRINTS` (huella de la clave de firma de Play, separadas por comas), `APP_STORE_URL` y
+   `PLAY_STORE_URL`.
+3. Comprueba `https://atlas.icex-alumni.com/.well-known/apple-app-site-association` y `/.well-known/assetlinks.json`
+   (deben responder JSON con `Content-Type: application/json`).
+4. En la app, `SHARE_BASE_URL` en `app/env/*.json` (por defecto `https://atlas.icex-alumni.com`).
+
+Si cambia el dominio, cámbialo también en `AndroidManifest.xml` (intent-filter) y en `Runner.entitlements`.
+
 ## 7. Incidencias frecuentes
 
 | Síntoma | Causa probable | Solución |
@@ -131,4 +146,5 @@ de uso justo). Antes del lanzamiento:
 | Los mensajes no llegan en tiempo real | «Allow public access» activado o el JWT no tiene el claim `icex_member_verified` | Paso 1.6, cerrar sesión y volver a entrar |
 | No llegan push | Faltan los secretos de Vault, falla `FCM_SERVICE_ACCOUNT_JSON` o el dispositivo no tiene token | Pasos 1.7 y 1.8, y `cron.job_run_details` |
 | El orientador responde siempre lo mismo | Falla el proveedor de IA y entra el respaldo | Logs de `orientador` y `LLM_API_KEY` |
+| Un enlace compartido abre la web y no la app | Falta la huella SHA-256 de Play o el Team ID en los secretos de `share`, o el dominio no está en el App ID | Runbook §6 bis |
 | La app da error 404 en RPC | No se expone el esquema `api` | Paso 1.2 |

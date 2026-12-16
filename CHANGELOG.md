@@ -7,6 +7,12 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 ## [Sin publicar]
 
 ### Añadido
+- **Compartir con enlace:** publicaciones, clubes y perfiles se comparten como enlace con vista previa
+  (título, extracto e imagen) que abre la app si está instalada (Universal Links y App Links).
+- **Menciones:** escribir `@` en una publicación sugiere socios y clubs; la persona mencionada recibe un aviso.
+- **Guardados:** guardar publicaciones para leerlas después (menú ⋯, Ajustes y tu perfil).
+- **Contacto en el perfil:** email, teléfono, LinkedIn y web, cada uno con su visibilidad.
+- «Destacado de la comunidad» se puede quitar con una X o desde Ajustes.
 - **Chat:** menú con «Silenciar avisos», ver perfil, denunciar y bloquear; los mensajes recibidos se pueden
   denunciar con una pulsación larga.
 - **Comentarios:** pulsación larga para copiar, borrar los tuyos o denunciar los de otras personas.
@@ -15,7 +21,11 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - Dependabot para Flutter (pub), npm, Fastlane, Docker y GitHub Actions.
 - `CODEOWNERS`, plantillas de issues y de pull request, y este `CHANGELOG.md`.
 
+### Cambiado
+- Sonidos de la app más suaves (tono de marimba, menos volumen y agudos).
+
 ### Corregido
+- Al cambiar tu foto de perfil, ya se ve la nueva en los mensajes y publicaciones anteriores.
 - Pasatiempos que no se podían terminar: si la app llevaba abierta desde otro día, el servidor rechazaba el
   resultado y el tablero se quedaba sin salida. Ahora se cargan los de hoy y la partida sigue abierta.
 - **Notificaciones push que no llegaban:** la app registraba un identificador con el que FCM no entrega en

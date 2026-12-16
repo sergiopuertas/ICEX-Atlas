@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
+import 'package:icex_atlas/core/db/local_flag.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
@@ -34,6 +35,13 @@ class SettingsPage extends ConsumerWidget {
       appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
         children: [
+          ListTile(
+            key: const Key('settings-saved'),
+            leading: const Icon(Icons.bookmark_border_rounded),
+            title: Text(l.savedTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.saved),
+          ),
           ListTile(
             leading: const Icon(Icons.notifications_outlined),
             title: Text(l.settingsNotifications),
@@ -257,6 +265,18 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
                     },
                   ),
                 ),
+                Consumer(
+                  builder: (context, ref, _) => SwitchListTile(
+                    key: const Key('pref-highlights'),
+                    title: Text(l.settingsShowHighlights),
+                    subtitle: Text(l.settingsShowHighlightsHint),
+                    value:
+                        !(ref.watch(localFlagProvider(LocalFlags.highlightsHidden)).value ?? false),
+                    onChanged: (v) => ref
+                        .read(localFlagProvider(LocalFlags.highlightsHidden).notifier)
+                        .set(value: !v),
+                  ),
+                ),
                 const Divider(),
                 ListTile(
                   title: Text(l.prefEmailSection, style: Theme.of(context).textTheme.titleSmall),
@@ -329,6 +349,10 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> {
       'ubicacion': l.privacyLocation,
       'bio': l.fieldBio,
       'trayectoria': l.profileTrajectory,
+      'email': l.contactEmail,
+      'telefono': l.contactPhone,
+      'linkedin': 'LinkedIn',
+      'web': l.contactWeb,
     };
     final labels = {
       Visibilidad.socios: l.privacyEveryone,
@@ -347,7 +371,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> {
               padding: const EdgeInsets.only(bottom: 12),
               child: DropdownButtonFormField<Visibilidad>(
                 key: ValueKey('${e.key}-$_rev'),
-                initialValue: me.visibilidad[e.key] ?? Visibilidad.socios,
+                initialValue: me.visibilidad[e.key] ?? ContactInfo.defaultVisibility(e.key),
                 decoration: InputDecoration(labelText: e.value),
                 items: [
                   for (final v in Visibilidad.values)

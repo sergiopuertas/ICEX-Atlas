@@ -19,6 +19,8 @@ Deno.test('renderPush: no muestra el contenido de mensajes privados y agrupa', (
   strictEqual(renderPush('club_solicitud', 'Ana', 1, { nombre: 'Club Lisboa' }).body, 'Ana quiere entrar en el club');
   strictEqual(renderPush('club_aceptado', null, 1, { nombre: 'Club Lisboa' }).title, 'Club Lisboa');
   strictEqual(renderPush('club_miembro', 'Ana', 2, { nombre: 'Club Lima' }).body, 'Ana y 1 más se han unido al club');
+  strictEqual(renderPush('mencion', 'Ana', 1, { post_id: 'p1' }).body, 'Ana te mencionó en una publicación');
+  strictEqual(pushRoute('mencion', { post_id: 'p1' }), '/post/p1');
 });
 
 Deno.test('dispatch: push de mensaje a todos los destinatarios, también conectados; tokens inválidos se eliminan', async () => {

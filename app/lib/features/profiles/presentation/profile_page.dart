@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
+import 'package:icex_atlas/core/share/share_links.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/profiles/application/profile_controller.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/profiles/domain/profile_completion.dart';
+import 'package:icex_atlas/features/profiles/presentation/contact_widgets.dart';
 import 'package:icex_atlas/features/profiles/presentation/experience_widgets.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_completion_card.dart';
 import 'package:icex_atlas/features/social/application/follow_sync.dart';
@@ -18,6 +21,7 @@ import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/expandable_text.dart';
 import 'package:icex_atlas/shared/widgets/follow_button.dart';
+import 'package:icex_atlas/shared/widgets/share_link.dart';
 
 /// Perfil propio y ajeno, con la estructura de LinkedIn: portada, avatar superpuesto,
 /// titular, cifras, acciones principales lado a lado, «Acerca de», trayectoria en línea de
@@ -37,13 +41,24 @@ class ProfilePage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(value?.card.nombre ?? ''),
         actions: [
-          if (value?.isSelf ?? false)
+          if (value != null && ref.watch(shareLinksProvider).enabled)
+            ShareLinkButton(
+              link: ref.watch(shareLinksProvider).profile(value.card.slug),
+              title: l.shareTitleProfile(value.card.nombre),
+            ),
+          if (value?.isSelf ?? false) ...[
+            IconButton(
+              key: const Key('open-saved'),
+              tooltip: l.savedTitle,
+              icon: const Icon(Icons.bookmark_border_rounded),
+              onPressed: () => context.push(Routes.saved),
+            ),
             IconButton(
               tooltip: l.navSettings,
               icon: const Icon(Icons.settings_outlined),
               onPressed: () => context.push(Routes.settings),
-            )
-          else if (value != null)
+            ),
+          ] else if (value != null)
             PopupMenuButton<String>(
               tooltip: l.moreOptions,
               onSelected: (v) => switch (v) {
@@ -121,6 +136,19 @@ class ProfilePage extends ConsumerWidget {
                         ),
                     ],
                   ),
+                ),
+              if (!value.contacto.isEmpty || value.isSelf)
+                _Section(
+                  title: l.contactTitle,
+                  action: value.isSelf
+                      ? IconButton(
+                          key: const Key('profile-contact-edit'),
+                          tooltip: l.contactEdit,
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => context.push(Routes.editProfile),
+                        )
+                      : null,
+                  child: ContactSection(contact: value.contacto, isSelf: value.isSelf),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -442,3 +470,28 @@ class _Section extends StatelessWidget {
     ),
   );
 }
+
+/// Perfil por id de socio (al tocar una mención): busca el slug y abre el perfil.
+class ProfileByIdPage extends ConsumerWidget {
+  const ProfileByIdPage({required this.userId, super.key});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileByIdProvider(userId));
+    return switch (profile) {
+      AsyncData(:final value) => ProfilePage(slug: value.card.slug),
+      AsyncError(:final error) => Scaffold(
+        appBar: AppBar(),
+        body: ErrorView(error: error, onRetry: () => ref.invalidate(profileByIdProvider(userId))),
+      ),
+      _ => Scaffold(appBar: AppBar(), body: const LoadingView()),
+    };
+  }
+}
+
+// ignore: specify_nonobvious_property_types (tipo interno de Riverpod)
+final profileByIdProvider = FutureProvider.autoDispose.family<ProfileDetail, String>(
+  (ref, userId) => ref.watch(profilesRepositoryProvider).getProfile(userId: userId),
+);

@@ -36,6 +36,22 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="es.icexalumni.atlas"/>
             </intent-filter>
+            <!-- Enlaces para compartir (https://atlas.icex-alumni.com/p|c|u/…): abren la app
+                 sin preguntar (App Links verificados con /.well-known/assetlinks.json, que sirve
+                 la Edge Function `share`). Ver docs/runbook.md, «Enlaces para compartir». -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="atlas.icex-alumni.com"/>
+                <data android:pathPrefix="/p/"/>
+                <data android:pathPrefix="/c/"/>
+                <data android:pathPrefix="/u/"/>
+            </intent-filter>
+            <!-- Los enlaces los atiende la app (DeepLinks + Supabase), no el router de Flutter:
+                 si no, cada enlace se abría dos veces. En iOS ya estaba desactivado. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Canal de las push (lo crea MainActivity con importancia alta). -->
         <meta-data

@@ -187,6 +187,11 @@ Guía completa y calendario en `docs/beta.md`. Beta inicial: **solo Android y to
    `update identity.members set role = 'admin' where user_id = '<uuid>';`. Los siguientes se asignan desde el propio
    panel (`api.admin_set_member_role`).
 
+☐ **G3. Dominio para enlaces compartidos** [responsable técnico]
+   Crea el subdominio `atlas.icex-alumni.com` en Cloudflare y despliega el proxy (runbook §6 bis). En el App ID de
+   Apple activa *Associated Domains*. En Play Console copia la huella SHA-256 de la clave de firma de la app y ponla en
+   `ANDROID_SHA256_CERT_FINGERPRINTS`. Sin esto, los enlaces abren una página web con el botón «Abrir en ICEX Atlas».
+
 ---
 
 **Orden mínimo para tener staging funcionando:** A1 → B1 → B3 → B4 → C1 → C2 → runbook §1 → C3.

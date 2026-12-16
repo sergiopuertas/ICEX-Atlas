@@ -9,5 +9,6 @@
   "DEV_LOGIN": true,
   "AUTH_MODE": "oidc",
   "FEEDBACK_URL": "",
-  "PRIVACY_URL": ""
+  "PRIVACY_URL": "",
+  "SHARE_BASE_URL": "https://atlas.icex-alumni.com"
 }
