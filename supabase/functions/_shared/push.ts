@@ -11,7 +11,12 @@ export interface PushMessage {
   collapseKey?: string;
 }
 
-export interface PushResult { ok: boolean; invalidToken?: boolean }
+export interface PushResult {
+  ok: boolean;
+  invalidToken?: boolean;
+  /** Motivo del fallo tal y como lo da el proveedor (p. ej. «403 PERMISSION_DENIED SENDER_ID_MISMATCH»). */
+  error?: string;
+}
 
 export interface PushSender {
   readonly name: string;
@@ -79,7 +84,8 @@ export class FcmSender implements PushSender {
       }),
     });
     if (r.ok) return { ok: true };
-    return { ok: false, invalidToken: isInvalidTokenError(r.status, await r.json().catch(() => ({}))) };
+    const body = await r.json().catch(() => ({}));
+    return { ok: false, invalidToken: isInvalidTokenError(r.status, body), error: describeFcmError(r.status, body) };
   }
 }
 
@@ -94,6 +100,13 @@ export function isInvalidTokenError(httpStatus: number, body: unknown): boolean 
   if (err?.status !== 'INVALID_ARGUMENT') return false;
   const detailNames = JSON.stringify(err.details ?? []);
   return /registration token/i.test(err.message ?? '') || /"message\.token"|UNREGISTERED/.test(detailNames);
+}
+
+/** Resumen corto del error de FCM para el diagnóstico (sin el token ni datos personales). */
+export function describeFcmError(httpStatus: number, body: unknown): string {
+  const err = (body as { error?: { status?: string; message?: string; details?: { errorCode?: string }[] } })?.error;
+  const code = (err?.details ?? []).map((d) => d?.errorCode).find(Boolean);
+  return [String(httpStatus), err?.status, code, err?.message].filter(Boolean).join(' ').slice(0, 300);
 }
 
 export function pushFromEnv(): PushSender {
@@ -117,6 +130,27 @@ const aJuego = (j: unknown) => {
   return n.startsWith('el ') ? `al ${n.slice(3)}` : `a ${n}`;
 };
 
+/** «Ha publicado: …» con el principio del texto (o el tipo, si es un evento u oferta). */
+function publicado(payload: Record<string, unknown>): string {
+  const extracto = String(payload.extracto ?? '').replace(/\s+/g, ' ').trim();
+  const que = payload.post_tipo === 'evento' ? 'Ha publicado un evento'
+    : payload.post_tipo === 'oportunidad_laboral' ? 'Ha publicado una oportunidad laboral'
+    : payload.post_tipo === 'logro' ? 'Ha compartido un logro' : 'Ha publicado';
+  if (!extracto) return que;
+  return `${que}: «${extracto.length > 90 ? `${extracto.slice(0, 89)}…` : extracto}»`;
+}
+
+/** «empieza hoy a las 19:00» / «es mañana a las 10:30», en hora de Madrid. */
+export function cuando(inicio: unknown, now: Date = new Date()): string {
+  const d = new Date(String(inicio));
+  if (Number.isNaN(d.getTime())) return 'empieza pronto';
+  const dia = (x: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(x);
+  const hora = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  if (dia(d) === dia(now)) return `empieza hoy a las ${hora}`;
+  if (dia(d) === dia(new Date(now.getTime() + 86_400_000))) return `es mañana a las ${hora}`;
+  return `empieza el ${new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' }).format(d)} a las ${hora}`;
+}
+
 /** Ruta interna a la que lleva el push al tocarlo. */
 export function pushRoute(tipo: string, payload: Record<string, unknown>): string {
   if (typeof payload.route === 'string' && payload.route.startsWith('/')) return payload.route;
@@ -134,7 +168,7 @@ export function renderPush(tipo: string, actorName: string | null, total: number
     case 'nuevo_seguidor': return { title: 'Nuevo seguidor', body: `${quien}${mas} ${total > 1 ? 'empezaron' : 'empezó'} a seguirte` };
     case 'recomendacion': return { title: 'Recomendación', body: `${quien}${mas} ${total > 1 ? 'recomendaron' : 'recomendó'} tu publicación` };
     case 'comentario': return { title: 'Comentario', body: `${quien}${mas} ${total > 1 ? 'comentaron' : 'comentó'} tu publicación` };
-    case 'evento': return { title: 'Evento', body: String(payload.titulo ?? 'Novedades de tu club') };
+    case 'evento': return { title: String(payload.nombre ?? 'Evento'), body: payload.titulo ? `Nuevo evento: ${String(payload.titulo)}` : 'Novedades de tu club' };
     case 'compartido': return { title: 'Han compartido tu publicación', body: `${quien}${mas} ${total > 1 ? 'compartieron' : 'compartió'} tu publicación` };
     case 'evento_inscripcion': return { title: String(payload.titulo ?? 'Tu evento'), body: `${quien}${mas} se ${total > 1 ? 'han apuntado' : 'ha apuntado'} a tu evento` };
     case 'evento_plaza': return { title: '¡Tienes plaza!', body: `Ya estás inscrito en «${String(payload.titulo ?? 'el evento')}»` };
@@ -143,7 +177,12 @@ export function renderPush(tipo: string, actorName: string | null, total: number
     case 'reto_resultado': return { title: 'Resultado de tu reto', body: payload.supera
         ? `${quien} ha superado tu marca en ${juegoNombre(payload.juego)}` : `${quien} ha jugado ${juegoNombre(payload.juego)}: sigues por delante` };
     case 'club_solicitud': return { title: String(payload.nombre ?? 'Tu club'), body: `${quien}${mas} ${total > 1 ? 'quieren' : 'quiere'} entrar en el club` };
-    case 'mencion': return { title: 'Te han mencionado', body: `${quien}${mas} te ${total > 1 ? 'mencionaron' : 'mencionó'} en una publicación` };
+    case 'mencion': return { title: 'Te han mencionado', body: `${quien}${mas} te ${total > 1 ? 'mencionaron' : 'mencionó'} en ${payload.en === 'comentario' ? 'un comentario' : 'una publicación'}` };
+    case 'respuesta': return { title: 'Nuevos comentarios', body: `${quien}${mas} también ${total > 1 ? 'comentaron' : 'comentó'} en una publicación que comentaste` };
+    case 'publicacion_red': return { title: quien, body: publicado(payload) };
+    case 'club_publicacion': return { title: String(payload.nombre ?? 'Tu club'), body: `${quien}: ${publicado(payload)}` };
+    case 'evento_recordatorio': return { title: 'Tu evento es pronto', body: `«${String(payload.titulo ?? 'Evento')}» ${cuando(payload.inicio)}` };
+    case 'prueba': return { title: 'Notificaciones activadas', body: 'Así te avisaremos de mensajes, menciones, retos y novedades de tu red.' };
     case 'club_aceptado': return { title: String(payload.nombre ?? 'Tu club'), body: 'Ya eres miembro del club' };
     case 'novedad': return { title: 'Novedad de la asociación', body: String(payload.titulo ?? 'Nuevo comunicado') };
     default: return { title: 'ICEX Atlas', body: 'Tienes novedades' };

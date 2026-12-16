@@ -148,6 +148,11 @@ jobs:
           if grep -q '[^[:space:]]' /tmp/diff.sql; then echo "::error::Hay cambios de esquema fuera de las migraciones"; exit 1; fi
       - name: pgTAP (incluye "RLS en todas las tablas")
         run: supabase test db
+      - name: Push de punta a punta (acciones reales → avisos → repartidor → emisor)
+        working-directory: supabase/functions
+        run: >-
+          PUSH_E2E_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          deno test --no-lock --allow-env --allow-net --allow-read=.. tests_db/
       - name: IdP de pruebas + proveedor OIDC
         run: |
           echo "127.0.0.1 idp.icex-atlas.test" | sudo tee -a /etc/hosts

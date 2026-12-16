@@ -16,6 +16,7 @@ import 'package:icex_atlas/features/notifications/application/in_app_alerts.dart
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/settings/data/account_repository.dart';
+import 'package:icex_atlas/features/settings/presentation/push_test.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
@@ -197,6 +198,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       bool? pe,
       bool? pn,
       bool? pj,
+      bool? pr,
       bool? en,
       bool? ed,
       bool? consent,
@@ -206,6 +208,7 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
       pushEventos: pe ?? p!.pushEventos,
       pushNovedades: pn ?? p!.pushNovedades,
       pushJuegos: pj ?? p!.pushJuegos,
+      pushRed: pr ?? p!.pushRed,
       emailNovedades: en ?? p!.emailNovedades,
       emailResumenSemanal: ed ?? p!.emailResumenSemanal,
       consentimientoComunicaciones: consent ?? p!.consentimientoComunicaciones,
@@ -216,6 +219,8 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
           ? (loaded.hasError ? ErrorView(error: loaded.error!) : const LoadingView())
           : ListView(
               children: [
+                const PushTestTile(),
+                const Divider(),
                 ListTile(
                   title: Text(l.prefPushSection, style: Theme.of(context).textTheme.titleSmall),
                 ),
@@ -228,6 +233,13 @@ class _NotificationPrefsPageState extends ConsumerState<NotificationPrefsPage> {
                   title: Text(l.prefPushSocial),
                   value: p.pushSocial,
                   onChanged: (v) => _save(copy(ps: v)),
+                ),
+                SwitchListTile(
+                  key: const Key('pref-push-red'),
+                  title: Text(l.prefPushNetwork),
+                  subtitle: Text(l.prefPushNetworkHelp),
+                  value: p.pushRed,
+                  onChanged: (v) => _save(copy(pr: v)),
                 ),
                 SwitchListTile(
                   title: Text(l.prefPushEvents),

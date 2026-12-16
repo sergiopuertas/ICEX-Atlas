@@ -11,6 +11,9 @@ class OutboxMessages extends Table {
   TextColumn get toUserId => text().nullable()();
   TextColumn get cuerpo => text()();
   TextColumn get categoria => text().nullable()();
+
+  /// Mensaje al que responde (JSON de `MessageQuote`), desde la versión 2.
+  TextColumn get respuesta => text().nullable()();
   TextColumn get status => text().withDefault(const Constant('enviando'))();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
@@ -28,6 +31,9 @@ class CachedMessages extends Table {
   TextColumn get remitenteId => text()();
   TextColumn get cuerpo => text()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// Mensaje al que responde (JSON de `MessageQuote`), desde la versión 2.
+  TextColumn get respuesta => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -49,7 +55,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'icex_atlas'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      // v2: respuestas a un mensaje concreto.
+      if (from < 2) {
+        await m.addColumn(outboxMessages, outboxMessages.respuesta);
+        await m.addColumn(cachedMessages, cachedMessages.respuesta);
+      }
+    },
+  );
 
   /// Al cerrar sesión no deben quedar datos del socio en el dispositivo.
   Future<void> wipe() => transaction(() async {

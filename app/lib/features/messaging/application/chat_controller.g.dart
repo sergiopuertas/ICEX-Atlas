@@ -12,8 +12,7 @@ part of 'chat_controller.dart';
 @ProviderFor(ChatController)
 final chatControllerProvider = ChatControllerFamily._();
 
-final class ChatControllerProvider
-    extends $AsyncNotifierProvider<ChatController, ChatState> {
+final class ChatControllerProvider extends $AsyncNotifierProvider<ChatController, ChatState> {
   ChatControllerProvider._({
     required ChatControllerFamily super.from,
     required ({String? conversationId, String? toUserId}) super.argument,
@@ -50,7 +49,7 @@ final class ChatControllerProvider
   }
 }
 
-String _$chatControllerHash() => r'cc36afe5501634a37ec5b850632bdaf15f08a679';
+String _$chatControllerHash() => r'98abaf6ed1f4287cce0673cc731182e3795b009f';
 
 final class ChatControllerFamily extends $Family
     with
@@ -100,10 +99,7 @@ abstract class _$ChatController extends $AsyncNotifier<ChatState> {
             >;
     return element.handleCreate(
       ref,
-      () => build(
-        conversationId: _$args.conversationId,
-        toUserId: _$args.toUserId,
-      ),
+      () => build(conversationId: _$args.conversationId, toUserId: _$args.toUserId),
     );
   }
 }
@@ -112,8 +108,7 @@ abstract class _$ChatController extends $AsyncNotifier<ChatState> {
 final conversationsControllerProvider = ConversationsControllerProvider._();
 
 final class ConversationsControllerProvider
-    extends
-        $AsyncNotifierProvider<ConversationsController, ConversationsState> {
+    extends $AsyncNotifierProvider<ConversationsController, ConversationsState> {
   ConversationsControllerProvider._()
     : super(
         from: null,
@@ -133,17 +128,14 @@ final class ConversationsControllerProvider
   ConversationsController create() => ConversationsController();
 }
 
-String _$conversationsControllerHash() =>
-    r'3d889528c3b72c626e16fa8e9dd05542b4eaf5b6';
+String _$conversationsControllerHash() => r'3d889528c3b72c626e16fa8e9dd05542b4eaf5b6';
 
-abstract class _$ConversationsController
-    extends $AsyncNotifier<ConversationsState> {
+abstract class _$ConversationsController extends $AsyncNotifier<ConversationsState> {
   FutureOr<ConversationsState> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<ConversationsState>, ConversationsState>;
+    final ref = this.ref as $Ref<AsyncValue<ConversationsState>, ConversationsState>;
     final element =
         ref.element
             as $ClassProviderElement<

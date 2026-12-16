@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:icex_atlas/core/db/app_database.dart';
 import 'package:icex_atlas/core/errors/failure.dart';
@@ -23,6 +25,7 @@ class MessageOutbox {
     String? conversationId,
     String? toUserId,
     Categoria? categoria,
+    MessageQuote? replyTo,
     DateTime? now,
   }) async {
     final createdAt = now ?? DateTime.now();
@@ -35,6 +38,7 @@ class MessageOutbox {
             toUserId: Value(toUserId),
             cuerpo: cuerpo,
             categoria: Value(categoria?.code),
+            respuesta: Value(_encode(replyTo)),
             createdAt: createdAt,
           ),
         );
@@ -45,6 +49,7 @@ class MessageOutbox {
       cuerpo: cuerpo,
       createdAt: createdAt,
       status: DeliveryStatus.enviando,
+      respuesta: replyTo,
     );
   }
 
@@ -61,6 +66,7 @@ class MessageOutbox {
         conversationId: row.conversationId,
         toUserId: row.conversationId == null ? row.toUserId : null,
         categoria: row.categoria == null ? null : Categoria.parse(row.categoria),
+        replyToId: _decode(row.respuesta)?.id,
       );
       await _db.transaction(() async {
         await (_db.delete(_db.outboxMessages)..where((t) => t.id.equals(id))).go();
@@ -122,6 +128,7 @@ class MessageOutbox {
             cuerpo: r.cuerpo,
             createdAt: r.createdAt,
             status: r.status == 'error' ? DeliveryStatus.error : DeliveryStatus.enviando,
+            respuesta: _decode(r.respuesta),
           ),
         )
         .toList();
@@ -137,6 +144,7 @@ class MessageOutbox {
           remitenteId: m.remitenteId,
           cuerpo: m.cuerpo,
           createdAt: m.createdAt,
+          respuesta: Value(_encode(m.respuesta)),
         ),
       ),
     );
@@ -157,9 +165,21 @@ class MessageOutbox {
             remitenteId: r.remitenteId,
             cuerpo: r.cuerpo,
             createdAt: r.createdAt,
+            respuesta: _decode(r.respuesta),
           ),
         )
         .toList();
+  }
+
+  static String? _encode(MessageQuote? q) => q == null ? null : jsonEncode(q.toJson());
+
+  static MessageQuote? _decode(String? s) {
+    if (s == null) return null;
+    try {
+      return MessageQuote.fromJson(jsonDecode(s));
+    } on FormatException {
+      return null;
+    }
   }
 
   /// Último id conocido: tras reconectar se piden por API los posteriores (p_after).

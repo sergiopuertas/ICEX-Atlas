@@ -82,3 +82,7 @@ jobs:
         env:
           ACCESS_MODE: ${{ vars.ACCESS_MODE || (inputs.environment == 'production' && 'alumni' || 'open_beta') }}
         run: python3 scripts/deploy/smoke_test.py
+      - name: Diagnóstico de avisos push (informativo; no falla)
+        if: always()
+        continue-on-error: true
+        run: python3 scripts/deploy/push_diagnostico.py

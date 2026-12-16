@@ -23,6 +23,8 @@ void main() {
         if (p['p_cuerpo'] == 'prohibido') throw const ForbiddenFailure('bloqueado');
         return {
           ...messageJson(p['p_id'] as String, from: 'me', cuerpo: p['p_cuerpo'] as String),
+          if (p['p_respuesta_a'] != null)
+            'respuesta': {'id': p['p_respuesta_a'], 'cuerpo': 'Hola', 'remitente_id': 'u-2'},
           'duplicado': false,
         };
       },
@@ -73,6 +75,35 @@ void main() {
       expect(api.last('send_message').params['p_to'], isNull);
     },
   );
+
+  test('respuesta: se guarda en la cola, se envía con p_respuesta_a y queda en la caché', () async {
+    const quote = MessageQuote(id: 'm-00', cuerpo: 'Hola', remitenteId: 'u-2');
+    final m = await outbox.enqueue(
+      id: 'm-02',
+      senderId: 'me',
+      cuerpo: '¡Hola!',
+      conversationId: 'c-1',
+      replyTo: quote,
+    );
+    expect(m.respuesta?.id, 'm-00');
+    // Sin red: sigue pendiente y conserva la cita (se ve igual tras reabrir la app).
+    network = false;
+    expect(await outbox.deliver('m-02'), isNull);
+    final pending = await outbox.pending(conversationId: 'c-1', senderId: 'me');
+    expect(pending.single.respuesta?.cuerpo, 'Hola');
+    network = true;
+    final sent = await outbox.deliver('m-02');
+    expect(api.last('send_message').params['p_respuesta_a'], 'm-00');
+    expect(sent!.respuesta?.remitenteId, 'u-2');
+    expect((await outbox.cached('c-1')).single.respuesta?.id, 'm-00');
+  });
+
+  test('un mensaje normal no manda p_respuesta_a (compatible con el servidor anterior)', () async {
+    await outbox.enqueue(id: 'm-03', senderId: 'me', cuerpo: 'Hola', conversationId: 'c-1');
+    await outbox.deliver('m-03');
+    expect(api.last('send_message').params.containsKey('p_respuesta_a'), isFalse);
+    expect((await outbox.cached('c-1')).single.respuesta, isNull);
+  });
 
   test('error definitivo → «error»; reintento manual lo reactiva', () async {
     await outbox.enqueue(id: 'm-03', senderId: 'me', cuerpo: 'prohibido', conversationId: 'c-1');

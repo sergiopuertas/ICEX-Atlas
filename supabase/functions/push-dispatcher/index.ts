@@ -1,8 +1,10 @@
 // push-dispatcher · invocada por pg_cron cada minuto (service_role).
 // 1) message_events → push "mensaje" a los destinatarios que lo desean (conectados o no: con la
 //    app en primer plano el sistema no lo muestra y la app enseña su propio aviso).
-// 2) push → notificaciones ya filtradas por preferencias; las novedades se expanden por socio.
-// Elimina tokens inválidos y confirma (ack) los mensajes procesados.
+// 2) push → notificaciones ya filtradas por preferencias; las novedades se expanden por socio y
+//    las publicaciones nuevas, a los seguidores del autor o a los miembros del club.
+// Elimina tokens inválidos, confirma (ack) los mensajes procesados y apunta cada envío (con el
+// error exacto del proveedor si falla) en notifications.push_deliveries para el diagnóstico.
 // Vacía la cola por lotes dentro de un presupuesto de tiempo, con envíos en paralelo acotados;
 // un mensaje que falla siempre se descarta tras `maxReads` lecturas (no bloquea la cola).
 import { handle, HttpError, json, log } from '../_shared/http.ts';
@@ -48,19 +50,28 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
   const deadline = now() + budgetMs;
   const stats = {
     mensajes: 0, notificaciones: 0, enviados: 0, fallidos: 0, tokens_invalidos: 0, destinatarios_online: 0,
-    descartados: 0, lotes: 0,
+    descartados: 0, lotes: 0, publicaciones_expandidas: 0,
   };
   const invalid = new Set<string>();
+  const records: Record<string, unknown>[] = [];
+  const record = (user_id: string, tipo: string, token: string | null, ok: boolean, error?: string) =>
+    records.push({ user_id, tipo, token, proveedor: sender.name, ok, error: error ?? null });
 
   const deliver = async (target: Target, title: string, body: string, data: Record<string, string>, collapseKey?: string) => {
+    if (!target.tokens.length && data.tipo === 'prueba') record(target.user_id, data.tipo, null, false, 'sin_dispositivo');
     for (const token of target.tokens) {
       try {
         const r = await sender.send({ token, title, body, data, collapseKey });
         if (r.ok) stats.enviados++;
         else if (r.invalidToken) invalid.add(token);
         else stats.fallidos++;
-      } catch {
+        record(target.user_id, data.tipo, token, r.ok, r.ok ? undefined : (r.invalidToken ? `token_caducado ${r.error ?? ''}`.trim() : r.error));
+        if (!r.ok && !r.invalidToken) log('push_send_failed', { tipo: data.tipo, error: r.error ?? null });
+      } catch (e) {
         stats.fallidos++;            // un token que falla no tumba el lote ni provoca reenvíos al resto
+        const error = String((e as Error).message ?? e).slice(0, 300);
+        record(target.user_id, data.tipo, token, false, error);
+        log('push_send_failed', { tipo: data.tipo, error });
       }
     }
   };
@@ -105,7 +116,10 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
         // mensajes de ese rato no avisaban. Con la app delante el sistema no muestra el push
         // (iOS y Android lo entregan a la app, que ya enseña su aviso emergente por Realtime).
         if (t.online) stats.destinatarios_online++;
-        const { title, body } = renderPush('mensaje', names[String(e.message.remitente_id)] ?? null, 1, {});
+        const quien = names[String(e.message.remitente_id)] ?? null;
+        const { title, body } = e.message.respuesta_a_remitente === uid
+          ? { title: quien ?? 'Un alumni', body: 'Ha respondido a tu mensaje' }
+          : renderPush('mensaje', quien, 1, {});
         await deliver(t, title, body,
           { tipo: 'mensaje', conversation_id: String(e.message.conversation_id), route: `/mensajes/${e.message.conversation_id}` },
           `conv-${e.message.conversation_id}`);
@@ -116,7 +130,9 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
   }
 
   // ------------------------------------------------------ notificaciones ------
+  let extraRounds = 0;
   while (now() < deadline) {
+    let expanded = false;
     const pushes = await rpc<QueueMsg[]>(db, 'svc_queue_read', { p_queue: 'push', p_qty: batch, p_vt: 120 });
     if (!pushes.length) break;
     stats.lotes++;
@@ -132,11 +148,18 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
     await runBatch('push', pushes, async (p) => {
       if (p.message.broadcast === 'novedad') {
         await rpc(db, 'svc_expand_broadcast', { p_post: p.message.post_id, p_titulo: p.message.titulo });
+        expanded = true;
+        return;
+      }
+      if (p.message.broadcast === 'post') {
+        await rpc(db, 'svc_expand_post', { p_post: p.message.post_id });
+        stats.publicaciones_expandidas++;
+        expanded = true;
         return;
       }
       const tipo = String(p.message.tipo);
       const t = byTipo.get(tipo)?.get(String(p.message.user_id));
-      if (!t || !t.wants || !t.tokens.length) return;
+      if (!t || !t.wants || (!t.tokens.length && tipo !== 'prueba')) return;
       const payload = (p.message.payload ?? {}) as Record<string, unknown>;
       const { title, body } = renderPush(tipo, names[String(p.message.actor_id)] ?? null, 1, payload);
       const route = pushRoute(tipo, payload);
@@ -144,9 +167,16 @@ export async function dispatch(db: Db, sender: PushSender, opts: DispatchOptions
         payload.post_id ? `${tipo}-${payload.post_id}` : undefined);
       stats.notificaciones++;
     });
-    if (pushes.length < batch) break;
+    // Lo que acaba de expandirse ya está en la cola: otra vuelta (como mucho dos) para enviarlo
+    // ahora en lugar de esperar al siguiente toque.
+    if (pushes.length < batch && !(expanded && extraRounds++ < 2)) break;
   }
 
+  if (records.length) {
+    // Antes de borrar los tokens caducados (se guarda su plataforma). Nunca tumba el reparto.
+    await rpc(db, 'svc_record_deliveries', { p_rows: records }).catch((e) =>
+      log('push_record_failed', { error: String((e as Error).message ?? e) }));
+  }
   if (invalid.size) {
     stats.tokens_invalidos = await rpc<number>(db, 'svc_drop_tokens', { p_tokens: [...invalid] });
   }

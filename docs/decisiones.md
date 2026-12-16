@@ -319,3 +319,23 @@ Guía: `docs/beta.md`.
 - Los mensajes privados avisan aunque el destinatario figure «en línea» (ver D-041):
   en iOS el aviso de salida de la app se perdía.
 
+
+## D-043 · Rework de avisos: red, hilos, eventos, diagnóstico y respuestas en el chat
+- Avisos nuevos, al estilo de LinkedIn: publicaciones de quien sigues (`publicacion_red`) y de tus clubs
+  (`club_publicacion`), menciones en comentarios, respuestas en hilos donde comentaste (`respuesta`), eventos
+  nuevos de tus clubs y recordatorio de los eventos a los que vas (`evento_recordatorio`, cada hora, una vez).
+  Preferencia nueva `push_red` para silenciar el push de publicaciones sin perderlas en la campana.
+- Reparto de publicaciones fuera de la transacción de publicar: el trigger encola `{broadcast: 'post'}` y el
+  repartidor llama a `api.svc_expand_post`, como las novedades oficiales. Se agrupa por autor mientras no se lea
+  (un autor que publica tres veces seguidas avisa una), y quien ya recibió una mención no recibe además el aviso.
+- Diagnóstico de verdad: cada envío queda en `notifications.push_deliveries` (7 días) con el error exacto del
+  proveedor. «Probar notificaciones» (Ajustes › Notificaciones) comprueba permiso y token, manda un aviso de
+  prueba y dice qué pasó: llegó al móvil, FCM lo aceptó, FCM lo rechazó y por qué, el servidor está en modo
+  simulación, o el repartidor no corre (cola atascada o 401 al llamarlo). `deploy-backend` imprime el mismo
+  diagnóstico de todo el entorno (`scripts/deploy/push_diagnostico.py`).
+- Prueba de punta a punta (`supabase/functions/tests_db/`) en CI: socios reales hacen cada acción contra la base
+  de datos y el repartidor real entrega a un emisor que graba; comprueba a quién llega cada aviso, texto y ruta.
+- Respuestas en el chat: el mensaje guarda una copia de lo citado (`respuesta_a`, `respuesta_cuerpo`,
+  `respuesta_remitente_id`), porque la tabla está particionada por id y así la cita se pinta sin otra consulta.
+  `send_message` solo acepta citar mensajes de la misma conversación. La base local de la app pasa a la
+  versión 2 (columna `respuesta` en la cola y en la caché).

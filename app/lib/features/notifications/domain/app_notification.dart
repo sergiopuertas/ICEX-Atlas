@@ -16,6 +16,10 @@ enum NotificationTipo {
   clubSolicitud,
   clubAceptado,
   mencion,
+  respuesta,
+  publicacionRed,
+  clubPublicacion,
+  eventoRecordatorio,
   sistema,
 }
 
@@ -35,6 +39,10 @@ NotificationTipo _parseTipo(String? s) => switch (s) {
   'club_solicitud' => NotificationTipo.clubSolicitud,
   'club_aceptado' => NotificationTipo.clubAceptado,
   'mencion' => NotificationTipo.mencion,
+  'respuesta' => NotificationTipo.respuesta,
+  'publicacion_red' => NotificationTipo.publicacionRed,
+  'club_publicacion' => NotificationTipo.clubPublicacion,
+  'evento_recordatorio' => NotificationTipo.eventoRecordatorio,
   _ => NotificationTipo.sistema,
 };
 
@@ -101,6 +109,7 @@ class NotificationPreferences {
     this.pushEventos = true,
     this.pushNovedades = true,
     this.pushJuegos = true,
+    this.pushRed = true,
     this.emailNovedades = false,
     this.emailResumenSemanal = false,
     this.consentimientoComunicaciones = false,
@@ -112,6 +121,7 @@ class NotificationPreferences {
     pushEventos: j['push_eventos'] as bool? ?? true,
     pushNovedades: j['push_novedades'] as bool? ?? true,
     pushJuegos: j['push_juegos'] as bool? ?? true,
+    pushRed: j['push_red'] as bool? ?? true,
     emailNovedades: j['email_novedades'] as bool? ?? false,
     emailResumenSemanal: j['email_resumen_semanal'] as bool? ?? false,
     consentimientoComunicaciones: j['consentimiento_comunicaciones'] as bool? ?? false,
@@ -124,6 +134,9 @@ class NotificationPreferences {
 
   /// Retos de pasatiempos y su resultado.
   final bool pushJuegos;
+
+  /// Publicaciones de quien sigues y de tus clubs.
+  final bool pushRed;
   final bool emailNovedades;
   final bool emailResumenSemanal;
   final bool consentimientoComunicaciones;
@@ -134,8 +147,75 @@ class NotificationPreferences {
     'push_eventos': pushEventos,
     'push_novedades': pushNovedades,
     'push_juegos': pushJuegos,
+    'push_red': pushRed,
     'email_novedades': emailNovedades,
     'email_resumen_semanal': emailResumenSemanal,
     'consentimiento_comunicaciones': consentimientoComunicaciones,
   };
+}
+
+/// Estado de los avisos push del propio socio (`api.push_status`): sus dispositivos, sus
+/// últimos envíos con el error exacto del proveedor y si el repartidor tiene trabajo atrasado.
+class PushStatus {
+  const PushStatus({
+    this.dispositivos = 0,
+    this.envios = const [],
+    this.pendientes = 0,
+    this.pendienteMasAntiguo,
+    this.llamadas = const {},
+  });
+
+  factory PushStatus.fromJson(Map<String, dynamic> j) {
+    final p = Map<String, dynamic>.from(j['pendientes'] as Map? ?? const {});
+    return PushStatus(
+      dispositivos: (j['dispositivos'] as List? ?? const []).length,
+      envios: (j['envios'] as List? ?? const [])
+          .map((e) => PushDelivery.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      pendientes: ((p['push'] as num?) ?? 0).toInt() + ((p['mensajes'] as num?) ?? 0).toInt(),
+      pendienteMasAntiguo: (p['mas_antiguo_s'] as num?)?.toInt(),
+      llamadas: Map<String, dynamic>.from(j['llamadas_ultima_hora'] as Map? ?? const {})
+          .map((k, v) => MapEntry(k, (v as num).toInt())),
+    );
+  }
+
+  final int dispositivos;
+  final List<PushDelivery> envios;
+
+  /// Avisos en cola sin repartir (de todos) y segundos que lleva esperando el más antiguo.
+  final int pendientes;
+  final int? pendienteMasAntiguo;
+
+  /// Respuestas de las Edge Functions a las llamadas de la base de datos en la última hora,
+  /// por código HTTP («200», «401»…).
+  final Map<String, int> llamadas;
+
+  /// Las llamadas al repartidor fallan por autorización (claves de servicio distintas).
+  bool get dispatcherUnauthorized => (llamadas['401'] ?? 0) > 0 && (llamadas['200'] ?? 0) == 0;
+}
+
+class PushDelivery {
+  const PushDelivery({
+    required this.tipo,
+    required this.ok,
+    required this.createdAt,
+    this.error,
+    this.proveedor,
+  });
+
+  factory PushDelivery.fromJson(Map<String, dynamic> j) => PushDelivery(
+    tipo: j['tipo'] as String? ?? '',
+    ok: j['ok'] as bool? ?? false,
+    error: j['error'] as String?,
+    proveedor: j['proveedor'] as String?,
+    createdAt: DateTime.parse(j['created_at'] as String),
+  );
+
+  final String tipo;
+  final bool ok;
+  final String? error;
+
+  /// `fcm` o `mock` (servidor sin cuenta de Firebase: los avisos no salen de verdad).
+  final String? proveedor;
+  final DateTime createdAt;
 }
