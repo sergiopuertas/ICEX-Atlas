@@ -114,3 +114,23 @@ Deno.test('FCM: solo se borra el token si el error es del token', () => {
   strictEqual(isInvalidTokenError(500, { error: { status: 'INTERNAL' } }), false);
   strictEqual(isInvalidTokenError(429, { error: { status: 'RESOURCE_EXHAUSTED' } }), false);
 });
+
+Deno.test('dispatch: los avisos que llevan horas en la cola se descartan sin enviar', async () => {
+  let reads = 0;
+  const now = Date.parse('2026-12-16T10:00:00Z');
+  const { db, calls } = fakeDb({
+    svc_queue_read: (a) => a.p_queue === 'push' && reads++ === 0 ? [
+      { msg_id: 1, read_ct: 1, enqueued_at: '2026-12-13T10:00:00Z', message: { user_id: 'bea', tipo: 'comentario', actor_id: 'ana', payload: {} } },
+      { msg_id: 2, read_ct: 1, enqueued_at: '2026-12-16T09:59:00Z', message: { user_id: 'bea', tipo: 'comentario', actor_id: 'ana', payload: {} } },
+    ] : [],
+    svc_push_targets: () => [{ user_id: 'bea', online: false, wants: true, tokens: ['tok-bea'] }],
+    svc_display_names: () => ({ ana: 'Ana' }),
+    svc_queue_ack: () => 2,
+    svc_record_deliveries: () => 1,
+  });
+  const sender = new MockPushSender();
+  const stats = await dispatch(db, sender, { now: () => now });
+  strictEqual(sender.sent.length, 1, 'solo el reciente');
+  strictEqual(stats.caducados, 1);
+  deepStrictEqual(calls.find((c) => c.fn === 'svc_queue_ack')!.args.p_ids, [1, 2], 'los dos salen de la cola');
+});

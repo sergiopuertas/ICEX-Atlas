@@ -67,10 +67,18 @@ def main() -> int:
        where not ok and created_at > now() - interval '24 hours'
        group by error order by veces desc limit 10""")
     try:
-        key = p.keys()["service_role"]
-        r = request("POST", f"{p.url}/functions/v1/push-dispatcher", None, {},
-                    headers={"Authorization": f"Bearer {key}", "apikey": key})
-        show("Llamada directa al repartidor", [r])
+        # Como la hace el cron: clave de servicio de Vault y el secreto compartido.
+        rows = p.sql("select name, decrypted_secret from vault.decrypted_secrets "
+                     "where name in ('service_role_key', 'service_call_secret')")
+        vault = {r["name"]: r["decrypted_secret"] for r in rows or []}
+        key = vault.get("service_role_key") or p.keys()["service_role"]
+        headers = {"Authorization": f"Bearer {key}"}
+        if vault.get("service_call_secret"):
+            headers["x-service-secret"] = vault["service_call_secret"]
+        else:
+            print("\n  ⚠ Vault no tiene service_call_secret: el cron no podrá llamar a las funciones")
+        r = request("POST", f"{p.url}/functions/v1/push-dispatcher", None, {}, headers=headers)
+        show("Llamada directa al repartidor (como el cron)", [r])
     except Exception as e:  # noqa: BLE001
         print(f"\n▸ Llamada directa al repartidor\n  ✗ {e}")
     return 0
