@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -62,7 +63,21 @@ class Project:
     def mgmt(self, method: str, path: str, body=None):
         if not self.token:
             sys.exit("✗ Esta operación necesita SUPABASE_ACCESS_TOKEN y SUPABASE_PROJECT_REF")
-        return request(method, f"{MGMT}/projects/{self.ref}{path}", self.token, body)
+        url = f"{MGMT}/projects/{self.ref}{path}"
+        # La Management API a veces responde 5xx o 429 aunque el cambio sea válido (p. ej. «Postgrest
+        # config update did not succeed within the expected time frame… Please retry»). Se reintentan
+        # solo los métodos idempotentes: un POST repetido podría aplicar algo dos veces.
+        attempts = 4 if method in ("GET", "PUT", "PATCH", "DELETE") else 1
+        for attempt in range(1, attempts + 1):
+            try:
+                return request(method, url, self.token, body)
+            except RuntimeError as e:
+                transient = any(f"HTTP {c}" in str(e) for c in (429, 500, 502, 503, 504))
+                if not transient or attempt == attempts:
+                    raise
+                wait = 10 * attempt
+                print(f"  · {method} {path}: error temporal, reintento {attempt}/{attempts - 1} en {wait} s", flush=True)
+                time.sleep(wait)
 
     def keys(self) -> dict[str, str]:
         """Claves del proyecto (anon y service_role). Así no hace falta guardarlas como secretos."""
