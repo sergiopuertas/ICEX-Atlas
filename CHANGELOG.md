@@ -6,6 +6,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 
 ## [Sin publicar]
 
+### Añadido
+- Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
+
 ### Cambiado
 - **Listas por lotes:** chats, comentarios, avisos, publicaciones de un perfil, clubs, miembros, solicitudes y
   apuntados se cargan de 30 en 30 (o menos) al bajar, como ya hacían el feed y la red.
