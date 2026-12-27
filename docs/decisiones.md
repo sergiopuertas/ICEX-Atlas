@@ -372,10 +372,12 @@ Guía: `docs/beta.md`.
   cursor opaco. Las funciones antiguas siguen, con un tope de 100, para las betas ya instaladas: se pueden quitar
   cuando nadie use la 1.2.1. `get_comments` comprueba el permiso una vez y no por fila (de 512 a 8 ms con 2.000
   comentarios).
+- `mention_suggestions` se llama en cada letra tras «@»: elige primero y monta solo las 8 tarjetas que salen, y mira el
+  nombre en `busqueda` sin volver a normalizarlo (entre 2 y 8 veces más rápido, con los mismos resultados).
 - `games.notify_result` avisa solo a quien está conectado (latido de menos de 90 s): antes, un mensaje de Realtime por
   cada persona de la red, conectada o no.
 - **Medido en local** (4 núcleos, cliente y servidor en la misma máquina, así que no equivale a una instancia de
   Supabase): 1.000 usuarios a la vez, 236 peticiones/s, p95 30 ms, 0 errores y los 1.000 con tiempo real, con los
   límites de Realtime subidos a los de Pro. Con 6.000 socios en la base, todos los endpoints por debajo de 200 ms.
 - **Límite conocido:** el plan gratuito corta el tiempo real en 200 conexiones. Con 30.000 socios (30 veces el
-  objetivo), las sugerencias de menciones y de personas pasan de 200 ms; no se optimizan hasta que haga falta.
+  objetivo), las sugerencias de personas pasan de 200 ms; no se optimizan hasta que haga falta.

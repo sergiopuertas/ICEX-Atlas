@@ -10,6 +10,8 @@
 --   4) Resultados de pasatiempos: el aviso en tiempo real va solo a quien está conectado. Antes
 --      se enviaba a toda la red de quien jugaba, estuviera o no en la app.
 --   5) El historial de pg_cron se purga: crecía sin límite (una tarea corre cada 10 s).
+--   6) mention_suggestions (se llama en cada letra tras «@») montaba 100 tarjetas para enseñar 8
+--      y volvía a normalizar miles de nombres.
 --
 -- Cursores de las funciones nuevas: array JSON con la clave de orden de la última fila. Son
 -- opacos para la app.
@@ -280,3 +282,59 @@ $$;
 select cron.unschedule('cron-history-purge') where exists (select 1 from cron.job where jobname = 'cron-history-purge');
 select cron.schedule('cron-history-purge', '20 3 * * *',
   $$delete from cron.job_run_details where end_time < now() - interval '3 days'$$);
+
+-- ------------------------------------------------- 6. sugerencias al escribir «@» --
+
+create or replace function api.mention_suggestions(p_query text default '', p_limit int default 8)
+returns jsonb language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  v_uid uuid := identity.require_member();
+  v_q text := util.normalize(trim(coalesce(p_query, '')));
+  v_limit int := least(greatest(coalesce(p_limit, 8), 1), 20);
+  v_people jsonb;
+  v_clubs jsonb;
+begin
+  if char_length(v_q) > 60 then v_q := left(v_q, 60); end if;
+  -- «busqueda» empieza por el nombre ya normalizado: que la coincidencia empiece dentro del
+  -- nombre se sabe por su posición, sin volver a normalizar miles de nombres en cada letra.
+  with net as materialized (
+    select f.seguido_id as id from social.follows f where f.seguidor_id = v_uid
+    union select f.seguidor_id from social.follows f where f.seguido_id = v_uid),
+  candidates as (
+    -- Tu red (no hace falta índice: es acotada).
+    (select p.user_id, p.nombre, true as mine, starts_with(p.busqueda, v_q) as starts from profiles.profiles p join net on net.id = p.user_id
+      where v_q = '' or strpos(p.busqueda, v_q) between 1 and char_length(p.nombre)
+      order by p.nombre limit 50)
+    union all
+    -- El resto: índice trigram de búsqueda (solo con 2+ letras).
+    (select p.user_id, p.nombre, false, starts_with(p.busqueda, v_q) from profiles.profiles p
+      where char_length(v_q) >= 2 and p.busqueda like '%' || v_q || '%'
+        and strpos(p.busqueda, v_q) <= char_length(p.nombre)
+      order by p.seguidores_count desc, p.user_id limit 50)),
+  -- Primero se eligen los que salen y solo a esos se les monta la tarjeta.
+  chosen as (
+    select c.user_id, c.nombre, bool_or(c.mine) as mine, c.starts
+      from candidates c
+      join identity.members m on m.user_id = c.user_id and m.status = 'active'
+     where c.user_id <> v_uid and not social.is_blocked_between(v_uid, c.user_id)
+     group by c.user_id, c.nombre, c.starts
+     order by mine desc, starts desc, c.nombre, c.user_id
+     limit v_limit)
+  select coalesce(jsonb_agg(profiles.card(p, v_uid, c.mine) order by c.mine desc, c.starts desc, c.nombre, c.user_id),
+                  '[]'::jsonb)
+    into v_people
+    from chosen c join profiles.profiles p on p.user_id = c.user_id;
+
+  select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'nombre', c.nombre, 'ciudad', c.ciudad, 'pais', c.pais,
+                    'miembros_count', c.miembros_count) order by c.mine desc, c.nombre), '[]'::jsonb)
+    into v_clubs
+    from (select x.id, x.nombre, x.ciudad, x.pais, x.miembros_count, x.mine
+            from (select c.id, c.nombre, c.ciudad, c.pais, c.miembros_count,
+                         exists (select 1 from clubs.club_members cm where cm.club_id = c.id and cm.user_id = v_uid) as mine
+                    from clubs.clubs c
+                   where v_q = '' or util.normalize(c.nombre || ' ' || c.ciudad) like '%' || v_q || '%') x
+           order by x.mine desc, x.nombre limit 5) c;
+  return jsonb_build_object('socios', v_people, 'clubs', v_clubs);
+end;
+$$;
