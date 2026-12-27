@@ -6,6 +6,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 
 ## [Sin publicar]
 
+### Añadido
+- Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
+
 ## [1.2.1-beta] - 2026-12-16
 
 ### Añadido
