@@ -30,7 +30,7 @@ Probadores (Android) → Firebase App Distribution (APK firmado)
 Supabase «icex-atlas-staging» (UE, plan gratuito)
   Auth: email + contraseña, confirmación por correo (SMTP de Mailrelay), hooks de las migraciones
   Postgres: migraciones del repo + config 'access.mode' = open_beta
-  Edge Functions: orientador, push, borrado de cuenta… (las seis del repo)
+  Edge Functions: orientador, push, borrado de cuenta… (las siete del repo)
         ▲
 GitHub Actions
   «Deploy backend» (staging | carga): db push → functions deploy → configure_supabase.py → smoke_test.py

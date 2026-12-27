@@ -24,7 +24,7 @@ from supa import Project, lit, opt
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "supabase" / "templates"
 
-# Secretos de las Edge Functions que se copian si están definidos (ver .env.example).
+# Secretos de las Edge Functions que se copian si están definidos (ver docs/beta.md).
 FUNCTION_SECRETS = [
     "LLM_PROVIDER", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "EMBEDDINGS_PROVIDER",
     "PUSH_PROVIDER", "FCM_SERVICE_ACCOUNT_JSON", "WP_BASE_URL", "WP_SYNC_TOKEN",
