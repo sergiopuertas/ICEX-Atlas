@@ -1,7 +1,7 @@
 require "base64"
 
 # Fastlane de ICEX Atlas. Ejecutar desde app/:  bundle exec fastlane <plataforma> <lane>
-# Secretos: variables de entorno (ver .env.example). Publicar en tiendas es una PARADA HUMANA:
+# Secretos: variables de entorno (ver docs/beta.md). Publicar en tiendas es una PARADA HUMANA:
 # estas lanes suben a canales internos (TestFlight / pista interna); la promoción a producción la hace una persona.
 
 default_platform(:android)

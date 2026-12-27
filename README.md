@@ -33,6 +33,8 @@ de la web de la asociación.
 | [`docs/runbook.md`](docs/runbook.md) | Despliegue a producción, rotación de claves, restauración de copias |
 | [`docs/beta-invitados.md`](docs/beta-invitados.md) | Beta sin autenticación (entrar solo con un nombre) y cómo publicarla en TestFlight y Google Play / Firebase |
 | [`docs/PARADAS_HUMANAS.md`](docs/PARADAS_HUMANAS.md) | Lo que debe hacer una persona: cuentas, contratos, WordPress, tiendas |
+| [`docs/migracion-claude.md`](docs/migracion-claude.md) | Seguir el desarrollo desde otra cuenta de Claude: qué mover, qué no y cómo comprobarlo |
+| [`CLAUDE.md`](CLAUDE.md) | Reglas y comandos que lee Claude al empezar cada sesión |
 | [`wordpress/README.md`](wordpress/README.md) | WordPress como proveedor OpenID Connect y endpoint de membresías |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historial de versiones |
 | [`SECURITY.md`](SECURITY.md) | Cómo avisar de una vulnerabilidad |
@@ -89,8 +91,8 @@ docs/       arquitectura, decisiones, runbook, paradas humanas
 ## Seguridad
 
 - La clave `service_role` **nunca** está en la app ni en el panel. Solo en secretos de Edge Functions y CI.
-- No hay secretos en el repositorio. Las plantillas están en `.env.example`, `app/env/example.json` y
-  `supabase/functions/.env.local.example`.
+- No hay secretos en el repositorio. Las plantillas están en `app/env/example.json`,
+  `app/env/staging.example.json` y `supabase/functions/.env.local.example`; la lista de secretos, en `docs/beta.md`.
 - RLS en todas las tablas (un test lo comprueba) y solo el esquema `api` expuesto.
 - Dependabot vigila las dependencias de Flutter, npm, Fastlane, Docker y GitHub Actions.
 - **¿Has encontrado una vulnerabilidad?** No abras una issue: sigue [`SECURITY.md`](SECURITY.md).
