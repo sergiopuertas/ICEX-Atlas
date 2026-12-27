@@ -159,7 +159,7 @@ def generate():
              select u.id, 'Publicación ' || k, now() - k * interval '7 hours'
                from g_users u, generate_series(1, 1500) k where u.n = 1;
              insert into notifications.notifications (user_id, tipo, actor_ids, payload, leido, created_at, updated_at)
-             select u.id, 'nuevo_seguidor', array[u.id], '{{}}', k > 50, now() - k * interval '1 hour', now() - k * interval '1 hour'
+             select u.id, 'nuevo_seguidor', array[u.id], '{}', k > 50, now() - k * interval '1 hour', now() - k * interval '1 hour'
                from g_users u, generate_series(1, 3000) k where u.n = 1;
              insert into social.follows (seguidor_id, seguido_id, created_at)
              select u.id, h.id, now() - u.n * interval '1 minute' from g_users h, g_users u
