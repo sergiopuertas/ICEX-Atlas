@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Genera el banco inicial de los pasatiempos como migración SQL.
 
+Desde D-048 los pasatiempos se generan solos en la base de datos (`games.prepare_next()`):
+este banco es solo el respaldo y no hace falta ampliarlo.
+
     python3 scripts/games/generate_bank.py --out supabase/migrations/<ts>_games_bank.sql
 
 - Sudokus 9×9 y 6×6 y tableros de «Sedes» con SOLUCIÓN ÚNICA (se comprueba con un
