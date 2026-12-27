@@ -175,6 +175,11 @@ jobs:
         run: |
           python -m pip install "psycopg[binary]"
           python supabase/stress/concurrency.py
+      - name: Vaciado de la beta (toda tabla nueva tiene que estar clasificada; aquí no borra nada)
+        run: |
+          source scripts/lib/supabase-env.sh
+          SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY \
+          DEPLOY_ENVIRONMENT=local python scripts/deploy/vaciar_beta.py inventario
       - name: Escalabilidad (comunidad sintética de 6.000 socios)
         # El runner tiene 2 vCPU: 24 conexiones a la vez hacen cola (≈ 12 por núcleo). La consulta más cara
         # (clusters del mapa del mundo, ~55 ms en serie) queda en ~520-640 ms de p95 según el runner, así que
