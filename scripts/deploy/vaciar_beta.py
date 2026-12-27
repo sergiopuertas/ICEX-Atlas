@@ -49,7 +49,7 @@ DE_USUARIOS = {
 # Lo que la app necesita para funcionar: no se toca.
 DE_LA_APP = {
     "config.app_config",
-    "games.bank", "games.daily_puzzles", "games.missions", "games.paises",
+    "games.bank", "games.daily_puzzles", "games.missions", "games.paises", "games.palabras",
     "geo.ciudades", "geo.paises", "geo.centro_pais",
     "util.push_nudge",
 }
