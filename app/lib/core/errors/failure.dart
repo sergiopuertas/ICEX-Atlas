@@ -25,6 +25,8 @@ sealed class AppFailure implements Exception {
       case '415':
       case '413':
         return ValidationFailure(msg);
+      case '503': // servicio apagado o caído (p. ej. el Orientador sin IA): el mensaje lo explica
+        return UnavailableFailure(msg);
       default:
         return UnknownFailure(msg);
     }
@@ -54,6 +56,10 @@ final class RateLimitedFailure extends AppFailure {
 
 final class ValidationFailure extends AppFailure {
   const ValidationFailure(super.message);
+}
+
+final class UnavailableFailure extends AppFailure {
+  const UnavailableFailure(super.message);
 }
 
 final class UnknownFailure extends AppFailure {

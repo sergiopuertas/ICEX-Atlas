@@ -1,7 +1,7 @@
 -- Funcionales: directorio (pg_trgm), sugerencias, orientador (límite), RGPD, particiones UUIDv7.
 begin;
 \ir helpers.inc
-select plan(23);
+select plan(25);
 
 select user_id as ana from profiles.profiles where nombre = 'Ana Ortega Jiménez' \gset
 select tests.authenticate_as(:'ana');
@@ -48,6 +48,13 @@ select lives_ok($$select api.orientador_reserve(gen_random_uuid(), 'fase_1', 'Al
 select lives_ok($$select api.orientador_reserve(gen_random_uuid(), 'fase_1', 'Alemania', 'Energía', 'Otra')$$, 'Orientador: 2ª consulta');
 select throws_ok($$select api.orientador_reserve(gen_random_uuid(), 'fase_1', 'Alemania', 'Energía', 'Tercera')$$, 'P0001', null,
   'Orientador: límite diario por socio');
+select throws_ok($$select api.svc_orientador_release(gen_random_uuid())$$, '42501', null,
+  'Orientador: un socio no puede liberar consultas (se saltaría el límite)');
+select tests.clear_authentication();
+select api.svc_orientador_release(id) from orientador.queries where user_id = :'ana' limit 1;
+select tests.authenticate_as(:'ana');
+select lives_ok($$select api.orientador_reserve(gen_random_uuid(), 'fase_1', 'Alemania', 'Energía', 'Tras un fallo')$$,
+  'Orientador: una consulta liberada no gasta cupo');
 
 -- ------------------------------------------------------------------- RGPD ----
 select ok((api.export_my_data() -> 'perfil' ->> 'nombre') = 'Ana Ortega Jiménez', 'Exportación: incluye el perfil');

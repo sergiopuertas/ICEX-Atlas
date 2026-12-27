@@ -33,6 +33,29 @@ FUNCTION_SECRETS = [
 SECRET_FIELDS = {"smtp_pass"}
 
 
+LLM_REQUIRED = {
+    "openai-compatible": ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"),
+    "anthropic": ("LLM_API_KEY", "LLM_MODEL"),
+    "mock": (),
+}
+
+
+def check_llm() -> None:
+    """El Orientador necesita un proveedor de IA: avisa si no hay y para si está a medias."""
+    provider = opt("LLM_PROVIDER")
+    if not provider:
+        print("::warning::Orientador sin IA: faltan los secretos LLM_* y la app dirá que no está "
+              "disponible. Ver docs/beta.md («IA del Orientador»).")
+        return
+    if provider not in LLM_REQUIRED:
+        sys.exit(f"✗ LLM_PROVIDER debe ser uno de {', '.join(LLM_REQUIRED)}")
+    if provider == "mock":
+        print("::warning::LLM_PROVIDER=mock: el Orientador responde con plantillas de prueba, no con IA.")
+    missing = [n for n in LLM_REQUIRED[provider] if not opt(n)]
+    if missing:
+        sys.exit(f"✗ LLM_PROVIDER={provider} necesita también: {', '.join(missing)} (ver docs/beta.md)")
+
+
 ACCESS_MODES = ("alumni", "open_beta", "guest_beta")
 
 
@@ -131,6 +154,7 @@ def main(argv: list[str]) -> int:
     p = Project()
     print(f"→ Proyecto {p.ref} ({p.url})")
 
+    check_llm()
     auth = auth_config()
     if not opt("SMTP_HOST") and access_mode() != "guest_beta":
         print("  ⚠ Sin SMTP propio: Supabase solo envía 2 correos/hora y solo a miembros del equipo.\n"

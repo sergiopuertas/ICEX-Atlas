@@ -361,3 +361,13 @@ Guía: `docs/beta.md`.
   (texto, sin enlace) y exportar tus datos no cambian.
 - «Probar notificaciones» se quita de la app una vez confirmado que los avisos llegan. Las funciones
   `api.send_test_push` y `api.push_status` se quedan en el servidor para el diagnóstico.
+
+## D-046 · El Orientador no se hace pasar por IA
+- En staging nunca se configuraron los secretos `LLM_*`. El valor por defecto era `mock`, así que el Orientador (guiado
+  y chat) contestaba con unas pocas plantillas, con el aviso «generada con IA», y nada lo delataba.
+- `mock` hay que pedirlo explícitamente (desarrollo y tests). Sin proveedor, o si falla, la función responde 503
+  `ai_unavailable`, la app enseña el mensaje y la consulta no gasta cupo (`api.svc_orientador_release`, solo servicio).
+  Sustituye al respaldo a `mock` de D-045.
+- Las llamadas admiten los modelos actuales: Claude rechaza `temperature`, y los modelos que razonan devuelven el
+  contenido en bloques y gastan `max_tokens` en razonar (de 600-700 a 4.000).
+- El despliegue avisa si no hay IA, para si la configuración está a medias y prueba el Orientador con dos preguntas.

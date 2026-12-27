@@ -86,7 +86,7 @@ Entornos: **staging** y **production**. Son dos proyectos Supabase en la misma r
 | `OIDC_CLIENT_SECRET` | Cambiar en WordPress (`OIDC_CLIENTS`) y en el proveedor (`PUT` del paso 1.5) en la misma ventana | Los inicios de sesión fallan unos minutos |
 | `WP_SYNC_TOKEN` | Cambiar `ICEX_ATLAS_SYNC_TOKEN` en `wp-config.php` y el secreto de la función | — |
 | `FCM_SERVICE_ACCOUNT_JSON` | Nueva clave en Google Cloud IAM, `supabase secrets set`, borrar la antigua | — |
-| `LLM_API_KEY` | En el panel del proveedor, y después `supabase secrets set` | Mientras tanto responde el proveedor de respaldo |
+| `LLM_API_KEY` | En el panel del proveedor, y después `supabase secrets set` | Mientras tanto el Orientador avisa de que no está disponible |
 
 Si una clave se filtra, rótala de inmediato y revisa los *Auth logs* y los *API logs* del periodo. Si había datos personales
 afectados, la asociación debe valorar la notificación a la AEPD (72 h).
@@ -146,6 +146,7 @@ Si cambia el dominio, cámbialo también en `AndroidManifest.xml` (intent-filter
 | Todos los socios ven «acceso solo para socios» | Falta `custom_claims_allowlist` en el proveedor o el hook está desactivado | Pasos 1.3 y 1.5 |
 | Los mensajes no llegan en tiempo real | «Allow public access» activado o el JWT no tiene el claim `icex_member_verified` | Paso 1.6, cerrar sesión y volver a entrar |
 | No llegan push | Faltan los secretos de Vault, falla `FCM_SERVICE_ACCOUNT_JSON` o el dispositivo no tiene token | Pasos 1.7 y 1.8, y `cron.job_run_details` |
-| El orientador responde siempre lo mismo | Falla el proveedor de IA y entra el respaldo | Logs de `orientador` y `LLM_API_KEY` |
+| El Orientador dice que no está disponible | Faltan los secretos `LLM_*` (`orientador_sin_ia` en los logs) o falla el proveedor (`orientador_llm_error`, con el código HTTP) | Logs de `orientador`, secretos `LLM_*` y saldo del proveedor |
+| El Orientador responde siempre lo mismo | `LLM_PROVIDER=mock` en ese entorno | Configurar un proveedor real (`docs/beta.md`) |
 | Un enlace compartido abre la web y no la app | Falta la huella SHA-256 de Play o el Team ID en los secretos de `share`, o el dominio no está en el App ID | Runbook §6 bis |
 | La app da error 404 en RPC | No se expone el esquema `api` | Paso 1.2 |

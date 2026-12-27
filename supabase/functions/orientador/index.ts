@@ -3,14 +3,34 @@
 // Reserva cupo diario → embedding de la consulta → contexto pgvector (publicaciones y
 // perfiles que aceptan ser sugeridos) → borrador del LLM (proveedor intercambiable) →
 // respuesta con pasos concretos y alumni sugeridos (siempre reales, nunca inventados por el LLM).
+// Si no hay IA configurada o falla, 503 con un mensaje claro y se devuelve la consulta al cupo:
+// nunca se responde con plantillas como si fueran de la IA (D-046).
 import { handle, HttpError, json, log, rpcError } from '../_shared/http.ts';
-import { type Db, userClient } from '../_shared/supabase.ts';
+import { type Db, serviceClient, userClient } from '../_shared/supabase.ts';
 import {
-  type ChatTurn, embeddingsFromEnv, type EmbeddingsProvider, llmFromEnv, type LlmProvider, MockLlm, type OrientadorInput,
+  type ChatTurn, embeddingsFromEnv, type EmbeddingsProvider, llmFromEnv, type LlmProvider, type OrientadorInput,
   toPgVector,
 } from '../_shared/ai.ts';
 
 const FASES = new Set(['fase_0', 'fase_1', 'fase_2', 'activo']);
+
+const NO_DISPONIBLE = 'El Orientador no está disponible en este momento. Inténtalo más tarde.';
+
+/** Con el proveedor de pruebas no se dice que la respuesta es de una IA. */
+const aviso = (llm: LlmProvider, conIa: string) =>
+  llm.name === 'mock' ? 'Respuesta de ejemplo del entorno de pruebas: no la ha generado una IA.' : conIa;
+
+/** Pide la respuesta al LLM; si falla, libera la consulta reservada y responde 503. */
+async function generar<T>(service: () => Db, id: string, llm: LlmProvider, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    log('orientador_llm_error', { provider: llm.name, error: (e as Error).message.slice(0, 80) });
+    const released = await service().rpc('svc_orientador_release', { p_id: id });
+    if (released.error) log('orientador_release_error', { code: released.error.code ?? '' });
+    throw new HttpError(503, 'ai_unavailable', 'El Orientador no ha podido responder. No se ha descontado de tu límite; inténtalo de nuevo.');
+  }
+}
 
 export interface OrientadorRequest { fase: string; pais: string; sector: string; consulta: string }
 
@@ -32,7 +52,7 @@ export function motivo(p: Perfil, req: OrientadorRequest): string {
   return p.pais === req.pais ? `${base} — conoce el mercado de ${req.pais}` : base;
 }
 
-export async function orientar(db: Db, req: OrientadorRequest, emb: EmbeddingsProvider, llm: LlmProvider) {
+export async function orientar(db: Db, req: OrientadorRequest, emb: EmbeddingsProvider, llm: LlmProvider, service: () => Db = serviceClient) {
   const id = crypto.randomUUID();
   const reserve = await db.rpc('orientador_reserve', {
     p_id: id, p_fase: req.fase, p_pais: req.pais, p_sector: req.sector, p_consulta: req.consulta,
@@ -46,15 +66,7 @@ export async function orientar(db: Db, req: OrientadorRequest, emb: EmbeddingsPr
   const publicaciones = (ctx.data?.publicaciones ?? []) as { post_id: string; extracto: string }[];
 
   const input: OrientadorInput = { ...req, contexto: { publicaciones, perfiles } };
-  let proveedor = llm.name;
-  let draft;
-  try {
-    draft = await llm.draft(input);
-  } catch (e) {
-    log('orientador_llm_fallback', { provider: llm.name, error: (e as Error).message.slice(0, 80) });
-    proveedor = `${llm.name}→mock`;
-    draft = await new MockLlm().draft(input);
-  }
+  const draft = await generar(service, id, llm, () => llm.draft(input));
 
   const respuesta = {
     id,
@@ -64,11 +76,11 @@ export async function orientar(db: Db, req: OrientadorRequest, emb: EmbeddingsPr
       user_id: p.user_id, slug: p.slug, nombre: p.nombre, fase: p.fase, promocion: p.promocion, motivo: motivo(p, req),
     })),
     publicaciones: publicaciones.slice(0, 3),
-    aviso: 'Recomendaciones orientativas generadas con IA. Contrasta trámites, visados y condiciones con fuentes oficiales.',
+    aviso: aviso(llm, 'Recomendaciones orientativas generadas con IA. Contrasta trámites, visados y condiciones con fuentes oficiales.'),
     restantes: reserve.data?.restantes ?? null,
-    proveedor,
+    proveedor: llm.name,
   };
-  const done = await db.rpc('orientador_complete', { p_id: id, p_respuesta: respuesta, p_proveedor: proveedor });
+  const done = await db.rpc('orientador_complete', { p_id: id, p_respuesta: respuesta, p_proveedor: llm.name });
   if (done.error) rpcError(done.error);
   return respuesta;
 }
@@ -93,7 +105,7 @@ export function validateChat(body: Record<string, unknown>): OrientadorChatReque
 }
 
 /** Respuesta libre: gasta una consulta del cupo diario, como el Orientador guiado. */
-export async function conversar(db: Db, req: OrientadorChatRequest, emb: EmbeddingsProvider, llm: LlmProvider) {
+export async function conversar(db: Db, req: OrientadorChatRequest, emb: EmbeddingsProvider, llm: LlmProvider, service: () => Db = serviceClient) {
   const id = crypto.randomUUID();
   const pregunta = req.mensajes.at(-1)!.texto;
   const reserve = await db.rpc('orientador_reserve', {
@@ -110,15 +122,7 @@ export async function conversar(db: Db, req: OrientadorChatRequest, emb: Embeddi
   const publicaciones = (ctx.data?.publicaciones ?? []) as { post_id: string; extracto: string }[];
 
   const input = { ...req, contexto: { publicaciones, perfiles } };
-  let proveedor = llm.name;
-  let texto: string;
-  try {
-    texto = await llm.chat(input);
-  } catch (e) {
-    log('orientador_chat_fallback', { provider: llm.name, error: (e as Error).message.slice(0, 80) });
-    proveedor = `${llm.name}→mock`;
-    texto = await new MockLlm().chat(input);
-  }
+  const texto = await generar(service, id, llm, () => llm.chat(input));
   const ref = { fase: req.fase ?? '', pais: req.pais ?? '', sector: req.sector ?? '', consulta: pregunta };
   const respuesta = {
     id,
@@ -126,11 +130,11 @@ export async function conversar(db: Db, req: OrientadorChatRequest, emb: Embeddi
     alumni: perfiles.slice(0, 3).map((p) => ({
       user_id: p.user_id, slug: p.slug, nombre: p.nombre, fase: p.fase, promocion: p.promocion, motivo: motivo(p, ref),
     })),
-    aviso: 'Respuesta orientativa generada con IA. Contrasta trámites, visados y condiciones con fuentes oficiales.',
+    aviso: aviso(llm, 'Respuesta orientativa generada con IA. Contrasta trámites, visados y condiciones con fuentes oficiales.'),
     restantes: reserve.data?.restantes ?? null,
-    proveedor,
+    proveedor: llm.name,
   };
-  const done = await db.rpc('orientador_complete', { p_id: id, p_respuesta: respuesta, p_proveedor: proveedor });
+  const done = await db.rpc('orientador_complete', { p_id: id, p_respuesta: respuesta, p_proveedor: llm.name });
   if (done.error) rpcError(done.error);
   return respuesta;
 }
@@ -139,13 +143,18 @@ if (import.meta.main) {
   Deno.serve({ port: Number(Deno.env.get("FN_PORT") ?? 8000) }, handle(async (req) => {
     if (req.method !== 'POST') throw new HttpError(405, 'method', 'Usa POST');
     const raw = await req.json().catch(() => ({}));
+    const llm = llmFromEnv();
+    if (!llm) {
+      log('orientador_sin_ia', { provider: Deno.env.get('LLM_PROVIDER') ?? '' });
+      throw new HttpError(503, 'ai_unavailable', NO_DISPONIBLE);
+    }
     if (raw?.modo === 'chat') {
-      const result = await conversar(userClient(req), validateChat(raw), embeddingsFromEnv(), llmFromEnv());
+      const result = await conversar(userClient(req), validateChat(raw), embeddingsFromEnv(), llm);
       log('orientador_chat_ok', { provider: result.proveedor, alumni: result.alumni.length });
       return json(req, result);
     }
     const body = validate(raw);
-    const result = await orientar(userClient(req), body, embeddingsFromEnv(), llmFromEnv());
+    const result = await orientar(userClient(req), body, embeddingsFromEnv(), llm);
     log('orientador_ok', { provider: result.proveedor, alumni: result.alumni.length });
     return json(req, result);
   }));

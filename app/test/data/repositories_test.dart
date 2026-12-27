@@ -383,6 +383,10 @@ void main() {
     expect(AppFailure.fromCode('P0001', 'x', hint: 'rate_limited'), isA<RateLimitedFailure>());
     expect(AppFailure.fromCode('429', 'x'), isA<RateLimitedFailure>());
     expect(AppFailure.fromCode('P0001', 'x'), isA<UnknownFailure>());
+    expect(
+      AppFailure.fromCode('503', 'El Orientador no está disponible'),
+      isA<UnavailableFailure>().having((f) => f.message, 'message', contains('Orientador')),
+    );
     expect(AppFailure.fromCode('22023', 'x'), isA<ValidationFailure>());
     expect(AppFailure.fromCode('415', 'x'), isA<ValidationFailure>());
     expect(AppFailure.fromCode(null, null), isA<UnknownFailure>());
