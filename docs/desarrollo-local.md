@@ -156,8 +156,8 @@ que Supabase local tiene permitido para volver tras el login. Si lo cambias, el 
 En VS Code tienes todo el código: `app/`, `admin/`, `supabase/` (migraciones, funciones y tests), `docker/`,
 `wordpress/`, `scripts/` y `docs/`. Para orientarte, `docs/arquitectura.md` explica cómo encaja cada pieza.
 
-**No hay secretos reales en ningún sitio todavía.** Los de producción (claves de Supabase, Firebase, Apple, IA…)
-se crearán al resolver `docs/PARADAS_HUMANAS.md` y vivirán en gestores de secretos, nunca en Git. Los secretos
+**En el repositorio no hay secretos reales.** Los de la beta (Supabase, Firebase, firma de Android) están en los entornos
+de GitHub, y los de producción se crearán al resolver `docs/PARADAS_HUMANAS.md`. Nunca van en Git. Los secretos
 **de desarrollo** se generan en tu máquina y git los ignora a propósito:
 
 | Fichero | Qué contiene | Quién lo crea |
@@ -167,8 +167,8 @@ se crearán al resolver `docs/PARADAS_HUMANAS.md` y vivirán en gestores de secr
 | `docker/certs/*` | CA de desarrollo y certificado TLS del IdP | `setup-local.sh` (`dev-certs.sh`) |
 | Claves locales de Supabase | anon/service_role y contraseña de la BD **locales** | `supabase status` las muestra |
 
-Las plantillas que documentan cada variable (`.env.example`, `app/env/example.json` y
-`supabase/functions/.env.local.example`) sí están en el repositorio.
+Las plantillas que documentan cada variable (`app/env/example.json`, `app/env/staging.example.json`
+y `supabase/functions/.env.local.example`) sí están en el repositorio.
 
 ## 8. Tests desde VS Code
 

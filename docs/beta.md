@@ -30,7 +30,7 @@ Probadores (Android) → Firebase App Distribution (APK firmado)
 Supabase «icex-atlas-staging» (UE, plan gratuito)
   Auth: email + contraseña, confirmación por correo (SMTP de Mailrelay), hooks de las migraciones
   Postgres: migraciones del repo + config 'access.mode' = open_beta
-  Edge Functions: orientador, push, borrado de cuenta… (las seis del repo)
+  Edge Functions: orientador, push, borrado de cuenta… (las siete del repo)
         ▲
 GitHub Actions
   «Deploy backend» (staging | carga): db push → functions deploy → configure_supabase.py → smoke_test.py
@@ -203,6 +203,21 @@ secretos, el paso se salta con un aviso y la publicación sigue.
 
 Para cada versión nueva: fusiona en la rama, lanza *Deploy backend → staging* si hay migraciones o funciones nuevas
 y después *Release beta*.
+
+### Empezar otra beta desde cero
+*Actions → Vaciar beta → Run workflow* (script `scripts/deploy/vaciar_beta.py`):
+1. Con **inventario** cuenta lo que hay, sin nombres ni correos y sin cambiar nada.
+2. Con **vaciar**, y escribiendo `VACIAR staging`, borra **todas** las cuentas, también las de administración, y lo
+   que han generado (publicaciones, chats, clubes, avisos, partidas, fotos). Conserva el esquema, la configuración,
+   las ciudades y los pasatiempos. Al acabar pasa la prueba de humo. **No se puede deshacer:** el plan gratuito no
+   tiene copias de seguridad.
+
+Hazlo después de *Deploy backend* y justo antes de *Release beta*. Luego vuelve a crear la cuenta de la asociación
+(`docs/beta-invitados.md`, «Cuenta de la asociación»). Quien tenga la app antigua sale a la portada y puede entrar
+otra vez como usuario nuevo.
+
+Si una migración añade una tabla, clasifícala en el script (de los usuarios o de la app): sin eso, la CI falla y el
+vaciado no borra nada.
 
 ## Prueba de carga (mié 9 dic)
 

@@ -4,7 +4,7 @@ Pasos que **solo puede hacer una persona de ICEX Alumni**: crear cuentas, contra
 o tocar WordPress. Todo el código, la configuración y los scripts que los rodean ya están en el repositorio.
 Sigue el orden. Cada paso indica qué desbloquea. Los valores obtenidos se guardan **solo** en gestores de secretos
 (GitHub Environments, `supabase secrets`, gestor de contraseñas de la asociación), nunca en el repositorio.
-La lista de variables está en `.env.example`.
+La lista de secretos y variables está en `docs/beta.md` (paso 4).
 
 Leyenda: ☐ pendiente · Responsable sugerido entre corchetes.
 
@@ -125,8 +125,8 @@ Guía completa y calendario en `docs/beta.md`. Beta inicial: **solo Android y to
    Cuota anual de 99 USD. Después:
    1. Registra el App ID `es.icexalumni.atlas` (capacidades: Push Notifications, Associated Domains si hay deep links web).
    2. En App Store Connect, crea la app «ICEX Atlas».
-   3. Crea una API Key de App Store Connect (rol *App Manager*) → secretos `APP_STORE_CONNECT_KEY_ID`,
-      `APP_STORE_CONNECT_ISSUER_ID` y `APP_STORE_CONNECT_KEY_CONTENT`. Define también `APPLE_TEAM_ID`.
+   3. Crea una API Key de App Store Connect (rol *App Manager*) → secretos `APP_STORE_CONNECT_API_KEY_ID`,
+      `APP_STORE_CONNECT_API_ISSUER_ID` y `APP_STORE_CONNECT_API_KEY_CONTENT` (el `.p8` en base64). Define también `APPLE_TEAM_ID`.
    4. Crea un repositorio Git **privado** para certificados de Fastlane match y ejecuta una sola vez, desde un Mac,
       `cd app && bundle exec fastlane match appstore`. Fija `MATCH_PASSWORD` y `MATCH_GIT_URL`.
    5. Rellena la ficha: privacidad (*App Privacy*: identificadores, contenido de usuario, ubicación aproximada;
@@ -165,7 +165,7 @@ Guía completa y calendario en `docs/beta.md`. Beta inicial: **solo Android y to
    El MVP **no envía emails propios**: el acceso es por WordPress y los avisos son push o internos. Si se activa el
    email (avisos de mensajes no leídos), elige un proveedor con servidores y tratamiento en la UE (p. ej. Brevo,
    Mailjet o Amazon SES `eu-west-3`), firma el DPA, verifica el dominio (SPF, DKIM, DMARC) y rellena las variables
-   `EMAIL_*` reservadas en `.env.example`.
+   `EMAIL_*` (aún no las usa el código).
 
 ☐ **F3. Teselas del mapa** [responsable técnico]
    Contrata un proveedor con SLA y servidores en la UE (MapTiler, Stadia Maps…). OpenStreetMap no permite este uso en

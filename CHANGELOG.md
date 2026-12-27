@@ -6,6 +6,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 
 ## [Sin publicar]
 
+### Añadido
+- Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
+
 ### Corregido
 - **Orientador:** respondía siempre con las mismas plantillas porque el servidor no tenía ninguna IA configurada. Ahora
   solo contesta la IA; si no está configurada o falla, lo dice y la consulta no gasta el límite diario.

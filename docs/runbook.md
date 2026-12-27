@@ -9,12 +9,15 @@ Entornos: **staging** y **production**. Son dos proyectos Supabase en la misma r
 ## 1. Primer despliegue de un entorno
 
 1. **Enlazar y aplicar migraciones.** Ejecuta en GitHub Actions el flujo *Deploy backend* (`deploy-backend.yml`), eligiendo el entorno.
-   El flujo hace `supabase link`, `db push --dry-run`, `db push` y `functions deploy` de las seis funciones.
+   El flujo hace `supabase link`, `db push --dry-run`, `db push`, `functions deploy` de las siete funciones,
+   `configure_supabase.py` y la prueba de humo. `configure_supabase.py` ya hace los pasos 2, 3, 7 y 8, y las URLs y el cierre de
+   registros del 4: quedan aquí como referencia. Siguen siendo manuales desactivar el proveedor Email en producción
+   (paso 4), el OIDC (paso 5) y Realtime (paso 6).
    En local, el equivalente es:
    ```bash
    supabase link --project-ref <ref> -p "$SUPABASE_DB_PASSWORD"
-   supabase db push --dry-run && supabase db push
-   for f in push-dispatcher orientador orientador-indexer media-upload account-delete membership-sync; do
+   supabase db push --remote --dry-run && supabase db push --remote   # la CLI 3 va a la base local sin --remote
+   for f in push-dispatcher orientador orientador-indexer media-upload account-delete membership-sync share; do
      supabase functions deploy "$f" --project-ref <ref>; done
    ```
    El seed (`supabase/seed.sql`) es **solo para local**. `db push` no lo aplica.
@@ -55,7 +58,7 @@ Entornos: **staging** y **production**. Son dos proyectos Supabase en la misma r
    ```
 
 8. **Secretos de las Edge Functions.** Ejecuta `supabase secrets set --env-file <fichero> --project-ref <ref>`.
-   El fichero sigue la sección «Edge Functions» de `.env.example`:
+   El fichero lleva una línea `NOMBRE=valor` por cada secreto:
    `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `EMBEDDINGS_PROVIDER=supabase-gte-small`, `PUSH_PROVIDER=fcm`,
    `FCM_SERVICE_ACCOUNT_JSON`, `WP_BASE_URL`, `WP_SYNC_TOKEN`, `MEMBERSHIP_MAX_REVOKE_RATIO`, `ADMIN_ALLOWED_ORIGINS`.
 
