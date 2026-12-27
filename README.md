@@ -18,7 +18,7 @@ de la web de la asociación.
 - **Mensajes** en tiempo real con notificaciones push.
 - **Eventos, ofertas y clubes** con inscripción, solicitudes de entrada y administradores.
 - **Pasatiempos** diarios con ranking de tu red.
-- **Orientador**: asistente que responde a tus dudas profesionales y sugiere alumni que pueden ayudarte.
+- **Orientador**: dices lo que necesitas y te recomienda publicaciones de la comunidad, que puedes ir afinando.
 - **Panel de administración** web, RGPD (exportar y borrar la cuenta) y moderación.
 
 - **App:** Flutter 3.47.9 (N-1, FVM) · Riverpod · go_router · Drift · FCM · Sentry

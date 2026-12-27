@@ -54,6 +54,7 @@ jobs:
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
       AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
+      ORIENTADOR_IA: ${{ vars.ORIENTADOR_IA }}
     steps:
       - uses: actions/checkout@v7
       - name: Secretos de firma presentes
@@ -151,6 +152,7 @@ jobs:
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       # Beta de invitados (ACCESS_MODE=guest_beta en el entorno): la app entra sin cuenta.
       AUTH_MODE: ${{ vars.ACCESS_MODE == 'guest_beta' && 'guest' || 'password' }}
+      ORIENTADOR_IA: ${{ vars.ORIENTADOR_IA }}
     steps:
       - uses: actions/checkout@v7
       - name: Cuenta de Apple configurada

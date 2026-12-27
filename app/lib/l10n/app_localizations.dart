@@ -3913,6 +3913,156 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El orientador está escribiendo…'**
   String get orientadorChatThinking;
+
+  /// No description provided for @searchIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Dime qué necesitas y te recomiendo publicaciones de la comunidad. Después, afina hasta dar con ello.'**
+  String get searchIntro;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: prácticas en México'**
+  String get searchHint;
+
+  /// No description provided for @searchHintRefine.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade algo más para afinar…'**
+  String get searchHintRefine;
+
+  /// No description provided for @searchSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get searchSend;
+
+  /// No description provided for @searchRestart.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar de nuevo'**
+  String get searchRestart;
+
+  /// No description provided for @searchRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar «{criterion}»'**
+  String searchRemove(String criterion);
+
+  /// No description provided for @searchFound.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{He encontrado 1 publicación.} other{He encontrado {count} publicaciones.}}'**
+  String searchFound(int count);
+
+  /// No description provided for @searchRefine.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Afinamos?'**
+  String get searchRefine;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay publicaciones con todo eso. Quita algún filtro o prueba con otras palabras.'**
+  String get searchEmpty;
+
+  /// No description provided for @searchNotUnderstood.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesito alguna pista más: un país, un sector, un tema…'**
+  String get searchNotUnderstood;
+
+  /// No description provided for @searchExamples.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con'**
+  String get searchExamples;
+
+  /// No description provided for @searchExample1.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas en Alemania'**
+  String get searchExample1;
+
+  /// No description provided for @searchExample2.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos de energía'**
+  String get searchExample2;
+
+  /// No description provided for @searchExample3.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar la Fase II'**
+  String get searchExample3;
+
+  /// No description provided for @searchExample4.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribuidores en México'**
+  String get searchExample4;
+
+  /// No description provided for @searchLastDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde ayer'**
+  String get searchLastDay;
+
+  /// No description provided for @searchLastWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Última semana'**
+  String get searchLastWeek;
+
+  /// No description provided for @searchLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Último mes'**
+  String get searchLastMonth;
+
+  /// No description provided for @searchLastYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Último año'**
+  String get searchLastYear;
+
+  /// No description provided for @searchTypeGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones generales'**
+  String get searchTypeGeneral;
+
+  /// No description provided for @searchTypeEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos'**
+  String get searchTypeEvent;
+
+  /// No description provided for @searchTypeJob.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas'**
+  String get searchTypeJob;
+
+  /// No description provided for @searchTypeAchievement.
+  ///
+  /// In es, this message translates to:
+  /// **'Logros'**
+  String get searchTypeAchievement;
+
+  /// No description provided for @searchTypeNews.
+  ///
+  /// In es, this message translates to:
+  /// **'Comunicados'**
+  String get searchTypeNews;
+
+  /// No description provided for @searchFacet.
+  ///
+  /// In es, this message translates to:
+  /// **'{label} · {count}'**
+  String searchFacet(String label, int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:icex_atlas/core/api/api_client.dart';
 import 'package:icex_atlas/core/api/page.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
+import 'package:icex_atlas/features/orientador/domain/post_search.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 
 /// Club ofrecido al mencionar.
@@ -133,6 +134,12 @@ class FeedRepository {
     await _api.rpcJson('get_saved_posts', {'p_cursor': cursor}),
     Post.fromJson,
   );
+
+  /// Orientador: publicaciones que encajan con la búsqueda, las que más coinciden primero.
+  Future<PostSearchResults> search(PostSearch search, {String? cursor}) async =>
+      PostSearchResults.fromJson(
+        await _api.rpcJson('search_posts', {...search.toParams(), 'p_cursor': cursor}),
+      );
 
   /// Socios y clubs que encajan con lo escrito tras «@» (tu red primero).
   Future<MentionSuggestions> mentionSuggestions(String query) async {

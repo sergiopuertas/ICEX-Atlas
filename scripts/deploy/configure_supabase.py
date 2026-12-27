@@ -41,11 +41,10 @@ LLM_REQUIRED = {
 
 
 def check_llm() -> None:
-    """El Orientador necesita un proveedor de IA: avisa si no hay y para si está a medias."""
+    """La IA del Orientador es opcional (D-049): informa si no hay y para si está a medias."""
     provider = opt("LLM_PROVIDER")
     if not provider:
-        print("::warning::Orientador sin IA: faltan los secretos LLM_* y la app dirá que no está "
-              "disponible. Ver docs/beta.md («IA del Orientador»).")
+        print("  · Orientador sin IA: busca publicaciones del feed (docs/beta.md, «IA del Orientador»).")
         return
     if provider not in LLM_REQUIRED:
         sys.exit(f"✗ LLM_PROVIDER debe ser uno de {', '.join(LLM_REQUIRED)}")

@@ -113,6 +113,9 @@ def main() -> int:
         check("items" in rpc("search_directory", {"p_query": "a"}), "directorio")
         post = rpc("create_post", {"p_id": uuid7(), "p_texto": "Prueba de humo del despliegue (se borra sola)"})
         check(bool(post.get("id")), "publicar")
+        found = rpc("search_posts", {"p_textos": ["trabajo"], "p_limit": 5})
+        check(isinstance(found.get("items"), list) and "facetas" in found,
+              "Orientador: busca publicaciones")
         rpc("delete_post", {"p_id": post["id"]})
         if opt("LLM_PROVIDER") not in ("", "mock"):
             check_orientador(p.url, {"apikey": anon, "Authorization": f"Bearer {token}"})

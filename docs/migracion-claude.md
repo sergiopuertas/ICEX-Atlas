@@ -108,7 +108,7 @@ uno está en [`beta.md`](beta.md), paso 4.
 | `FIREBASE_ANDROID_APP_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `GOOGLE_SERVICES_JSON_BASE64` | Configurados |
 | `PUSH_PROVIDER`, `FCM_SERVICE_ACCOUNT_JSON` | Configurados |
 | `ACCESS_MODE` (variable) | `guest_beta` |
-| `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | **Vacíos**: sin ellos el Orientador avisa de que no está disponible (D-046). Cómo rellenarlos: [`beta.md`](beta.md), «IA del Orientador» |
+| `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | **Vacíos**: el Orientador busca publicaciones sin IA (D-049). Para encender la IA, estos secretos y la variable `ORIENTADOR_IA=true`: [`beta.md`](beta.md), «IA del Orientador» |
 | `EMBEDDINGS_PROVIDER` | Vacío: los alumni sugeridos salen de una búsqueda simple por palabras (`mock`) |
 | `SMTP_*` | Vacíos (la beta de invitados no envía correos) |
 | `PRIVACY_URL`, `FEEDBACK_URL`, `SENTRY_DSN` | Vacíos; `PRIVACY_URL` es necesaria para las tiendas |

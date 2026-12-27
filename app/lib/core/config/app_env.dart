@@ -25,6 +25,7 @@ class AppEnv {
     this.privacyUrl = '',
     this.shareBaseUrl = defaultShareBaseUrl,
     this.externalShare = false,
+    this.orientadorIa = false,
   });
 
   factory AppEnv.fromEnvironment() => const AppEnv(
@@ -54,6 +55,7 @@ class AppEnv {
     privacyUrl: String.fromEnvironment('PRIVACY_URL'),
     shareBaseUrl: String.fromEnvironment('SHARE_BASE_URL', defaultValue: defaultShareBaseUrl),
     externalShare: bool.fromEnvironment('EXTERNAL_SHARE'),
+    orientadorIa: bool.fromEnvironment('ORIENTADOR_IA'),
   );
 
   /// Web de la asociación (antes `icex-alumni.es`, un dominio que no existe: el botón
@@ -105,6 +107,11 @@ class AppEnv {
   /// enlaces no funciona: el código sigue entero y se vuelve a encender con
   /// `--dart-define=EXTERNAL_SHARE=true`, sin tocar nada más. Ver D-045.
   final bool externalShare;
+
+  /// Orientador con IA (guiado y chat). Apagado por defecto: el Orientador busca publicaciones
+  /// del feed y ayuda a afinar, sin IA ni coste. Encenderlo (`ORIENTADOR_IA=true`) solo tiene
+  /// sentido con un proveedor de IA configurado en el servidor (docs/beta.md). Ver D-049.
+  final bool orientadorIa;
 
   bool get passwordAuth => authMode == 'password';
 

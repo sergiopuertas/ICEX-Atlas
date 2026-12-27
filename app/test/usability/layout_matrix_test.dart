@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_harness.dart';
@@ -38,6 +39,47 @@ const betaScreens = <String, String?>{
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  group('Orientador con resultados', () {
+    for (final MapEntry(key: device, value: size) in Screens.all.entries) {
+      for (final scale in textScales) {
+        testWidgets('$device · texto ${(scale * 100).round()} %', (t) async {
+          await pumpApp(
+            t,
+            appHarness(fullDemoApi()),
+            size: size,
+            textScale: scale,
+            location: '/orientador',
+          );
+          await t.enterText(
+            find.byKey(const Key('search-input')),
+            'Eventos de energía este mes en Alemania con empresas distribuidoras agroalimentarias',
+          );
+          await t.testTextInput.receiveAction(TextInputAction.search);
+          await settleData(t);
+          expect(find.byKey(const Key('search-restart')), findsOneWidget);
+          expect(t.takeException(), isNull);
+        });
+      }
+    }
+  });
+
+  group('Orientador con IA', () {
+    for (final MapEntry(key: device, value: size) in Screens.all.entries) {
+      for (final scale in textScales) {
+        testWidgets('$device · texto ${(scale * 100).round()} %', (t) async {
+          await pumpApp(
+            t,
+            appHarness(fullDemoApi(), env: iaEnv),
+            size: size,
+            textScale: scale,
+            location: '/orientador',
+          );
+          expect(t.takeException(), isNull);
+        });
+      }
+    }
+  });
 
   for (final MapEntry(key: screen, value: location) in screens.entries) {
     group(screen, () {

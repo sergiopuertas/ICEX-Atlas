@@ -7,11 +7,14 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 ## [Sin publicar]
 
 ### Añadido
+- **Orientador:** recomienda publicaciones de la comunidad. Escribes lo que necesitas («ofertas de energía en México») y
+  afinas con más palabras o con filtros de tipo, país, sector y fecha. No usa IA ni tiene límite diario.
 - Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
 
 ### Corregido
-- **Orientador:** respondía siempre con las mismas plantillas porque el servidor no tenía ninguna IA configurada. Ahora
-  solo contesta la IA; si no está configurada o falla, lo dice y la consulta no gasta el límite diario.
+- **Orientador:** respondía siempre con las mismas plantillas porque el servidor no tenía ninguna IA configurada. La
+  orientación guiada y el chat con IA quedan apagados (`ORIENTADOR_IA`) hasta contratar un proveedor. Cuando se enciendan,
+  si la IA falla lo dirán y la consulta no gastará el límite diario.
 
 ## [1.2.1-beta] - 2026-12-16
 

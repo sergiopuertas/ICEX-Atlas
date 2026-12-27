@@ -11,5 +11,6 @@
   "FEEDBACK_URL": "",
   "PRIVACY_URL": "",
   "SHARE_BASE_URL": "https://atlas.icex-alumni.com",
-  "EXTERNAL_SHARE": false
+  "EXTERNAL_SHARE": false,
+  "ORIENTADOR_IA": false
 }

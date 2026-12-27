@@ -67,7 +67,7 @@ void main() {
     });
   });
 
-  group('Orientador', () {
+  group('Orientador con IA', () {
     testWidgets('sin texto libre ni ideas prefabricadas; el contexto viene del perfil', (t) async {
       final api = fullDemoApi()
         ..responders['orientador'] = (_) => {
@@ -76,7 +76,7 @@ void main() {
           'alumni': <Object>[],
           'aviso': 'Aviso',
         };
-      await pumpApp(t, appHarness(api), location: '/orientador');
+      await pumpApp(t, appHarness(api, env: iaEnv), location: '/orientador');
       expect(find.text('Ideas para empezar'), findsNothing);
       expect(find.byType(ActionChip), findsNothing);
       expect(find.byType(TextField), findsNothing, reason: 'sin campo de texto');
@@ -103,7 +103,7 @@ void main() {
           'aviso': 'Respuesta orientativa generada con IA.',
           'restantes': 3,
         };
-      await pumpApp(t, appHarness(api), location: '/orientador');
+      await pumpApp(t, appHarness(api, env: iaEnv), location: '/orientador');
       await t.tap(find.byKey(const Key('orientador-chat')));
       await settleData(t);
       expect(find.text('Pregunta al orientador'), findsOneWidget);
@@ -126,7 +126,7 @@ void main() {
     testWidgets('el chat avisa del límite diario sin perder la pregunta', (t) async {
       final api = fullDemoApi()
         ..responders['orientador'] = failWith(const RateLimitedFailure('límite'));
-      await pumpApp(t, appHarness(api), location: '/orientador/chat');
+      await pumpApp(t, appHarness(api, env: iaEnv), location: '/orientador/chat');
       await t.tap(find.text('¿Cómo preparo la entrevista de Fase II?'));
       await settleData(t);
       expect(find.byKey(const Key('orientador-chat-error')), findsOneWidget);
