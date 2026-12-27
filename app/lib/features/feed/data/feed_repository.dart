@@ -110,10 +110,11 @@ class FeedRepository {
       Post.fromJson(await _api.rpcJson('cancel_post_signup', {'p_post': postId}));
 
   /// Quién se ha apuntado (solo para quien publica).
-  Future<List<ProfileCard>> signups(String postId) async => (await _api.rpcList(
-    'get_post_signups',
-    {'p_post': postId},
-  )).map(ProfileCard.fromJson).toList();
+  Future<CursorPage<ProfileCard>> signups(String postId, {String? cursor}) async =>
+      CursorPage.fromJson(
+        await _api.rpcJson('get_post_signups_page', {'p_post': postId, 'p_cursor': cursor}),
+        ProfileCard.fromJson,
+      );
 
   /// Fotos del «después» de un evento (sustituye la lista).
   Future<Post> setAfterMedia(String postId, List<String> media) async => Post.fromJson(

@@ -135,6 +135,51 @@ def generate():
              insert into notifications.notifications (user_id, tipo, actor_ids, payload, leido, created_at, updated_at)
              select u.id, 'nuevo_seguidor', array[u.id], '{}', k > 3, now() - k * interval '1 day', now() - k * interval '1 day'
                from g_users u cross join generate_series(1, 15) k;"""),
+            ("casos extremos", """
+             -- Un socio con 600 chats (uno con 20.000 mensajes), 1.500 publicaciones,
+             -- 3.000 avisos y 2.000 seguidores; una publicación con 2.000
+             -- comentarios e inscritos, y un club con 1.500 miembros y 300 solicitudes.
+             create temp table g_heavy as
+             select gen_random_uuid() as id, h.id as a, u.id as b, u.n
+               from g_users h join g_users u on u.n between 1001 and 1600 where h.n = 1;
+             insert into messaging.conversations (id, direct_key, creado_por)
+             select id, messaging.direct_key(a, b), a from g_heavy;
+             insert into messaging.conversation_members (conversation_id, user_id)
+             select id, a from g_heavy union all select id, b from g_heavy;
+             insert into messaging.messages (id, conversation_id, remitente_id, cuerpo, created_at)
+             select util.uuid_v7(now() - k * interval '2 minutes'), h.id, case when k % 2 = 0 then h.a else h.b end,
+                    'Mensaje ' || k, now() - k * interval '2 minutes'
+               from g_heavy h cross join lateral generate_series(1, case when h.n = 1001 then 20000 else 20 end) k;
+             update messaging.conversations c set ultimo_mensaje_id = l.id, ultimo_mensaje_en = l.created_at,
+                    ultimo_mensaje_preview = l.cuerpo
+               from g_heavy g cross join lateral (select m.id, m.created_at, m.cuerpo from messaging.messages m
+                                                   where m.conversation_id = g.id order by m.id desc limit 1) l
+              where c.id = g.id;
+             insert into feed.posts (autor_id, texto, created_at)
+             select u.id, 'Publicación ' || k, now() - k * interval '7 hours'
+               from g_users u, generate_series(1, 1500) k where u.n = 1;
+             insert into notifications.notifications (user_id, tipo, actor_ids, payload, leido, created_at, updated_at)
+             select u.id, 'nuevo_seguidor', array[u.id], '{{}}', k > 50, now() - k * interval '1 hour', now() - k * interval '1 hour'
+               from g_users u, generate_series(1, 3000) k where u.n = 1;
+             insert into social.follows (seguidor_id, seguido_id, created_at)
+             select u.id, h.id, now() - u.n * interval '1 minute' from g_users h, g_users u
+              where h.n = 1 and u.n between 2 and 2000 on conflict do nothing;
+             create temp table g_big as select gen_random_uuid() as post, gen_random_uuid() as club;
+             insert into feed.posts (id, autor_id, tipo, titulo, texto, inscripcion, created_at)
+             select b.post, u.id, 'evento', 'Evento de escala', 'Evento con muchísima gente', true, now()
+               from g_big b, g_users u where u.n = 1;
+             insert into feed.comments (post_id, autor_id, texto, created_at)
+             select b.post, u.id, 'Comentario ' || u.n, now() - u.n * interval '1 second'
+               from g_big b, g_users u where u.n <= 2000;
+             insert into feed.post_signups (post_id, user_id) select b.post, u.id from g_big b, g_users u where u.n <= 2000;
+             insert into clubs.clubs (id, nombre, ciudad, pais, ubicacion, miembros_count)
+             select club, 'Club de escala', 'Madrid', 'España',
+                    extensions.st_point(-3.70, 40.41)::extensions.geography, 1500 from g_big;
+             insert into clubs.club_members (club_id, user_id, rol)
+             select b.club, u.id, case when u.n = 1 then 'organizador' else 'miembro' end::clubs.club_rol
+               from g_big b, g_users u where u.n <= 1500;
+             insert into clubs.join_requests (club_id, user_id)
+             select b.club, u.id from g_big b, g_users u where u.n between 1501 and 1800;"""),
             ("contadores", """
              analyze profiles.profiles, social.follows, feed.posts, feed.recommendations, feed.comments,
                      messaging.messages, messaging.conversation_members;
@@ -183,6 +228,10 @@ def cleanup():
             "delete from messaging.messages m using messaging.conversation_members cm, d where cm.conversation_id = m.conversation_id and cm.user_id = d.id",
             "delete from messaging.conversations c using messaging.conversation_members cm, d where cm.conversation_id = c.id and cm.user_id = d.id",
             "delete from messaging.conversation_members cm using d where cm.user_id = d.id",
+            "delete from clubs.join_requests x using clubs.clubs c where c.id = x.club_id and c.nombre = 'Club de escala'",
+            "delete from clubs.club_members x using clubs.clubs c where c.id = x.club_id and c.nombre = 'Club de escala'",
+            "delete from clubs.clubs where nombre = 'Club de escala'",
+            "delete from feed.post_signups x using d where x.user_id = d.id",
             "delete from feed.comments x using feed.posts p, d where x.post_id = p.id and p.autor_id = d.id",
             "delete from feed.comments x using d where x.autor_id = d.id",
             "delete from feed.recommendations x using feed.posts p, d where x.post_id = p.id and p.autor_id = d.id",
@@ -217,6 +266,11 @@ def endpoints(cl: Client, i: int):
     calls = {
         "get_feed": lambda: cl.call("get_feed", p_limit=20),
         "get_feed (pág. 2)": None,
+        "get_feed_general": lambda: cl.call("get_feed_general", p_limit=20),
+        "get_saved_posts": lambda: cl.call("get_saved_posts"),
+        "mention_suggestions": lambda: cl.call("mention_suggestions", p_query=["gar", "lu", "ana", "", "pe"][i % 5]),
+        "games_today": lambda: cl.call("games_today"),
+        "games_leaderboard": lambda: cl.call("games_leaderboard", p_periodo="semana"),
         "search_directory (texto)": lambda: cl.call("search_directory", p_query=["garcía", "sener", "export", "madrid", "lu"][i % 5]),
         "search_directory (filtros)": lambda: cl.call("search_directory", p_promocion=1 + i % 60, p_tab="exterior"),
         "suggestions": lambda: cl.call("suggestions"),
@@ -312,11 +366,46 @@ def measure_load(users, seconds=20, conns=24):
     report(lat, LOAD_P95_BUDGET_MS, f"Bajo carga ({conns} conexiones en paralelo)")
 
 
+def measure_extremes():
+    """La cuenta con más de todo, y la 2.ª página de cada lista: paginar no puede ser más lento."""
+    uid = q1("select user_id::text from profiles.profiles where slug = 'escala-1'")
+    conv = q1("""select conversation_id::text from messaging.messages where conversation_id in
+                 (select conversation_id from messaging.conversation_members where user_id = %s)
+                 group by 1 order by count(*) desc limit 1""", uid)
+    post = q1("select id::text from feed.posts where titulo = 'Evento de escala'")
+    club = q1("select id::text from clubs.clubs where nombre = 'Club de escala'")
+    cl = Client(uid)
+    lists = {
+        "list_conversations": {}, "list_notifications": {}, "get_user_posts": {"p_user": uid},
+        "list_follows": {"p_user": uid}, "get_comments": {"p_post": post}, "get_feed": {}, "get_feed_general": {},
+        "list_club_members_page": {"p_club": club}, "list_club_requests_page": {"p_club": club},
+        "get_post_signups_page": {"p_post": post},
+    }
+    lat: dict[str, list[float]] = {}
+    sizes = set()
+    for _ in range(10):
+        for name, args in lists.items():
+            ms, r = timed(lambda: cl.call(name, **args))
+            lat.setdefault(name, []).append(ms)
+            cursor = r["next_cursor"]
+            ms, r2 = timed(lambda: cl.call(name, p_cursor=cursor, **args))
+            lat.setdefault(f"{name} (pág. 2)", []).append(ms)
+            sizes.add(max(len(r["items"]), len(r2["items"])))
+        ms, r = timed(lambda: cl.call("get_messages", p_conversation=conv))
+        lat.setdefault("get_messages", []).append(ms)
+        ms, _ = timed(lambda: cl.call("get_messages", p_conversation=conv, p_before=r["items"][0]["id"]))
+        lat.setdefault("get_messages (anteriores)", []).append(ms)
+    cl.close()
+    check(max(sizes) <= 50, f"ninguna lista devuelve más de 50 filas de una vez (máx. {max(sizes)})")
+    report(lat, P95_BUDGET_MS, "Casos extremos (600 chats, 20.000 mensajes en uno, 2.000 comentarios)")
+
+
 # ------------------------------------------------------------------ planes ----------
 
 # Recorridos completos revisados y aceptados (el planificador acierta: ver motivo).
 ALLOWED_SEQ = {
     ("suggestions", "profiles"): "une ~1.500 candidatos; un hash join con un recorrido es más barato que 1.500 búsquedas",
+    ("mention_suggestions", "profiles"): "«a», «pe»… encajan con buena parte del directorio: recorrerlo sale más barato que el índice",
 }
 
 HOT = ["feed.posts", "social.follows", "feed.recommendations", "feed.comments", "messaging.messages",
@@ -367,6 +456,8 @@ def main():
     measure_serial(users[:5])
     print("▶ Latencia en serie (60 socios distintos)")
     report(measure_serial(users), P95_BUDGET_MS, "En serie")
+    print("▶ Casos extremos")
+    measure_extremes()
     print("▶ Latencia bajo carga")
     measure_load(users, seconds=int(os.environ.get("LOAD_SECONDS", "20")))
     print("▶ Planes de ejecución")

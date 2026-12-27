@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
-import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/map/application/club_lists.dart';
 import 'package:icex_atlas/features/map/application/map_controller.dart';
 import 'package:icex_atlas/features/map/domain/map_models.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 import 'package:icex_atlas/shared/widgets/person_tile.dart';
 
 /// Solicitudes de entrada a un club (solo admins): aceptar o rechazar.
@@ -20,12 +21,14 @@ class ClubRequestsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final requests = ref.watch(clubRequestsProvider(clubId));
+    void loadMore() => ref.read(clubRequestsProvider(clubId).notifier).loadMore().ignore();
     Future<void> resolve(ClubRequest r, {required bool accept}) async {
       try {
-        await ref.read(clubsRepositoryProvider).resolve(clubId, r.user.userId, accept: accept);
+        await ref
+            .read(clubRequestsProvider(clubId).notifier)
+            .resolve(r.user.userId, accept: accept);
         if (accept) ref.read(uiSoundsProvider).play(UiSound.success);
         ref
-          ..invalidate(clubRequestsProvider(clubId))
           ..invalidate(clubMembersProvider(clubId))
           ..invalidate(clubsListProvider);
         await ref.read(clubControllerProvider(clubId).notifier).reload();
@@ -37,17 +40,21 @@ class ClubRequestsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.clubRequests)),
       body: switch (requests) {
-        AsyncData(:final value) when value.isEmpty => Center(
+        AsyncData(:final value) when value.items.isEmpty && !value.hasMore => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(l.clubRequestsEmpty, textAlign: TextAlign.center),
           ),
         ),
-        AsyncData(:final value) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            for (final r in value)
-              IcexCard(
+        AsyncData(:final value) => LoadMoreOnScroll(
+          onLoadMore: loadMore,
+          child: ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: value.items.length + (value.hasMore ? 1 : 0),
+            itemBuilder: (context, i) {
+              if (i == value.items.length) return LoadMoreFooter(onLoadMore: loadMore);
+              final r = value.items[i];
+              return IcexCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -81,8 +88,9 @@ class ClubRequestsPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
-          ],
+              );
+            },
+          ),
         ),
         AsyncError(:final error) => ErrorView(error: error),
         _ => const LoadingView(),
@@ -103,10 +111,10 @@ class ClubMembersPage extends ConsumerWidget {
     final members = ref.watch(clubMembersProvider(clubId));
     final iAmAdmin = ref.watch(clubControllerProvider(clubId)).value?.isAdmin ?? false;
     final myId = ref.watch(sessionUserIdProvider);
+    void loadMore() => ref.read(clubMembersProvider(clubId).notifier).loadMore().ignore();
     Future<void> setRole(ClubMember m, {required bool admin}) async {
       try {
-        await ref.read(clubsRepositoryProvider).setRole(clubId, m.user.userId, admin: admin);
-        ref.invalidate(clubMembersProvider(clubId));
+        await ref.read(clubMembersProvider(clubId).notifier).setRole(m.user.userId, admin: admin);
         await ref.read(clubControllerProvider(clubId).notifier).reload();
       } on Object catch (e) {
         if (context.mounted) showSnack(context, ErrorView.messageFor(l, e));
@@ -116,11 +124,15 @@ class ClubMembersPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.clubMembersTitle)),
       body: switch (members) {
-        AsyncData(:final value) => ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          children: [
-            for (final m in value)
-              PersonTile(
+        AsyncData(:final value) => LoadMoreOnScroll(
+          onLoadMore: loadMore,
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            itemCount: value.items.length + (value.hasMore ? 1 : 0),
+            itemBuilder: (context, i) {
+              if (i == value.items.length) return LoadMoreFooter(onLoadMore: loadMore);
+              final m = value.items[i];
+              return PersonTile(
                 m.user,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -148,8 +160,9 @@ class ClubMembersPage extends ConsumerWidget {
                       ),
                   ],
                 ),
-              ),
-          ],
+              );
+            },
+          ),
         ),
         AsyncError(:final error) => ErrorView(error: error),
         _ => const LoadingView(),

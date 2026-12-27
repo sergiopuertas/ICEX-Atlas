@@ -23,10 +23,15 @@ class MessagingRepository {
 
   final ApiClient _api;
 
-  Future<CursorPage<Conversation>> conversations({Categoria? categoria, String? cursor}) async {
+  Future<CursorPage<Conversation>> conversations({
+    Categoria? categoria,
+    String? cursor,
+    int limit = 30,
+  }) async {
     final j = await _api.rpcJson('list_conversations', {
       'p_categoria': categoria?.code,
       'p_cursor': cursor,
+      'p_limit': limit,
     });
     return CursorPage.fromJson(j, Conversation.fromJson);
   }
