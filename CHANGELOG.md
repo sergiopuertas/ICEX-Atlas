@@ -15,6 +15,16 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - **Orientador:** respondía siempre con las mismas plantillas porque el servidor no tenía ninguna IA configurada. La
   orientación guiada y el chat con IA quedan apagados (`ORIENTADOR_IA`) hasta contratar un proveedor. Cuando se enciendan,
   si la IA falla lo dirán y la consulta no gastará el límite diario.
+### Cambiado
+- **Listas por lotes:** chats, comentarios, avisos, publicaciones de un perfil, clubs, miembros, solicitudes y
+  apuntados se cargan de 30 en 30 (o menos) al bajar, como ya hacían el feed y la red.
+- El resultado de un pasatiempo solo se difunde en directo a quien tiene la app abierta.
+
+### Corregido
+- Solo se podía llegar a los 30 primeros chats, los 30 comentarios más antiguos, los 30 últimos avisos y las 20
+  últimas publicaciones de un perfil.
+- Tras mucho tiempo sin abrir un chat con más de 50 mensajes nuevos, quedaba un hueco en la conversación.
+- El historial de tareas programadas de la base de datos crecía sin límite: ahora se guardan 3 días.
 
 ## [1.2.1-beta] - 2026-12-16
 

@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
-import 'package:icex_atlas/features/map/application/map_controller.dart';
+import 'package:icex_atlas/features/map/application/club_lists.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:latlong2/latlong.dart';

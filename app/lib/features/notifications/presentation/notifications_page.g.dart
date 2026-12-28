@@ -35,7 +35,7 @@ final class NotificationsControllerProvider
 }
 
 String _$notificationsControllerHash() =>
-    r'dedb7d06f09c54b05d36dfd6915342b53518b9fb';
+    r'6b78b95fffc2a3ea54cc9d1f5c6ecc1d05686548';
 
 abstract class _$NotificationsController
     extends $AsyncNotifier<NotificationsResult> {

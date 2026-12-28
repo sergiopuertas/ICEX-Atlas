@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:icex_atlas/core/api/paged_notifier.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/core/utils/time_ago.dart';
@@ -14,6 +15,7 @@ import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notifications_page.g.dart';
@@ -23,9 +25,29 @@ class NotificationsController extends _$NotificationsController {
   @override
   Future<NotificationsResult> build() => ref.watch(notificationsRepositoryProvider).list();
 
-  void _markLocal(bool Function(AppNotification) which) {
+  final _loader = PageLoader();
+
+  Future<void> loadMore() => _loader.run(() async {
+    final cursor = state.value?.nextCursor;
+    if (cursor == null || state.isLoading) return;
+    final page = await ref.read(notificationsRepositoryProvider).list(cursor: cursor);
+    final now = ref.mounted ? state.value : null;
+    if (now == null || now.nextCursor != cursor) return;
+    final all = now.append(page, idOf: (n) => n.id);
+    state = AsyncData(
+      NotificationsResult(
+        items: all.items,
+        nextCursor: all.nextCursor,
+        firstPage: now.firstPage,
+        unread: page.unread,
+      ),
+    );
+  });
+
+  void _markLocal(bool Function(AppNotification) which, {bool all = false}) {
     final v = state.value;
     if (v == null) return;
+    final marked = v.items.where((n) => !n.leido && which(n)).length;
     final items = [
       for (final n in v.items)
         if (which(n)) n.markedRead() else n,
@@ -34,7 +56,8 @@ class NotificationsController extends _$NotificationsController {
       NotificationsResult(
         items: items,
         nextCursor: v.nextCursor,
-        unread: items.where((n) => !n.leido).length,
+        firstPage: v.firstPage,
+        unread: all ? 0 : (v.unread - marked).clamp(0, v.unread),
       ),
     );
   }
@@ -42,7 +65,7 @@ class NotificationsController extends _$NotificationsController {
   /// Optimista: se marcan al instante y se sincroniza en segundo plano.
   Future<void> markAllRead() async {
     final before = state.value;
-    _markLocal((_) => true);
+    _markLocal((_) => true, all: true);
     try {
       await ref.read(notificationsRepositoryProvider).markRead();
       if (ref.mounted) await ref.read(unreadProvider.notifier).refresh();
@@ -163,7 +186,7 @@ class NotificationsPage extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final s = ref.watch(notificationsControllerProvider);
     final c = ref.read(notificationsControllerProvider.notifier);
-    final hasUnread = s.value?.items.any((n) => !n.leido) ?? false;
+    final hasUnread = (s.value?.unread ?? 0) > 0 || (s.value?.items.any((n) => !n.leido) ?? false);
     Widget header(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
       child: Semantics(header: true, child: Text(text, style: t.titleSmall)),
@@ -197,20 +220,34 @@ class NotificationsPage extends ConsumerWidget {
           onRefresh: () => ref.refresh(notificationsControllerProvider.future),
           child: Builder(
             builder: (context) {
-              final fresh = value.items.where((n) => !n.leido).toList();
-              final old = value.items.where((n) => n.leido).toList();
-              return ListView(
-                children: [
-                  if (fresh.isNotEmpty) ...[
-                    header(l.notificationsNew),
-                    for (final n in fresh) _NotificationTile(n: n, onOpen: c.open),
+              final first = value.items.take(value.firstPage);
+              final fresh = first.where((n) => !n.leido).toList();
+              final old = [...first.where((n) => n.leido), ...value.items.skip(value.firstPage)];
+              Widget tiles(List<AppNotification> items) => SliverList.builder(
+                itemCount: items.length,
+                itemBuilder: (_, i) =>
+                    _NotificationTile(key: ValueKey(items[i].id), n: items[i], onOpen: c.open),
+              );
+              return LoadMoreOnScroll(
+                onLoadMore: () => c.loadMore().ignore(),
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    if (fresh.isNotEmpty) ...[
+                      SliverToBoxAdapter(child: header(l.notificationsNew)),
+                      tiles(fresh),
+                    ],
+                    if (old.isNotEmpty) ...[
+                      SliverToBoxAdapter(child: header(l.notificationsEarlier)),
+                      tiles(old),
+                    ],
+                    if (value.hasMore)
+                      SliverToBoxAdapter(
+                        child: LoadMoreFooter(onLoadMore: () => c.loadMore().ignore()),
+                      ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
                   ],
-                  if (old.isNotEmpty) ...[
-                    header(l.notificationsEarlier),
-                    for (final n in old) _NotificationTile(n: n, onOpen: c.open),
-                  ],
-                  const SizedBox(height: 24),
-                ],
+                ),
               );
             },
           ),
@@ -226,7 +263,7 @@ class NotificationsPage extends ConsumerWidget {
 }
 
 class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({required this.n, required this.onOpen});
+  const _NotificationTile({required this.n, required this.onOpen, super.key});
 
   final AppNotification n;
   final ValueChanged<AppNotification> onOpen;

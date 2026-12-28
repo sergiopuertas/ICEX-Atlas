@@ -3,9 +3,19 @@ import 'package:icex_atlas/core/api/page.dart';
 import 'package:icex_atlas/features/notifications/domain/app_notification.dart';
 
 class NotificationsResult extends CursorPage<AppNotification> {
-  const NotificationsResult({required super.items, required this.unread, super.nextCursor});
+  const NotificationsResult({
+    required super.items,
+    required this.unread,
+    required this.firstPage,
+    super.nextCursor,
+  });
 
+  /// Sin leer en total (también las que faltan por cargar).
   final int unread;
+
+  /// Cuántas de [items] son de la primera página: solo esas se agrupan en «Nuevas». Así, al
+  /// cargar más, las que llegan se añaden al final y la lista no salta.
+  final int firstPage;
 }
 
 class NotificationsRepository {
@@ -19,6 +29,7 @@ class NotificationsRepository {
     return NotificationsResult(
       items: page.items,
       nextCursor: page.nextCursor,
+      firstPage: page.items.length,
       unread: (j['no_leidas'] as num?)?.toInt() ?? 0,
     );
   }
