@@ -44,7 +44,9 @@ Genera, en SQL y en unos segundos, una comunidad etiquetada: 30.000 socios con u
 
 1. mide p50/p95 de 17 endpoints en serie, con 60 socios distintos (presupuesto: p95 < 200 ms);
 2. los mide con 24 conexiones en paralelo durante 20 s (presupuesto: p95 < 600 ms, sin errores);
-3. revisa con `auto_explain` que ninguna ruta caliente recorra entera una tabla grande;
-4. lo borra todo (`KEEP=1` para conservarlo y repetir mediciones).
+3. repite las listas en casos extremos (600 chats, un chat con 20.000 mensajes, 1.500 publicaciones de una persona,
+   2.000 comentarios en una, un club de 1.500 miembros) y falla si alguna devuelve más de 50 filas de una vez;
+4. revisa con `auto_explain` que ninguna ruta caliente recorra entera una tabla grande;
+5. lo borra todo (`KEEP=1` para conservarlo y repetir mediciones).
 
-Los resultados y los arreglos que salieron de estas pruebas están en `docs/decisiones.md` (D-029 a D-033).
+Los resultados y los arreglos que salieron de estas pruebas están en `docs/decisiones.md` (D-029 a D-033 y D-047).

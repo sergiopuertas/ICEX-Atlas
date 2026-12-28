@@ -1,7 +1,7 @@
 -- Menciones en publicaciones, guardados, contacto en el perfil y vista previa de enlaces.
 begin;
 \ir helpers.inc
-select plan(39);
+select plan(41);
 
 select tests.create_member('Autora Mencionante') as autora \gset
 select tests.create_member('Lectora Mencionada') as lectora \gset
@@ -54,12 +54,17 @@ select is_empty($$select 1 from feed.post_mentions where post_id = '01900000-000
   'post_mentions_select (negativo): no se ven menciones de lo que no puedes ver');
 select ok(jsonb_array_length(api.mention_suggestions('lectora') -> 'socios') >= 1, 'mention_suggestions encuentra socios');
 
+select tests.clear_authentication();
+update profiles.profiles set pais = 'Perú' where user_id = :'lectora';
 select tests.authenticate_as(:'autora');
 select is((api.mention_suggestions('mencionad') -> 'socios' -> 0 ->> 'user_id')::uuid, :'lectora'::uuid,
   'Primero tu red (Lectora te sigue)');
 select ok(not exists (select 1 from jsonb_array_elements(api.mention_suggestions('mencionad') -> 'socios') e
                        where (e ->> 'user_id')::uuid in (:'bloq'::uuid, :'autora'::uuid)),
   'Sin bloqueos ni una misma');
+select is(jsonb_array_length(api.mention_suggestions('ncionad', 1) -> 'socios'), 1, 'Respeta el límite y busca dentro del nombre');
+select is(jsonb_array_length(api.mention_suggestions('peru') -> 'socios'), 0,
+  'Solo busca por nombre: el país no cuenta');
 select is(api.mention_suggestions('lima test') -> 'clubs' -> 0 ->> 'nombre', 'Club Lima Test', 'Clubs por nombre');
 
 -- --------------------------------------------------------------- guardados --

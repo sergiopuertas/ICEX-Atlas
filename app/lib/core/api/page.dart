@@ -17,9 +17,17 @@ class CursorPage<T> {
 
   bool get hasMore => nextCursor != null;
 
-  CursorPage<T> append(CursorPage<T> next) => CursorPage(
-    items: [...items, ...next.items],
-    nextCursor: next.nextCursor,
-    total: next.total ?? total,
-  );
+  /// Añade la página siguiente. Si mientras tanto cambió el orden en el servidor, un elemento
+  /// puede venir repetido: [idOf] evita que salga dos veces.
+  CursorPage<T> append(CursorPage<T> next, {required Object Function(T) idOf}) {
+    final known = items.map(idOf).toSet();
+    return CursorPage(
+      items: [...items, ...next.items.where((x) => !known.contains(idOf(x)))],
+      nextCursor: next.nextCursor,
+      total: next.total ?? total,
+    );
+  }
+
+  CursorPage<T> withItems(List<T> items) =>
+      CursorPage(items: items, nextCursor: nextCursor, total: total);
 }

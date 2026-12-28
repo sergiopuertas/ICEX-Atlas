@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/sound/ui_sounds.dart';
+import 'package:icex_atlas/features/map/application/club_lists.dart';
 import 'package:icex_atlas/features/map/data/map_repository.dart';
 import 'package:icex_atlas/features/map/domain/map_models.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
@@ -139,15 +140,3 @@ class ClubController extends _$ClubController {
     state = AsyncData(await repo.get(id));
   }
 }
-
-/// Todos los clubs (búsqueda en el dispositivo: son pocos).
-@riverpod
-Future<List<Club>> clubsList(Ref ref) => ref.watch(clubsRepositoryProvider).list();
-
-@riverpod
-Future<List<ClubRequest>> clubRequests(Ref ref, String clubId) =>
-    ref.watch(clubsRepositoryProvider).requests(clubId);
-
-@riverpod
-Future<List<ClubMember>> clubMembers(Ref ref, String clubId) =>
-    ref.watch(clubsRepositoryProvider).members(clubId);

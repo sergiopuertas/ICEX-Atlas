@@ -10,6 +10,7 @@ import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/share/share_links.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/features/feed/application/post_interactions.dart';
+import 'package:icex_atlas/features/feed/application/post_lists.dart';
 import 'package:icex_atlas/features/feed/domain/mentions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/feed/presentation/compose_page.dart';
@@ -18,6 +19,7 @@ import 'package:icex_atlas/features/social/data/social_repository.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/media/image_processing.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 import 'package:icex_atlas/shared/widgets/person_tile.dart';
 import 'package:icex_atlas/shared/widgets/share_link.dart';
 import 'package:image_picker/image_picker.dart';
@@ -64,37 +66,18 @@ class ConnectedPostCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _showSignups(BuildContext context, WidgetRef ref, Post p) async {
-    final l = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (c) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        builder: (c, scroll) => FutureBuilder(
-          future: ref.read(feedRepositoryProvider).signups(p.id),
-          builder: (c, snap) {
-            if (snap.hasError) return ErrorView(error: snap.error!);
-            final people = snap.data;
-            if (people == null) return const LoadingView();
-            return ListView(
-              controller: scroll,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: [
-                Text(l.activitySignupsTitle, style: Theme.of(c).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                if (people.isEmpty) Text(l.activitySignupsEmpty),
-                for (final person in people) PersonTile(person),
-              ],
-            );
-          },
+  Future<void> _showSignups(BuildContext context, WidgetRef ref, Post p) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (_) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.6,
+          builder: (_, scroll) => _SignupsList(postId: p.id, scroll: scroll),
         ),
-      ),
-    );
-  }
+      );
 
   Future<void> _addAfterPhotos(BuildContext context, WidgetRef ref, Post p) async {
     final l = AppLocalizations.of(context);
@@ -341,20 +324,42 @@ Future<void> showReportSheet(
   }
 }
 
-/// Lista de publicaciones reutilizable (perfil).
-class PostList extends StatelessWidget {
-  const PostList({required this.posts, super.key});
+/// Quién se ha apuntado, por lotes.
+class _SignupsList extends ConsumerWidget {
+  const _SignupsList({required this.postId, required this.scroll});
 
-  final List<Post> posts;
+  final String postId;
+  final ScrollController scroll;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (final p in posts)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: ConnectedPostCard(key: ValueKey(p.id), post: p, flat: true),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    void loadMore() => ref.read(postSignupsProvider(postId).notifier).loadMore().ignore();
+    return switch (ref.watch(postSignupsProvider(postId))) {
+      AsyncValue(:final value?) => LoadMoreOnScroll(
+        onLoadMore: loadMore,
+        child: ListView.builder(
+          controller: scroll,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: value.items.length + 2,
+          itemBuilder: (context, i) {
+            if (i == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(l.activitySignupsTitle, style: Theme.of(context).textTheme.titleLarge),
+              );
+            }
+            if (i <= value.items.length) return PersonTile(value.items[i - 1]);
+            if (value.hasMore) return LoadMoreFooter(onLoadMore: loadMore);
+            return value.items.isEmpty ? Text(l.activitySignupsEmpty) : const SizedBox.shrink();
+          },
         ),
-    ],
-  );
+      ),
+      AsyncValue(:final error?) => ErrorView(
+        error: error,
+        onRetry: () => ref.invalidate(postSignupsProvider(postId)),
+      ),
+      _ => const LoadingView(),
+    };
+  }
 }

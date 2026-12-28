@@ -295,7 +295,7 @@ void main() {
 
   test('CursorPage.append', () {
     const a = CursorPage<int>(items: [1, 2], nextCursor: 'x', total: 5);
-    final b = a.append(const CursorPage(items: [3]));
+    final b = a.append(const CursorPage(items: [2, 3]), idOf: (i) => i);
     expect(b.items, [1, 2, 3]);
     expect(b.hasMore, isFalse);
     expect(b.total, 5);
