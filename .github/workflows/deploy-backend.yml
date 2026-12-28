@@ -81,6 +81,7 @@ jobs:
       - name: Prueba de humo (registro, login, feed, publicar, permisos)
         env:
           ACCESS_MODE: ${{ vars.ACCESS_MODE || (inputs.environment == 'production' && 'alumni' || 'open_beta') }}
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
         run: python3 scripts/deploy/smoke_test.py
       - name: Diagnóstico de avisos push (informativo; no falla)
         if: always()

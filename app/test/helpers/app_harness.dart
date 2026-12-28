@@ -74,6 +74,7 @@ FakeApiClient fullDemoApi({int posts = 6}) => FakeApiClient({
     'next_cursor': null,
   },
   'get_news': (_) => {'items': <Object>[], 'next_cursor': null},
+  'search_posts': (_) => searchPostsJson(),
   'community_stats': (_) => {'alumni': 6340, 'activos': 5120, 'paises': 82, 'promociones': 51},
   'suggestions': (_) => [
     for (var i = 0; i < 4; i++)
@@ -177,6 +178,35 @@ FakeApiClient fullDemoApi({int posts = 6}) => FakeApiClient({
   'unfollow': (_) => {'is_following': false, 'seguidores_count': 0},
 });
 
+/// Respuesta de `api.search_posts`: 3 publicaciones de 12 y filtros para afinar.
+Map<String, dynamic> searchPostsJson({
+  int total = 12,
+  String? next = 's2',
+  String prefix = 's',
+  bool facets = true,
+}) => {
+  'items': [
+    for (var i = 0; i < 3 && i < total; i++)
+      {...postJson(id: '$prefix$i'), 'texto': 'Resultado $prefix$i'},
+  ],
+  'total': total,
+  'next_cursor': next,
+  if (facets)
+    'facetas': {
+      'tipos': [
+        {'valor': 'oportunidad_laboral', 'n': 7},
+        {'valor': 'evento', 'n': 5},
+      ],
+      'paises': [
+        {'valor': 'México', 'n': 12},
+        {'valor': 'Alemania', 'n': 4},
+      ],
+      'sectores': [
+        {'valor': 'Energía', 'n': 6},
+      ],
+    },
+};
+
 /// Recién llegada a la beta: sin foto, puesto, ciudad, sector, bio ni trayectoria.
 Map<String, dynamic> newcomerMe() => {
   'user_id': 'u-1',
@@ -267,6 +297,17 @@ const testEnv = AppEnv(
   authRedirect: 'x://y',
   environment: 'test',
   mapTileUrl: '',
+);
+
+/// Orientador con IA encendido (`ORIENTADOR_IA=true`), la versión de pago.
+const iaEnv = AppEnv(
+  supabaseUrl: 'http://x',
+  supabaseAnonKey: 'k',
+  oidcProvider: 'custom:icex-alumni',
+  authRedirect: 'x://y',
+  environment: 'test',
+  mapTileUrl: '',
+  orientadorIa: true,
 );
 const betaEnv = AppEnv(
   supabaseUrl: 'http://x',

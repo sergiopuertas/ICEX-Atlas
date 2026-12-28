@@ -120,12 +120,33 @@ Crea dos entornos, **sin revisores obligatorios** (el *Keepalive* programado no 
 | `SUPABASE_PROJECT_REF` | ref de `icex-atlas-staging` |
 | `SUPABASE_DB_PASSWORD` | su contraseña de la base de datos |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SENDER_EMAIL` | paso 2 |
-| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | *opcional*: Orientador con IA real. Sin ellos responde con plantillas |
+| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | *opcional*: IA del Orientador (ver abajo). Sin ellos, el Orientador busca publicaciones del feed |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | `./scripts/release/android-keystore.sh` (una sola vez; **guarda el .jks**: sin él los probadores no podrán actualizar) |
 | `FIREBASE_ANDROID_APP_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON` | paso 5 |
 | `GOOGLE_SERVICES_JSON_BASE64` | *opcional*: notificaciones push (Firebase Cloud Messaging) |
 | `PUSH_PROVIDER=fcm`, `FCM_SERVICE_ACCOUNT_JSON` | *opcional*: push desde el backend |
 | `SENTRY_DSN` | *opcional*: informes de fallos |
+
+**IA del Orientador (opcional).** Esta beta no la necesita: el Orientador busca publicaciones del feed, sin IA ni coste
+(D-049). Para encender la orientación guiada y el chat con IA hacen falta los secretos y la variable. Opción preparada: Mistral, con inferencia en la UE.
+1. Crea una cuenta en [console.mistral.ai](https://console.mistral.ai), activa el plan de pago por uso y crea una clave de API.
+2. En [admin.mistral.ai](https://admin.mistral.ai) → *Privacy*, apaga el uso de las llamadas a la API para mejorar sus
+   modelos. No uses el plan gratuito *Experiment* con socios: Mistral puede entrenar con esas consultas.
+3. Guarda los cuatro secretos:
+
+| Secreto | Valor |
+|---|---|
+| `LLM_PROVIDER` | `openai-compatible` |
+| `LLM_BASE_URL` | `https://api.eu.mistral.ai/v1` (inferencia en la UE; el recargo es del 10 %) |
+| `LLM_MODEL` | `mistral-small-latest` |
+| `LLM_API_KEY` | la clave del paso 1 |
+
+4. Crea la variable `ORIENTADOR_IA=true` en el mismo entorno: la app cambia el buscador por la versión con IA.
+5. Lanza *Deploy backend* y después *Release beta*. La prueba de humo hace dos preguntas al Orientador y falla si no contesta la IA.
+   Si el error es de modelo no encontrado, comprueba que el endpoint de la UE lo sirve (`GET /v1/models`).
+
+Con Claude: `LLM_PROVIDER=anthropic`, `LLM_API_KEY` y `LLM_MODEL`; `LLM_BASE_URL` no hace falta. Revisa antes dónde
+se tratan los datos (F1 en `docs/PARADAS_HUMANAS.md`).
 
 **`staging`, variables** (*Environment variables*, no son secretas):
 

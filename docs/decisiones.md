@@ -362,6 +362,31 @@ Guía: `docs/beta.md`.
 - «Probar notificaciones» se quita de la app una vez confirmado que los avisos llegan. Las funciones
   `api.send_test_push` y `api.push_status` se quedan en el servidor para el diagnóstico.
 
+## D-046 · El Orientador no se hace pasar por IA
+- En staging nunca se configuraron los secretos `LLM_*`. El valor por defecto era `mock`, así que el Orientador (guiado
+  y chat) contestaba con unas pocas plantillas, con el aviso «generada con IA», y nada lo delataba.
+- `mock` hay que pedirlo explícitamente (desarrollo y tests). Sin proveedor, o si falla, la función responde 503
+  `ai_unavailable`, la app enseña el mensaje y la consulta no gasta cupo (`api.svc_orientador_release`, solo servicio).
+  Sustituye al respaldo a `mock` de D-045.
+- Las llamadas admiten los modelos actuales: Claude rechaza `temperature`, y los modelos que razonan devuelven el
+  contenido en bloques y gastan `max_tokens` en razonar (de 600-700 a 4.000).
+- El despliegue avisa si no hay IA, para si la configuración está a medias y prueba el Orientador con dos preguntas.
+
+## D-049 · Orientador sin IA: buscar en el feed y afinar
+- El socio necesita encontrar publicaciones de la comunidad, no respuestas generales. El Orientador de esta beta busca en
+  el feed y ayuda a afinar con más palabras o con filtros (tipo, país, sector y fecha). Sin IA de pago, sin clave, sin
+  límite diario, y nada de lo escrito se guarda ni sale de Supabase.
+- La app interpreta frases sencillas con reglas (`PostSearch.parse`): «ofertas de energía en México de este mes» son cuatro
+  filtros. Cada criterio se ve como una etiqueta que se puede quitar, así se corrige si entiende algo mal.
+- `api.search_posts` usa la búsqueda de texto de Postgres en español, sin tildes, sobre una columna generada con índice GIN
+  (`feed.posts.busqueda`). Ordena por cuánto coincide y por fecha, con cursor. Devuelve cuántas publicaciones quedarían con
+  cada filtro, y la app solo propone los que reducen la lista.
+- La función es `security definer` porque RLS impide usar el índice con `@@`: repite dentro las reglas de visibilidad
+  (ocultas, bloqueos, solo seguidores), con tests negativos en `200_orientador_buscador`.
+- Límite conocido: encuentra palabras y sus formas («oferta», «ofertas»), no significados («energía» no encuentra
+  «energética»). Lo siguiente es la búsqueda por significado y, encima, la IA de pago.
+- El Orientador guiado y el chat con IA (D-045, D-046) se conservan apagados tras `AppEnv.orientadorIa` (`ORIENTADOR_IA`,
+  falso por defecto), como `EXTERNAL_SHARE`.
 ## D-047 · Todas las listas por lotes, para 1.000 socios
 - El servidor ya paginaba casi todo, pero la app pedía solo la primera página de chats, comentarios, avisos y
   publicaciones de un perfil: lo demás era inalcanzable. Clubs, miembros, solicitudes y apuntados se enviaban

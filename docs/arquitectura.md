@@ -87,9 +87,10 @@ carga al subir.
 oficiales, con un *index scan* por autor (`posts_autor_created_idx`) limitado a una página por autor. Las novedades
 fijadas se devuelven aparte para el banner destacado.
 
-**Orientador.** La Edge Function reserva cupo diario, calcula el embedding de la consulta y recupera contexto con pgvector
+**Orientador.** Busca publicaciones del feed con `api.search_posts` (texto en español con índice GIN, filtros y cursor) y
+propone cómo afinar, sin IA (D-049). La versión con IA está apagada tras `ORIENTADOR_IA`: la Edge Function reserva cupo diario, calcula el embedding de la consulta y recupera contexto con pgvector
 (publicaciones y perfiles que aceptan ser sugeridos, sin bloqueados). El proveedor de lenguaje redacta los pasos; si falla,
-responde un proveedor de respaldo determinista. Los alumni sugeridos salen siempre de la búsqueda, nunca del modelo.
+responde 503 y no gasta cupo (D-046). Los alumni sugeridos salen siempre de la búsqueda, nunca del modelo.
 
 **Pasatiempos.** Seis juegos diarios, iguales para todos (día de Madrid): Sedes, Crucigrama, Sudoku, ¿Qué mercado
 es?, Memoria y Serpiente. Se generan solos dentro de la base de datos (D-048): cada hora, pg_cron llama a
