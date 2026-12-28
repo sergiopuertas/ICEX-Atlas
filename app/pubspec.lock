@@ -635,10 +635,10 @@ packages:
     dependency: transitive
     description:
       name: gotrue
-      sha256: cca816226824160e40d149816fd89740cc64dda1eaa3d9161e334330b18bba89
+      sha256: "259cba0243c5db8f24d4e32baab919cc3a47ce373fd90e8ca318e174339ee0f5"
       url: "https://pub.dev"
     source: hosted
-    version: "2.27.3"
+    version: "2.27.4"
   graphs:
     dependency: transitive
     description:
@@ -1168,18 +1168,18 @@ packages:
     dependency: transitive
     description:
       name: sentry
-      sha256: "6ee3cbda9e6e442968a3a0e24ee0cd4bac1829c887bb130fdbdef7ae7f27195e"
+      sha256: "594cb9e4a3f9836755aa63cf49895a79f3da7d039a8582ad83fb1401c8f22adc"
       url: "https://pub.dev"
     source: hosted
-    version: "10.8.0"
+    version: "10.10.0"
   sentry_flutter:
     dependency: "direct main"
     description:
       name: sentry_flutter
-      sha256: e54032092c1635d1c289405026f121ab49a91971926fcc56d227d5f8624a5f53
+      sha256: "36c1a5c0e1e660845dbf61d9afaf8f6d0a630c67d8924015d05bbd524131dd8a"
       url: "https://pub.dev"
     source: hosted
-    version: "10.8.0"
+    version: "10.10.0"
   share_plus:
     dependency: "direct main"
     description:
@@ -1421,10 +1421,10 @@ packages:
     dependency: transitive
     description:
       name: supabase
-      sha256: c8ecf972d446f45aaf9431920d8d55e6b404d40a6b0a94549665585ac0cf6fd6
+      sha256: "1913b718736449f6fb6d4858fda4d14f27bd6a45432a54e2d891100960896961"
       url: "https://pub.dev"
     source: hosted
-    version: "2.16.6"
+    version: "2.16.7"
   supabase_common:
     dependency: transitive
     description:
@@ -1437,10 +1437,10 @@ packages:
     dependency: "direct main"
     description:
       name: supabase_flutter
-      sha256: "32a677e518840e9add0ddf6b44425809ff69bbb73c310187dfe56c5764afe8a9"
+      sha256: "7cc7471da6ca36e705f6b9913a0831f53d76dea45d2b6bcc00ce22525218df7a"
       url: "https://pub.dev"
     source: hosted
-    version: "2.18.5"
+    version: "2.18.6"
   sync_http:
     dependency: transitive
     description:
