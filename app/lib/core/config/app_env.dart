@@ -4,7 +4,7 @@
 
 /// Configuración inyectada en compilación con `--dart-define` (o `--dart-define-from-file`).
 ///
-/// Ver `.env.example` en la raíz del repositorio. Nunca se incluye aquí la clave
+/// Ver `app/env/example.json` y `docs/beta.md`. Nunca se incluye aquí la clave
 /// `service_role`: la app solo conoce la clave pública (anon/publishable).
 class AppEnv {
   const AppEnv({

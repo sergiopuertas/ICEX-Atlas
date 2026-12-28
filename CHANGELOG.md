@@ -10,6 +10,8 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 - **Pasatiempos automáticos:** cada día se generan tableros nuevos en el servidor, con una semana de antelación.
   Ya no hay una lista cerrada de niveles que ampliar. «¿Qué mercado es?» y Memoria pasan a usar casi todos los
   países del mundo y el Crucigrama, unas 600 palabras.
+### Añadido
+- Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
 
 ## [1.2.1-beta] - 2026-12-16
 

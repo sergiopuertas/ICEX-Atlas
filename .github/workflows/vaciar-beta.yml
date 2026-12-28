@@ -1,0 +1,50 @@
+# Inventario y vaciado de un entorno de beta, para empezar otra con usuarios nuevos (docs/beta.md).
+# «inventario» no cambia nada. «vaciar» borra todas las cuentas y su contenido, y no se puede deshacer.
+# Producción no está entre las opciones y el script también la rechaza.
+name: Vaciar beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Entorno
+        type: choice
+        options: [staging, carga]
+        default: staging
+      accion:
+        description: Qué hacer
+        type: choice
+        options: [inventario, vaciar]
+        default: inventario
+      confirmar:
+        description: Solo para vaciar. Escribe «VACIAR staging» (o «VACIAR carga»)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  vaciar:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    # El mismo grupo que Deploy backend: nunca a la vez que un despliegue.
+    concurrency: deploy-backend-${{ inputs.environment }}
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+      ACCION: ${{ inputs.accion }}
+      VACIAR_CONFIRMAR: ${{ inputs.confirmar }}
+      ACCESS_MODE: ${{ vars.ACCESS_MODE || 'open_beta' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Inventario o vaciado
+        run: python3 scripts/deploy/vaciar_beta.py "$ACCION"
+      - name: Prueba de humo (una cuenta nueva entra, publica y se borra)
+        if: inputs.accion == 'vaciar'
+        run: python3 scripts/deploy/smoke_test.py
