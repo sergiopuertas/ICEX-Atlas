@@ -16,6 +16,9 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
   orientación guiada y el chat con IA quedan apagados (`ORIENTADOR_IA`) hasta contratar un proveedor. Cuando se enciendan,
   si la IA falla lo dirán y la consulta no gastará el límite diario.
 ### Cambiado
+- **Pasatiempos automáticos:** cada día se generan tableros nuevos en el servidor, con una semana de antelación.
+  Ya no hay una lista cerrada de niveles que ampliar. «¿Qué mercado es?» y Memoria pasan a usar casi todos los
+  países del mundo y el Crucigrama, unas 600 palabras.
 - **Listas por lotes:** chats, comentarios, avisos, publicaciones de un perfil, clubs, miembros, solicitudes y
   apuntados se cargan de 30 en 30 (o menos) al bajar, como ya hacían el feed y la red.
 - El resultado de un pasatiempo solo se difunde en directo a quien tiene la app abierta.

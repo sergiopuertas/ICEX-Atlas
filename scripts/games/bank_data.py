@@ -4,6 +4,9 @@
 Las respuestas van en mayúsculas y sin tildes (la Ñ se conserva). Las pistas se escriben
 en español neutro, sin datos que caduquen (cifras, cargos, récords).
 
+Desde D-048 este banco es solo el respaldo; el vocabulario y los países que se usan a diario están
+en `games.palabras` y `games.paises`.
+
 Para añadir contenido: edita estas listas y vuelve a generar la migración en una
 migración NUEVA (`python3 scripts/games/generate_bank.py --out ...`), nunca editando una
 migración ya aplicada.

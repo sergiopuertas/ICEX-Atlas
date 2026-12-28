@@ -61,7 +61,7 @@ flowchart LR
 | `notifications` | centro de notificaciones (agrupadas), preferencias, tokens push | `notify()`, colas `pgmq` (`push`, `message_events`, `embeddings`) |
 | `orientador` | `documents` (pgvector 384, HNSW), `queries` | Límite diario y borrado a los 30 días |
 | `moderation` | denuncias | Ocultar contenido, suspender socio |
-| `games` | banco de puzzles, pasatiempo diario por juego, resultados, rachas, retos, misiones semanales | `ensure_day()` (cron horario) genera el del día; la solución nunca sale de la base de datos (hashes); puntuación y ranking en el servidor (D-040) |
+| `games` | generadores de pasatiempos, pasatiempo diario por juego, resultados, rachas, retos, misiones semanales | `prepare_next()` (cron horario) genera los siete días siguientes; la solución nunca sale de la base de datos (hashes); puntuación y ranking en el servidor (D-040) |
 | `config` | `app_config` (flags) | Límites, teselas del mapa, cifras oficiales de la comunidad |
 | `api` | funciones RPC | Única puerta de la app y del panel; `svc_*` solo para Edge Functions |
 
@@ -93,8 +93,10 @@ propone cómo afinar, sin IA (D-049). La versión con IA está apagada tras `ORI
 responde 503 y no gasta cupo (D-046). Los alumni sugeridos salen siempre de la búsqueda, nunca del modelo.
 
 **Pasatiempos.** Seis juegos diarios, iguales para todos (día de Madrid): Sedes, Crucigrama, Sudoku, ¿Qué mercado
-es?, Memoria y Serpiente. `games.ensure_day()` elige un puzzle del banco (`scripts/games/generate_bank.py`,
-determinista) sin repetir hasta agotarlo y lo transforma (simetrías y permutaciones) para que no se reconozca.
+es?, Memoria y Serpiente. Se generan solos dentro de la base de datos (D-048): cada hora, pg_cron llama a
+`games.prepare_next()`, que crea un día si falta alguno de los siete siguientes. Sudoku y Sedes son tableros nuevos
+con solución única; Crucigrama, Mercado y Memoria se montan con `games.palabras` y `games.paises`, empezando por lo que
+hace más tiempo que no sale. El banco antiguo (`games.ensure_day()`) es el respaldo si un generador falla.
 La app recibe `games_today()` con el contenido, nunca la solución: crucigrama y mercado se comprueban con
 SHA-256 en el dispositivo y el servidor valida el resultado en `games_submit()`, que calcula la puntuación, la racha,
 la posición entre la gente que sigues y el progreso de las misiones. El resultado se difunde por Realtime solo a la

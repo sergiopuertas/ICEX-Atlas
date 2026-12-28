@@ -406,3 +406,21 @@ Guía: `docs/beta.md`.
   límites de Realtime subidos a los de Pro. Con 6.000 socios en la base, todos los endpoints por debajo de 200 ms.
 - **Límite conocido:** el plan gratuito corta el tiempo real en 200 conexiones. Con 30.000 socios (30 veces el
   objetivo), las sugerencias de personas pasan de 200 ms; no se optimizan hasta que haga falta.
+
+## D-048 · Pasatiempos generados automáticamente
+- Hasta ahora los pasatiempos salían de un banco cerrado (`games.bank`): 40 crucigramas y unos 50 países que
+  volvían a salir iguales al acabarse, salvo que se añadieran más con una migración. Ahora se generan solos.
+- **Dentro de Postgres**, en PL/pgSQL, y no en una Edge Function ni con un LLM: no depende de secretos, de la red
+  ni de cuotas, y el resultado se puede demostrar correcto (solución única, cruces válidos). Un día completo
+  tarda alrededor de un segundo.
+- **Siete días por delante.** `games.prepare_next()` (cron `games-daily`, cada hora) crea como mucho un día por
+  llamada. Si el cron se para, hay una semana de margen; si un generador falla, ese juego sale del banco antiguo,
+  y `api.games_today` sigue asegurando el día de hoy. `daily_puzzles.bank_ref` no nulo indica que se usó el banco.
+- **Qué puede repetirse.** Sudoku, Sedes y Serpiente son nuevos cada día. En el Crucigrama el tablero es siempre
+  distinto; una palabra tarda más de un mes en volver y, si tiene varias pistas, vuelve con otra. En «¿Qué mercado
+  es?» un país tarda unos seis meses y suele volver con otra combinación de pistas.
+- **Ampliar es opcional.** Añadir filas a `games.palabras` o pistas a `games.paises` da más variedad, pero no hace
+  falta para que siga habiendo pasatiempos. Kosovo, Israel y Palestina no se preguntan (estatus o capital en
+  disputa), aunque siguen en el autocompletado.
+- La dificultad sube a lo largo de la semana: Sudoku de 27 a 24 pistas, Sedes de 8×8 a 9×9 y países menos conocidos
+  el fin de semana.
