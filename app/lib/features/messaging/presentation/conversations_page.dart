@@ -13,6 +13,7 @@ import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/emoji_text.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 import 'package:intl/intl.dart';
 
 /// Lista de conversaciones con no leídos y filtro por categoría.
@@ -43,69 +44,79 @@ class _ConversationsPageState extends ConsumerState<ConversationsPage> {
     final value = s.value;
     return RefreshIndicator(
       onRefresh: () => ref.refresh(conversationsControllerProvider.future),
-      child: CustomScrollView(
-        controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: HeroHeader(
-              title: l.messagesTitle,
-              subtitle: value == null
-                  ? null
-                  : l.messagesSubtitle(
-                      value.items.length,
-                      ref.watch(unreadProvider).value?.mensajes ?? 0,
+      child: LoadMoreOnScroll(
+        onLoadMore: () => ref.read(conversationsControllerProvider.notifier).loadMore().ignore(),
+        child: CustomScrollView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: HeroHeader(
+                title: l.messagesTitle,
+                subtitle: value == null
+                    ? null
+                    : l.messagesSubtitle(
+                        value.total ?? value.items.length,
+                        ref.watch(unreadProvider).value?.mensajes ?? 0,
+                      ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: CategoryChips(
+                selected: value?.categoria,
+                allLabel: l.tabAll,
+                onSelected: (c) => ref.read(conversationsControllerProvider.notifier).filter(c),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            ...switch (s) {
+              AsyncValue(:final value?) when value.items.isEmpty => [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyState(
+                    message: value.categoria == null ? l.noConversations : l.noConversationsFilter,
+                    icon: Icons.forum_outlined,
+                    action: value.categoria == null
+                        ? FilledButton.tonal(
+                            onPressed: () =>
+                                StatefulNavigationShell.maybeOf(context)
+                                    ?.goBranch(AppTab.network.index),
+                            child: Text(l.exploreNetwork),
+                          )
+                        : null,
+                  ),
+                ),
+              ],
+              AsyncValue(:final value?) => [
+                SliverList.builder(
+                  itemCount: value.items.length,
+                  itemBuilder: (_, i) => ConversationTile(
+                    key: ValueKey(value.items[i].id),
+                    conversation: value.items[i],
+                  ),
+                ),
+                if (value.hasMore)
+                  SliverToBoxAdapter(
+                    child: LoadMoreFooter(
+                      onLoadMore: () =>
+                          ref.read(conversationsControllerProvider.notifier).loadMore().ignore(),
                     ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: CategoryChips(
-              selected: value?.categoria,
-              allLabel: l.tabAll,
-              onSelected: (c) => ref.read(conversationsControllerProvider.notifier).filter(c),
-            ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 8)),
-          ...switch (s) {
-            AsyncValue(:final value?) when value.items.isEmpty => [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: EmptyState(
-                  message: value.categoria == null ? l.noConversations : l.noConversationsFilter,
-                  icon: Icons.forum_outlined,
-                  action: value.categoria == null
-                      ? FilledButton.tonal(
-                          onPressed: () =>
-                              StatefulNavigationShell.maybeOf(context)
-                                  ?.goBranch(AppTab.network.index),
-                          child: Text(l.exploreNetwork),
-                        )
-                      : null,
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+              AsyncValue(:final error?) => [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: ErrorView(
+                    error: error,
+                    onRetry: () => ref.invalidate(conversationsControllerProvider),
+                  ),
                 ),
-              ),
-            ],
-            AsyncValue(:final value?) => [
-              SliverList.builder(
-                itemCount: value.items.length,
-                itemBuilder: (_, i) => ConversationTile(
-                  key: ValueKey(value.items[i].id),
-                  conversation: value.items[i],
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-            ],
-            AsyncValue(:final error?) => [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: ErrorView(
-                  error: error,
-                  onRetry: () => ref.invalidate(conversationsControllerProvider),
-                ),
-              ),
-            ],
-            _ => [const SliverFillRemaining(hasScrollBody: false, child: LoadingView())],
-          },
-        ],
+              ],
+              _ => [const SliverFillRemaining(hasScrollBody: false, child: LoadingView())],
+            },
+          ],
+        ),
       ),
     );
   }

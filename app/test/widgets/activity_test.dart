@@ -53,7 +53,9 @@ void main() {
       'create_post': (p) => _event(),
       'signup_post': (_) => _event(inscrito: true, inscritos: 4),
       'cancel_post_signup': (_) => _event(),
-      'get_post_signups': (_) => [cardJson(id: 'u-9')],
+      'get_post_signups_page': (_) => {
+        'items': [cardJson(id: 'u-9')],
+      },
       'set_post_after_media': (p) => {..._event(), 'media_despues': p['p_media']},
     });
     final repo = FeedRepository(api);
@@ -77,7 +79,7 @@ void main() {
     expect(params['p_inscripcion'], isTrue);
     expect((await repo.signup('e-1')).inscrito, isTrue);
     expect((await repo.cancelSignup('e-1')).inscrito, isFalse);
-    expect((await repo.signups('e-1')).single.userId, 'u-9');
+    expect((await repo.signups('e-1')).items.single.userId, 'u-9');
     expect((await repo.setAfterMedia('e-1', ['u-1/a.jpg'])).mediaDespues, ['u-1/a.jpg']);
   });
 

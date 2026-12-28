@@ -39,6 +39,8 @@ select tests.authenticate_as(:'ana');
 select jsonb_array_length(api.games_today() -> 'juegos');
 select tests.clear_authentication();
 select id as serpiente from games.daily_puzzles where fecha = games.today() and juego = 'serpiente' \gset
+-- Beto y Carla tienen la app abierta.
+update identity.members set last_seen_at = now() where user_id in (:'beto', :'carla');
 delete from realtime.messages;
 
 select tests.authenticate_as(:'ana');

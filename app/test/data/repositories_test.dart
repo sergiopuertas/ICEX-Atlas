@@ -301,7 +301,10 @@ void main() {
         'total': 0,
       },
       'alumni_near': (_) => [cardJson()],
-      'list_clubs': (_) => [club],
+      'list_clubs_page': (_) => {
+        'items': [club],
+        'next_cursor': 'x',
+      },
       'get_club': (_) => club,
       'join_club': (_) => {...club, 'mi_rol': 'miembro'},
       'leave_club': (_) => club,
@@ -323,7 +326,9 @@ void main() {
     expect(await map.alumniNear(40, -3), hasLength(1));
 
     final clubs = ClubsRepository(api);
-    expect(await clubs.list(query: 'mad'), hasLength(1));
+    final page = await clubs.list(query: 'mad', cursor: 'c0');
+    expect((page.items.single.id, page.nextCursor), ('k1', 'x'));
+    expect(api.last('list_clubs_page').params, {'p_query': 'mad', 'p_cursor': 'c0'});
     expect((await clubs.get('k1')).nombre, 'Club Alumni Madrid');
     expect((await clubs.join('k1')).isMember, isTrue);
     expect((await clubs.leave('k1')).isMember, isFalse);

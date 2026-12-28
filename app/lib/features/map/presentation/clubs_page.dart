@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
-import 'package:icex_atlas/core/utils/text_normalize.dart';
-import 'package:icex_atlas/features/map/application/map_controller.dart';
+import 'package:icex_atlas/core/utils/debouncer.dart';
+import 'package:icex_atlas/features/map/application/club_lists.dart';
 import 'package:icex_atlas/features/map/domain/map_models.dart';
 import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 
 /// Lista de clubes: los míos arriba, el resto debajo, con búsqueda y «Crear club».
 class ClubsPage extends ConsumerStatefulWidget {
@@ -18,7 +19,15 @@ class ClubsPage extends ConsumerStatefulWidget {
 }
 
 class _ClubsPageState extends ConsumerState<ClubsPage> {
-  String _query = '';
+  final _search = Debouncer(const Duration(milliseconds: 300));
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _loadMore() => ref.read(clubsListProvider.notifier).loadMore().ignore();
 
   @override
   Widget build(BuildContext context) {
@@ -34,27 +43,33 @@ class _ClubsPageState extends ConsumerState<ClubsPage> {
         label: Text(l.clubCreate),
       ),
       body: switch (clubs) {
-        AsyncData(:final value) => RefreshIndicator(
+        AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () => ref.refresh(clubsListProvider.future),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-            children: [
-              Text(l.clubsSubtitle, style: t.bodyMedium),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('clubs-search'),
-                onChanged: (v) => setState(() => _query = v),
-                decoration: InputDecoration(
-                  hintText: l.clubsSearch,
-                  prefixIcon: const Icon(Icons.search),
+          child: LoadMoreOnScroll(
+            onLoadMore: _loadMore,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              children: [
+                Text(l.clubsSubtitle, style: t.bodyMedium),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('clubs-search'),
+                  onChanged: (v) =>
+                      _search(() => ref.read(clubsListProvider.notifier).search(v).ignore()),
+                  decoration: InputDecoration(
+                    hintText: l.clubsSearch,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              ..._sections(l, t, value),
-            ],
+                const SizedBox(height: 16),
+                ..._sections(l, t, value.items),
+                if (value.hasMore) LoadMoreFooter(onLoadMore: _loadMore),
+              ],
+            ),
           ),
         ),
-        AsyncError(:final error) => ErrorView(
+        AsyncValue(:final error?) => ErrorView(
           error: error,
           onRetry: () => ref.invalidate(clubsListProvider),
         ),
@@ -63,13 +78,11 @@ class _ClubsPageState extends ConsumerState<ClubsPage> {
     );
   }
 
-  List<Widget> _sections(AppLocalizations l, TextTheme t, List<Club> all) {
-    if (all.isEmpty) return [Text(l.clubsEmpty, style: t.bodyLarge)];
-    final q = normalizeText(_query.trim());
-    final shown = q.isEmpty
-        ? all
-        : all.where((c) => normalizeText('${c.nombre} ${c.ciudad} ${c.pais}').contains(q)).toList();
-    if (shown.isEmpty) return [Text(l.clubsNoResults, style: t.bodyLarge)];
+  List<Widget> _sections(AppLocalizations l, TextTheme t, List<Club> shown) {
+    if (shown.isEmpty) {
+      final searching = ref.read(clubsListProvider.notifier).searching;
+      return [Text(searching ? l.clubsNoResults : l.clubsEmpty, style: t.bodyLarge)];
+    }
     final mine = shown.where((c) => c.isMember).toList();
     final others = shown.where((c) => !c.isMember).toList();
     return [

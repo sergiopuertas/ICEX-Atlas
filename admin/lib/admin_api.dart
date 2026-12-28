@@ -67,7 +67,17 @@ class AdminApi {
   );
 
   // Clubs
-  Future<List<Map<String, dynamic>>> clubs() => _list('list_clubs');
+  /// Todos los clubs: el servidor los da por páginas y el panel las recorre.
+  Future<List<Map<String, dynamic>>> clubs() async {
+    final all = <Map<String, dynamic>>[];
+    String? cursor;
+    do {
+      final page = await _json('list_clubs_page', {'p_cursor': cursor, 'p_limit': 100});
+      all.addAll((page['items'] as List).map((e) => Map<String, dynamic>.from(e as Map)));
+      cursor = page['next_cursor'] as String?;
+    } while (cursor != null);
+    return all;
+  }
 
   Future<void> upsertClub({
     required String nombre,

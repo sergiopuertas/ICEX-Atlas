@@ -10,7 +10,7 @@ import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
 import 'package:icex_atlas/core/utils/time_ago.dart';
-import 'package:icex_atlas/features/feed/application/post_interactions.dart';
+import 'package:icex_atlas/features/feed/application/post_lists.dart';
 import 'package:icex_atlas/features/feed/domain/mentions.dart';
 import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/feed/presentation/mention_field.dart';
@@ -21,46 +21,13 @@ import 'package:icex_atlas/l10n/app_localizations.dart';
 import 'package:icex_atlas/shared/widgets/avatar.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/mention_text.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'post_detail_page.g.dart';
 
 @riverpod
 Future<Post> postDetail(Ref ref, String id) => ref.watch(feedRepositoryProvider).post(id);
-
-@riverpod
-class CommentsController extends _$CommentsController {
-  @override
-  Future<List<Comment>> build(String postId) async =>
-      (await ref.watch(feedRepositoryProvider).comments(postId)).items;
-
-  /// [id] se reutiliza en reintentos (idempotente: un reintento no duplica el comentario).
-  Future<void> add(String texto, {required String id, Post? post}) async {
-    final c = await ref
-        .read(feedRepositoryProvider)
-        .addComment(id: id, postId: postId, texto: texto);
-    if (!ref.mounted) return;
-    state = AsyncData([...?state.value?.where((x) => x.id != c.id), c]);
-    // Contador +1 sobre la versión actual (antes se ponía el nº de comentarios cargados,
-    // que con paginación no es el total).
-    if (post != null) ref.read(postOverridesProvider.notifier).commentAdded(post);
-  }
-
-  /// Borra un comentario propio. Desaparece al momento; si falla, vuelve a su sitio.
-  Future<void> remove(Comment c, {Post? post}) async {
-    final before = state.value;
-    state = AsyncData([...?before?.where((x) => x.id != c.id)]);
-    try {
-      await ref.read(feedRepositoryProvider).deleteComment(c.id);
-      if (ref.mounted && post != null) {
-        ref.read(postOverridesProvider.notifier).commentRemoved(post);
-      }
-    } on Object {
-      if (ref.mounted && before != null) state = AsyncData(before);
-      rethrow;
-    }
-  }
-}
 
 /// Publicación con sus comentarios (deep link /post/:id desde notificaciones y push).
 class PostDetailPage extends ConsumerStatefulWidget {
@@ -95,6 +62,9 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     _scroll.dispose();
     super.dispose();
   }
+
+  void _loadMore() =>
+      ref.read(commentsControllerProvider(widget.postId).notifier).loadMore().ignore();
 
   Future<void> _send() async {
     final v = _text.text.trim();
@@ -151,58 +121,88 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                   ref.invalidate(commentsControllerProvider(widget.postId));
                   final _ = await ref.refresh(postDetailProvider(widget.postId).future);
                 },
-                child: ListView(
-                  controller: _scroll,
-                  padding: const EdgeInsets.only(bottom: 16),
-                  children: [
-                    if (value.tipo == PostTipo.novedadOficial)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: NewsCard(post: value),
-                      )
-                    else
-                      ConnectedPostCard(
-                        post: value,
-                        flat: true,
-                        fullText: true,
-                        onComment: _focus.requestFocus,
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                      child: Semantics(
-                        header: true,
-                        child: Text(l.commentsTitle, style: t.titleSmall),
-                      ),
-                    ),
-                    ...switch (comments) {
-                      AsyncData(:final value) when value.isEmpty => [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.chat_bubble_outline_rounded,
-                                size: 36,
-                                color: IcexColors.mutedForeground,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(l.noComments, style: t.bodyMedium, textAlign: TextAlign.center),
-                            ],
+                child: LoadMoreOnScroll(
+                  onLoadMore: _loadMore,
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverList.list(
+                        children: [
+                          if (value.tipo == PostTipo.novedadOficial)
+                            Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: NewsCard(post: value),
+                            )
+                          else
+                            ConnectedPostCard(
+                              post: value,
+                              flat: true,
+                              fullText: true,
+                              onComment: _focus.requestFocus,
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                            child: Semantics(
+                              header: true,
+                              child: Text(l.commentsTitle, style: t.titleSmall),
+                            ),
                           ),
-                        ),
-                      ],
-                      AsyncData(:final value) => [
-                        for (final c in value) _CommentTile(c, postId: widget.postId),
-                      ],
-                      AsyncError(:final error) => [
-                        ErrorView(
-                          error: error,
-                          onRetry: () => ref.invalidate(commentsControllerProvider(widget.postId)),
-                        ),
-                      ],
-                      _ => [const Padding(padding: EdgeInsets.all(24), child: LoadingView())],
-                    },
-                  ],
+                        ],
+                      ),
+                      ...switch (comments) {
+                        AsyncData(:final value) when value.items.isEmpty && !value.hasMore => [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                              child: Column(
+                                children: [
+                                  const Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    size: 36,
+                                    color: IcexColors.mutedForeground,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    l.noComments,
+                                    style: t.bodyMedium,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                        AsyncData(:final value) => [
+                          SliverList.builder(
+                            itemCount: value.items.length,
+                            itemBuilder: (_, i) => _CommentTile(
+                              value.items[i],
+                              key: ValueKey(value.items[i].id),
+                              postId: widget.postId,
+                            ),
+                          ),
+                          if (value.hasMore)
+                            SliverToBoxAdapter(child: LoadMoreFooter(onLoadMore: _loadMore)),
+                        ],
+                        AsyncError(:final error) => [
+                          SliverToBoxAdapter(
+                            child: ErrorView(
+                              error: error,
+                              onRetry: () =>
+                                  ref.invalidate(commentsControllerProvider(widget.postId)),
+                            ),
+                          ),
+                        ],
+                        _ => [
+                          const SliverToBoxAdapter(
+                            child: Padding(padding: EdgeInsets.all(24), child: LoadingView()),
+                          ),
+                        ],
+                      },
+                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -304,7 +304,7 @@ class _CommentInput extends ConsumerWidget {
 }
 
 class _CommentTile extends ConsumerWidget {
-  const _CommentTile(this.c, {required this.postId});
+  const _CommentTile(this.c, {required this.postId, super.key});
 
   final Comment c;
   final String postId;

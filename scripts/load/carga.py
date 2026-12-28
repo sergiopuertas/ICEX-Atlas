@@ -362,6 +362,7 @@ ACCIONES = [  # (peso, nombre) ≈ lo que hace una persona con la app abierta
     (30, "feed"), (12, "no_leidos"), (8, "directorio"), (8, "perfil"), (9, "recomendar"),
     (4, "seguir"), (3, "publicar"), (10, "mensaje"), (8, "conversaciones"), (5, "notificaciones"),
     (3, "latido"),
+    (5, "comentarios"),
 ]
 PESOS = [w for w, _ in ACCIONES]
 NOMBRES = [n for _, n in ACCIONES]
@@ -373,6 +374,7 @@ class VirtualUser:
         self.t, self.a, self.everyone, self.pending, self.arrivals, self.stop = t, a, everyone, pending, arrivals, stop
         self.feed_ids: list[str] = []
         self.feed_cursor: str | None = None
+        self.feed_fn = "get_feed_general"
         self.convs: list[str] = []
         self.rt: Realtime | None = None
 
@@ -411,8 +413,10 @@ class VirtualUser:
 
     async def _feed(self, first=False):
         cursor = None if first or random.random() < 0.6 or not self.feed_cursor else self.feed_cursor
-        page = await self.t.rpc(self.a, "get_feed", {"p_cursor": cursor, "p_limit": 20},
-                                op="get_feed" if cursor is None else "get_feed (página 2+)")
+        if cursor is None:  # «General» es la pestaña que se abre por defecto
+            self.feed_fn = "get_feed_general" if first or random.random() < 0.6 else "get_feed"
+        page = await self.t.rpc(self.a, self.feed_fn, {"p_cursor": cursor, "p_limit": 20},
+                                op=self.feed_fn if cursor is None else f"{self.feed_fn} (página 2+)")
         items = (page or {}).get("items") or []
         self.feed_ids = [i["id"] for i in items if i.get("id")] or self.feed_ids
         self.feed_cursor = (page or {}).get("next_cursor")
@@ -466,6 +470,11 @@ class VirtualUser:
             await self.t.rpc(self.a, "mark_read", {"p_conversation": conv, "p_message_id": items[0]["id"]})
         if self.rt:
             await self.rt.leave(f"conversation:{conv}")
+
+    async def _comentarios(self):
+        if not self.feed_ids:
+            return await self._feed()
+        await self.t.rpc(self.a, "get_comments", {"p_post": random.choice(self.feed_ids)})
 
     async def _conversaciones(self):
         page = await self.t.rpc(self.a, "list_conversations", {})
@@ -652,7 +661,7 @@ def report(target_url: str, n_accounts: int) -> str:
                     + (f"; {st.ws_drops} conexiones cortadas por el servidor" if st.ws_drops else "")]
         out.append("")
     out += ["Cómo leerlo: si falla el **tiempo real** antes que la API, el límite es de conexiones simultáneas de "
-            "Realtime (200 en el plan gratuito de Supabase, 500 en Pro). Si sube el **p95** con errores `HTTP 5xx` o "
+            "Realtime (200 en el plan gratuito de Supabase, 500 incluidas en Pro). Si sube el **p95** con errores `HTTP 5xx` o "
             "`timeout`, el límite es de CPU o del pool de conexiones de la base de datos (tamaño de instancia).", ""]
     return "\n".join(out)
 
