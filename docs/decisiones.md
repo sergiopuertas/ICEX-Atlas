@@ -362,6 +362,26 @@ Guía: `docs/beta.md`.
 - «Probar notificaciones» se quita de la app una vez confirmado que los avisos llegan. Las funciones
   `api.send_test_push` y `api.push_status` se quedan en el servidor para el diagnóstico.
 
+## D-047 · Todas las listas por lotes, para 1.000 socios
+- El servidor ya paginaba casi todo, pero la app pedía solo la primera página de chats, comentarios, avisos y
+  publicaciones de un perfil: lo demás era inalcanzable. Clubs, miembros, solicitudes y apuntados se enviaban
+  enteros (un club de 1.500 miembros, 522 KB por apertura).
+- **App:** `PagedNotifier` (una petición a la vez, sin repetidos, pausa de 5 s tras un fallo) y `LoadMoreOnScroll`.
+  Al llegar un mensaje, la lista de chats se refresca sin perder lo ya cargado.
+- **Servidor:** `list_clubs_page`, `list_club_members_page`, `list_club_requests_page` y `get_post_signups_page`, con
+  cursor opaco. Las funciones antiguas siguen, con un tope de 100, para las betas ya instaladas: se pueden quitar
+  cuando nadie use la 1.2.1. `get_comments` comprueba el permiso una vez y no por fila (de 512 a 8 ms con 2.000
+  comentarios).
+- `mention_suggestions` se llama en cada letra tras «@»: elige primero y monta solo las 8 tarjetas que salen, y mira el
+  nombre en `busqueda` sin volver a normalizarlo (entre 2 y 8 veces más rápido, con los mismos resultados).
+- `games.notify_result` avisa solo a quien está conectado (latido de menos de 90 s): antes, un mensaje de Realtime por
+  cada persona de la red, conectada o no.
+- **Medido en local** (4 núcleos, cliente y servidor en la misma máquina, así que no equivale a una instancia de
+  Supabase): 1.000 usuarios a la vez, 236 peticiones/s, p95 30 ms, 0 errores y los 1.000 con tiempo real, con los
+  límites de Realtime subidos a los de Pro. Con 6.000 socios en la base, todos los endpoints por debajo de 200 ms.
+- **Límite conocido:** el plan gratuito corta el tiempo real en 200 conexiones. Con 30.000 socios (30 veces el
+  objetivo), las sugerencias de personas pasan de 200 ms; no se optimizan hasta que haga falta.
+
 ## D-048 · Pasatiempos generados automáticamente
 - Hasta ahora los pasatiempos salían de un banco cerrado (`games.bank`): 40 crucigramas y unos 50 países que
   volvían a salir iguales al acabarse, salvo que se añadieran más con una migración. Ahora se generan solos.

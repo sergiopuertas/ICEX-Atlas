@@ -65,7 +65,9 @@ de tiempo real** (cada móvil con la app abierta usa una). Además:
 
 **Cuándo pasar a Pro (25 $/mes):** cuando la prueba de carga o la hora punta muestren que 200 conexiones de tiempo
 real se quedan cortas, cuando el consumo pase de la mitad de algún límite, cuando no podáis permitiros perder datos
-o antes de abrirla a socios. Es un clic en el panel y no hay que volver a desplegar.
+o antes de abrirla a socios. Para 1.000 personas con la app abierta a la vez hace falta Pro: incluye 500 conexiones
+de tiempo real y cada 1.000 más cuestan 10 $ al mes ([precios](https://supabase.com/pricing),
+[límites](https://supabase.com/docs/guides/realtime/limits)). Con el tope de gasto activado no pasa de 500. Es un clic en el panel y no hay que volver a desplegar.
 
 ## Dónde publicar la beta
 
@@ -226,7 +228,8 @@ Ejecuciones previstas:
 Cómo leer el informe:
 - **Aguanta hasta N usuarios**: es el último escalón con menos del 1 % de errores, p95 por debajo de 800 ms y todos
   con tiempo real.
-- Si lo primero que falla es el **tiempo real**, el límite son las conexiones simultáneas (200 gratis, 500 en Pro).
+- Si lo primero que falla es el **tiempo real**, el límite son las conexiones simultáneas (200 gratis, 500 incluidas
+  en Pro y 10 $ al mes por cada 1.000 más).
 - Si sube el **p95** y aparecen errores `HTTP 5xx` o `timeout`, el límite es la CPU o las conexiones de la base de
   datos de la instancia.
 

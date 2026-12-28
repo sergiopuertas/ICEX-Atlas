@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:icex_atlas/core/auth/session_controller.dart';
 import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/features/feed/application/feed_controller.dart';
-import 'package:icex_atlas/features/feed/domain/post.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
 import 'package:icex_atlas/features/social/application/follow_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -91,7 +90,3 @@ class ProfileController extends _$ProfileController {
       ..invalidate(suggestionsProvider);
   }
 }
-
-@riverpod
-Future<List<Post>> userPosts(Ref ref, String userId) async =>
-    (await ref.watch(feedRepositoryProvider).userPosts(userId)).items;

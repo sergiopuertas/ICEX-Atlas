@@ -5,6 +5,7 @@ import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/router/app_router.dart';
 import 'package:icex_atlas/core/share/share_links.dart';
 import 'package:icex_atlas/core/theme/icex_theme.dart';
+import 'package:icex_atlas/features/feed/application/post_lists.dart';
 import 'package:icex_atlas/features/feed/presentation/post_actions.dart';
 import 'package:icex_atlas/features/profiles/application/profile_controller.dart';
 import 'package:icex_atlas/features/profiles/domain/profile.dart';
@@ -21,6 +22,7 @@ import 'package:icex_atlas/shared/widgets/brand.dart';
 import 'package:icex_atlas/shared/widgets/common.dart';
 import 'package:icex_atlas/shared/widgets/expandable_text.dart';
 import 'package:icex_atlas/shared/widgets/follow_button.dart';
+import 'package:icex_atlas/shared/widgets/paged_list.dart';
 import 'package:icex_atlas/shared/widgets/share_link.dart';
 
 /// Perfil propio y ajeno, con la estructura de LinkedIn: portada, avatar superpuesto,
@@ -37,6 +39,8 @@ class ProfilePage extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final profile = ref.watch(profileControllerProvider(slug));
     final value = profile.value;
+    void loadMore(ProfileDetail p) =>
+        ref.read(userPostsProvider(p.card.userId).notifier).loadMore().ignore();
     return Scaffold(
       appBar: AppBar(
         title: Text(value?.card.nombre ?? ''),
@@ -92,84 +96,112 @@ class ProfilePage extends ConsumerWidget {
             ref.invalidate(userPostsProvider(value.card.userId));
             final _ = await ref.refresh(profileControllerProvider(slug).future);
           },
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              _Header(p: value, slug: slug),
-              if ((value.bio ?? '').isNotEmpty)
-                _Section(
-                  title: l.profileAbout,
-                  child: ExpandableText(value.bio!, style: t.bodyLarge, trimLines: 4),
-                ),
-              if (value.experiences.isNotEmpty || value.isSelf)
-                _Section(
-                  title: l.profileTrajectory,
-                  // En tu propio perfil la trayectoria se edita aquí mismo, como en LinkedIn.
-                  action: value.isSelf
-                      ? IconButton(
-                          key: const Key('profile-exp-add'),
-                          tooltip: l.addExperience,
-                          icon: const Icon(Icons.add),
-                          onPressed: () => _ExperienceActions(ref, slug).edit(context),
-                        )
-                      : null,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (value.experiences.isEmpty) Text(l.experienceEmpty, style: t.bodySmall),
-                      for (final (i, e) in value.experiences.indexed)
-                        ExperienceTile(
-                          e,
-                          key: ValueKey(e.id),
-                          last: i == value.experiences.length - 1,
-                          onTap: value.isSelf
-                              ? () => _ExperienceActions(ref, slug).edit(context, e)
-                              : null,
-                          trailing: value.isSelf
-                              ? Icon(
-                                  Icons.edit_outlined,
-                                  size: 20,
-                                  semanticLabel: l.editExperience,
-                                  color: IcexColors.mutedForeground,
-                                )
-                              : null,
+          child: LoadMoreOnScroll(
+            onLoadMore: () => loadMore(value),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverList.list(
+                  children: [
+                    _Header(p: value, slug: slug),
+                    if ((value.bio ?? '').isNotEmpty)
+                      _Section(
+                        title: l.profileAbout,
+                        child: ExpandableText(value.bio!, style: t.bodyLarge, trimLines: 4),
+                      ),
+                    if (value.experiences.isNotEmpty || value.isSelf)
+                      _Section(
+                        title: l.profileTrajectory,
+                        // En tu propio perfil la trayectoria se edita aquí mismo, como en LinkedIn.
+                        action: value.isSelf
+                            ? IconButton(
+                                key: const Key('profile-exp-add'),
+                                tooltip: l.addExperience,
+                                icon: const Icon(Icons.add),
+                                onPressed: () => _ExperienceActions(ref, slug).edit(context),
+                              )
+                            : null,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (value.experiences.isEmpty)
+                              Text(l.experienceEmpty, style: t.bodySmall),
+                            for (final (i, e) in value.experiences.indexed)
+                              ExperienceTile(
+                                e,
+                                key: ValueKey(e.id),
+                                last: i == value.experiences.length - 1,
+                                onTap: value.isSelf
+                                    ? () => _ExperienceActions(ref, slug).edit(context, e)
+                                    : null,
+                                trailing: value.isSelf
+                                    ? Icon(
+                                        Icons.edit_outlined,
+                                        size: 20,
+                                        semanticLabel: l.editExperience,
+                                        color: IcexColors.mutedForeground,
+                                      )
+                                    : null,
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
-                ),
-              if (!value.contacto.isEmpty || value.isSelf)
-                _Section(
-                  title: l.contactTitle,
-                  action: value.isSelf
-                      ? IconButton(
-                          key: const Key('profile-contact-edit'),
-                          tooltip: l.contactEdit,
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => context.push(Routes.editProfile),
-                        )
-                      : null,
-                  child: ContactSection(contact: value.contacto, isSelf: value.isSelf),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                child: Semantics(header: true, child: Text(l.profilePosts, style: t.titleMedium)),
-              ),
-              ref
-                  .watch(userPostsProvider(value.card.userId))
-                  .when(
-                    data: (posts) => posts.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(l.profileNoPosts, style: t.bodyMedium),
-                          )
-                        : PostList(posts: posts),
-                    error: (e, _) => ErrorView(
-                      error: e,
-                      onRetry: () => ref.invalidate(userPostsProvider(value.card.userId)),
+                      ),
+                    if (!value.contacto.isEmpty || value.isSelf)
+                      _Section(
+                        title: l.contactTitle,
+                        action: value.isSelf
+                            ? IconButton(
+                                key: const Key('profile-contact-edit'),
+                                tooltip: l.contactEdit,
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: () => context.push(Routes.editProfile),
+                              )
+                            : null,
+                        child: ContactSection(contact: value.contacto, isSelf: value.isSelf),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                      child: Semantics(
+                        header: true,
+                        child: Text(l.profilePosts, style: t.titleMedium),
+                      ),
                     ),
-                    loading: () => const PostSkeleton(),
-                  ),
-            ],
+                  ],
+                ),
+                ...switch (ref.watch(userPostsProvider(value.card.userId))) {
+                  AsyncValue(value: final posts?) when posts.items.isEmpty && !posts.hasMore => [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(l.profileNoPosts, style: t.bodyMedium),
+                      ),
+                    ),
+                  ],
+                  AsyncValue(value: final posts?) => [
+                    SliverList.builder(
+                      itemCount: posts.items.length,
+                      itemBuilder: (_, i) => Padding(
+                        key: ValueKey(posts.items[i].id),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: ConnectedPostCard(post: posts.items[i], flat: true),
+                      ),
+                    ),
+                    if (posts.hasMore)
+                      SliverToBoxAdapter(child: LoadMoreFooter(onLoadMore: () => loadMore(value))),
+                  ],
+                  AsyncValue(:final error?) => [
+                    SliverToBoxAdapter(
+                      child: ErrorView(
+                        error: error,
+                        onRetry: () => ref.invalidate(userPostsProvider(value.card.userId)),
+                      ),
+                    ),
+                  ],
+                  _ => [const SliverToBoxAdapter(child: PostSkeleton())],
+                },
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+            ),
           ),
         ),
         AsyncValue(:final error?) => ErrorView(

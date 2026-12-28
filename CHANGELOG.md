@@ -6,12 +6,22 @@ y las versiones, [Versionado Semántico](https://semver.org/lang/es/). La versi�
 
 ## [Sin publicar]
 
+### Añadido
+- Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
+
 ### Cambiado
 - **Pasatiempos automáticos:** cada día se generan tableros nuevos en el servidor, con una semana de antelación.
   Ya no hay una lista cerrada de niveles que ampliar. «¿Qué mercado es?» y Memoria pasan a usar casi todos los
   países del mundo y el Crucigrama, unas 600 palabras.
-### Añadido
-- Flujo *Vaciar beta*: inventario y vaciado de un entorno de beta para empezar otra con usuarios nuevos.
+- **Listas por lotes:** chats, comentarios, avisos, publicaciones de un perfil, clubs, miembros, solicitudes y
+  apuntados se cargan de 30 en 30 (o menos) al bajar, como ya hacían el feed y la red.
+- El resultado de un pasatiempo solo se difunde en directo a quien tiene la app abierta.
+
+### Corregido
+- Solo se podía llegar a los 30 primeros chats, los 30 comentarios más antiguos, los 30 últimos avisos y las 20
+  últimas publicaciones de un perfil.
+- Tras mucho tiempo sin abrir un chat con más de 50 mensajes nuevos, quedaba un hueco en la conversación.
+- El historial de tareas programadas de la base de datos crecía sin límite: ahora se guardan 3 días.
 
 ## [1.2.1-beta] - 2026-12-16
 

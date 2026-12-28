@@ -42,7 +42,9 @@ flowchart LR
 4. **`security definer` solo cuando es imprescindible**, siempre con `search_path = ''` (también lo comprueba un test).
    Se usa en escrituras sobre filas de otros usuarios (no leídos, notificaciones, colas) y en helpers de autorización.
 5. **La clave `service_role` nunca llega a la app.** Solo la tienen las Edge Functions y la CI.
-6. **Listas por cursor keyset** (`created_at, id` o el propio UUIDv7). Nunca `offset`.
+6. **Listas por cursor keyset** (`created_at, id` o el propio UUIDv7). Nunca `offset`. Ninguna lista devuelve
+   todo de golpe: el servidor da lotes de 30 como máximo por defecto y la app pide el siguiente al acercarse al final
+   (`PagedNotifier` y `LoadMoreOnScroll`, D-047).
 7. **Contadores desnormalizados** (seguidores, recomendaciones, comentarios, no leídos, miembros, inscritos) mantenidos por triggers.
 8. **Todo cambio de esquema es una migración** (`supabase/migrations`). La CI falla si la base de datos difiere de las migraciones.
 
@@ -78,6 +80,9 @@ una transacción. Un trigger publica en el canal privado `conversation:<id>` (au
 `get_messages(p_after = último conocido)`. `push-dispatcher` envía push a todos los destinatarios (agrupado por
 conversación); con la app en primer plano el sistema no muestra el aviso y el mensaje llega por Realtime (D-041).
 
+Tras una ausencia larga, el chat pide hasta 4 páginas de lo que falta; si hay más, salta a lo último y lo anterior se
+carga al subir.
+
 **Feed.** `get_feed(cursor)` reúne las publicaciones propias, las de quien sigo y las de mis clubs, más las novedades
 oficiales, con un *index scan* por autor (`posts_autor_created_idx`) limitado a una página por autor. Las novedades
 fijadas se devuelven aparte para el banner destacado.
@@ -93,7 +98,8 @@ con solución única; Crucigrama, Mercado y Memoria se montan con `games.palabra
 hace más tiempo que no sale. El banco antiguo (`games.ensure_day()`) es el respaldo si un generador falla.
 La app recibe `games_today()` con el contenido, nunca la solución: crucigrama y mercado se comprueban con
 SHA-256 en el dispositivo y el servidor valida el resultado en `games_submit()`, que calcula la puntuación, la racha,
-la posición entre la gente que sigues y el progreso de las misiones. La app guarda la partida a medias y los
+la posición entre la gente que sigues y el progreso de las misiones. El resultado se difunde por Realtime solo a la
+gente de tu red que tiene la app abierta. La app guarda la partida a medias y los
 resultados sin conexión en Drift y los envía al volver la red.
 
 **Avisos de interacción.** Toda interacción con un socio (seguir, comentar, recomendar, compartir, retar, superar tu
