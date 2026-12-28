@@ -2293,4 +2293,93 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get orientadorChatThinking => 'El orientador está escribiendo…';
+
+  @override
+  String get searchIntro =>
+      'Dime qué necesitas y te recomiendo publicaciones de la comunidad. Después, afina hasta dar con ello.';
+
+  @override
+  String get searchHint => 'Ej.: prácticas en México';
+
+  @override
+  String get searchHintRefine => 'Añade algo más para afinar…';
+
+  @override
+  String get searchSend => 'Buscar';
+
+  @override
+  String get searchRestart => 'Empezar de nuevo';
+
+  @override
+  String searchRemove(String criterion) {
+    return 'Quitar «$criterion»';
+  }
+
+  @override
+  String searchFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'He encontrado $count publicaciones.',
+      one: 'He encontrado 1 publicación.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchRefine => '¿Afinamos?';
+
+  @override
+  String get searchEmpty =>
+      'No hay publicaciones con todo eso. Quita algún filtro o prueba con otras palabras.';
+
+  @override
+  String get searchNotUnderstood => 'Necesito alguna pista más: un país, un sector, un tema…';
+
+  @override
+  String get searchExamples => 'Prueba con';
+
+  @override
+  String get searchExample1 => 'Ofertas en Alemania';
+
+  @override
+  String get searchExample2 => 'Eventos de energía';
+
+  @override
+  String get searchExample3 => 'Preparar la Fase II';
+
+  @override
+  String get searchExample4 => 'Distribuidores en México';
+
+  @override
+  String get searchLastDay => 'Desde ayer';
+
+  @override
+  String get searchLastWeek => 'Última semana';
+
+  @override
+  String get searchLastMonth => 'Último mes';
+
+  @override
+  String get searchLastYear => 'Último año';
+
+  @override
+  String get searchTypeGeneral => 'Publicaciones generales';
+
+  @override
+  String get searchTypeEvent => 'Eventos';
+
+  @override
+  String get searchTypeJob => 'Ofertas';
+
+  @override
+  String get searchTypeAchievement => 'Logros';
+
+  @override
+  String get searchTypeNews => 'Comunicados';
+
+  @override
+  String searchFacet(String label, int count) {
+    return '$label · $count';
+  }
 }

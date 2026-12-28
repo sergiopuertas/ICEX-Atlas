@@ -33,6 +33,8 @@ def main(argv: list[str]) -> int:
         "PRIVACY_URL": opt("PRIVACY_URL"),
         # Aviso «comunidad de demostración · perfiles ficticios» (SHOW_DEMO_BANNER=1 en la APK de la demo).
         "SHOW_DEMO_BANNER": opt("SHOW_DEMO_BANNER") == "1",
+        # Orientador con IA (guiado y chat). Sin ella, busca publicaciones del feed. Ver docs/beta.md.
+        "ORIENTADOR_IA": opt("ORIENTADOR_IA") == "true",
         "DEV_LOGIN": False,
     }
     if not env["PRIVACY_URL"]:

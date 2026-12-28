@@ -141,7 +141,8 @@ Durante la depuración:
 - **DevTools:** desde la paleta, con «Flutter: Open DevTools».
 
 Qué funciona en local y qué no:
-- El **orientador** responde con un proveedor simulado (respuestas fijas pero coherentes).
+- El **orientador** busca en las publicaciones de prueba. Con `ORIENTADOR_IA: true` en `app/env/*.json` se ve la versión
+  con IA, que en local responde con un proveedor simulado (respuestas fijas pero coherentes).
 - Las **notificaciones push** no llegan al dispositivo (no hay Firebase). El centro de notificaciones dentro de la
   app sí funciona.
 - El **mapa** usa teselas de OpenStreetMap: necesita internet.

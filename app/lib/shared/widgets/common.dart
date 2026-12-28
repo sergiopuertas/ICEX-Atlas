@@ -113,6 +113,7 @@ class ErrorView extends StatelessWidget {
     NotFoundFailure() => l.errorNotFound,
     RateLimitedFailure(:final message) => message,
     ValidationFailure(:final message) when message.isNotEmpty => message,
+    UnavailableFailure(:final message) when message.isNotEmpty => message,
     _ => l.errorGeneric,
   };
 

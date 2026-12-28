@@ -21,6 +21,7 @@ class FakeApiClient implements ApiClient {
   final Map<String, Responder> responders;
   final calls = <Call>[];
 
+  int count(String name) => calls.where((c) => c.name == name).length;
   Call last(String name) => calls.lastWhere((c) => c.name == name);
 
   Object? _respond(String name, Map<String, dynamic> params) {

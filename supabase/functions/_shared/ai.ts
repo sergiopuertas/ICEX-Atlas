@@ -3,8 +3,9 @@
 //   EMBEDDINGS_PROVIDER = mock | supabase-gte-small        (384 dimensiones)
 //   LLM_PROVIDER        = mock | openai-compatible | anthropic
 //
-// En desarrollo y tests: `mock` (determinista, sin red). En producción la elección del
-// proveedor (y su tratamiento de datos en la UE) es una PARADA HUMANA (docs/PARADAS_HUMANAS.md).
+// `mock` (plantillas deterministas, sin red) es solo para desarrollo y tests, y hay que pedirlo
+// explícitamente: sin LLM_PROVIDER el Orientador responde «no disponible», nunca plantillas que
+// parezcan IA (D-046). La elección del proveedor es una PARADA HUMANA (docs/PARADAS_HUMANAS.md).
 
 export const EMBEDDING_DIM = 384;
 
@@ -146,6 +147,33 @@ export class MockLlm implements LlmProvider {
 }
 
 // ------------------------------------------------------- proveedores reales ---
+/** Margen para los modelos que razonan: sus tokens de razonamiento también cuentan. */
+const MAX_TOKENS = 4000;
+/** Por debajo de los 30 s que espera la app. */
+const TIMEOUT_MS = 25_000;
+
+/** POST al proveedor. El error lleva el estado y el código, nunca el texto (podría citar la consulta). */
+async function postLlm(url: string, headers: Record<string, string>, body: unknown) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!r.ok) {
+    await r.body?.cancel();
+    throw new Error(`LLM HTTP ${r.status}`);
+  }
+  return await r.json();
+}
+
+/** El contenido puede ser un texto o una lista de bloques (razonamiento + texto): solo el texto. */
+export function textOf(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.filter((c) => c?.type === 'text' && typeof c.text === 'string').map((c) => c.text).join('');
+}
+
 const SYSTEM_PROMPT = `Eres el Orientador de ICEX Alumni. Das 3-4 pasos concretos, accionables y breves (máx. 30
 palabras cada uno) en español de España para becarios y alumni ICEX según su fase (Fase 0, I, II o Activo), país y
 sector. No inventes datos legales, salariales ni de visados: remite a fuentes oficiales. No menciones a personas.
@@ -195,75 +223,50 @@ export function parseDraft(text: string): OrientadorDraft {
   return { resumen: d.resumen.slice(0, 400), pasos: d.pasos.slice(0, 4).map((p: string) => p.slice(0, 300)) };
 }
 
-/** Cualquier API compatible con /v1/chat/completions (p. ej. Mistral La Plateforme, alojada en la UE). */
+/** Cualquier API compatible con /v1/chat/completions (p. ej. Mistral en su endpoint de la UE). */
 export class OpenAiCompatibleLlm implements LlmProvider {
   readonly name: string;
   constructor(private baseUrl: string, private apiKey: string, private model: string) {
     this.name = `openai-compatible:${model}`;
   }
-  async draft(input: OrientadorInput): Promise<OrientadorDraft> {
-    const r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model, temperature: 0.3, max_tokens: 600,
-        response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userPrompt(input) }],
-      }),
-      signal: AbortSignal.timeout(25_000),
+  async #complete(messages: unknown[], extra: Record<string, unknown>): Promise<string> {
+    const body = await postLlm(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, { Authorization: `Bearer ${this.apiKey}` }, {
+      model: this.model, max_tokens: MAX_TOKENS, messages, ...extra,
     });
-    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
-    const body = await r.json();
-    return parseDraft(body.choices?.[0]?.message?.content ?? '');
+    return textOf(body.choices?.[0]?.message?.content);
+  }
+  async draft(input: OrientadorInput): Promise<OrientadorDraft> {
+    return parseDraft(await this.#complete(
+      [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userPrompt(input) }],
+      { temperature: 0.3, response_format: { type: 'json_object' } },
+    ));
   }
   async chat(input: OrientadorChatInput): Promise<string> {
-    const r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model, temperature: 0.4, max_tokens: 700,
-        messages: [{ role: 'system', content: chatContext(input) }, ...chatMessages(input)],
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
-    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
-    const body = await r.json();
-    return cleanChatReply(body.choices?.[0]?.message?.content ?? '');
+    return cleanChatReply(await this.#complete(
+      [{ role: 'system', content: chatContext(input) }, ...chatMessages(input)],
+      { temperature: 0.4 },
+    ));
   }
 }
 
+/** API de Claude. Sin `temperature`: los modelos actuales la rechazan con un 400. */
 export class AnthropicLlm implements LlmProvider {
   readonly name: string;
   constructor(private apiKey: string, private model: string, private baseUrl = 'https://api.anthropic.com') {
     this.name = `anthropic:${model}`;
   }
+  async #complete(system: string, messages: unknown[]): Promise<string> {
+    const body = await postLlm(`${this.baseUrl.replace(/\/$/, '')}/v1/messages`,
+      { 'x-api-key': this.apiKey, 'anthropic-version': '2023-06-01' },
+      { model: this.model, max_tokens: MAX_TOKENS, system, messages });
+    if (body.stop_reason === 'refusal') throw new Error('LLM refusal');
+    return textOf(body.content);
+  }
   async draft(input: OrientadorInput): Promise<OrientadorDraft> {
-    const r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/v1/messages`, {
-      method: 'POST',
-      headers: { 'x-api-key': this.apiKey, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model, max_tokens: 600, temperature: 0.3, system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: userPrompt(input) }],
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
-    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
-    const body = await r.json();
-    return parseDraft(body.content?.find((c: { type: string }) => c.type === 'text')?.text ?? '');
+    return parseDraft(await this.#complete(SYSTEM_PROMPT, [{ role: 'user', content: userPrompt(input) }]));
   }
   async chat(input: OrientadorChatInput): Promise<string> {
-    const r = await fetch(`${this.baseUrl.replace(/\/$/, '')}/v1/messages`, {
-      method: 'POST',
-      headers: { 'x-api-key': this.apiKey, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model, max_tokens: 700, temperature: 0.4, system: chatContext(input),
-        messages: chatMessages(input),
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
-    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
-    const body = await r.json();
-    return cleanChatReply(body.content?.find((c: { type: string }) => c.type === 'text')?.text ?? '');
+    return cleanChatReply(await this.#complete(chatContext(input), chatMessages(input)));
   }
 }
 
@@ -271,15 +274,20 @@ export function embeddingsFromEnv(): EmbeddingsProvider {
   return (Deno.env.get('EMBEDDINGS_PROVIDER') ?? 'mock') === 'supabase-gte-small' ? new SupabaseGteSmall() : new MockEmbeddings();
 }
 
-export function llmFromEnv(): LlmProvider {
-  const p = Deno.env.get('LLM_PROVIDER') ?? 'mock';
-  if (p === 'openai-compatible') {
-    return new OpenAiCompatibleLlm(Deno.env.get('LLM_BASE_URL') ?? '', Deno.env.get('LLM_API_KEY') ?? '', Deno.env.get('LLM_MODEL') ?? '');
+/** El proveedor configurado, o null si falta la configuración (o está a medias). */
+export function llmFromEnv(env: (name: string) => string | undefined = (n) => Deno.env.get(n)): LlmProvider | null {
+  const get = (n: string) => env(n)?.trim() ?? '';
+  const [key, model, baseUrl] = [get('LLM_API_KEY'), get('LLM_MODEL'), get('LLM_BASE_URL')];
+  switch (get('LLM_PROVIDER')) {
+    case 'mock':
+      return new MockLlm();
+    case 'openai-compatible':
+      return key && model && baseUrl ? new OpenAiCompatibleLlm(baseUrl, key, model) : null;
+    case 'anthropic':
+      return key && model ? new AnthropicLlm(key, model, baseUrl || undefined) : null;
+    default:
+      return null;
   }
-  if (p === 'anthropic') {
-    return new AnthropicLlm(Deno.env.get('LLM_API_KEY') ?? '', Deno.env.get('LLM_MODEL') ?? '', Deno.env.get('LLM_BASE_URL') ?? undefined);
-  }
-  return new MockLlm();
 }
 
 export function toPgVector(v: number[]): string {

@@ -158,7 +158,9 @@ Guía completa y calendario en `docs/beta.md`. Beta inicial: **solo Android y to
    - Anthropic a través de una nube con región UE.
    Contrata y firma el DPA. Después configura `LLM_PROVIDER`, `LLM_BASE_URL` (endpoint UE), `LLM_API_KEY` y `LLM_MODEL`
    con `supabase secrets set`. Los embeddings no salen de Supabase (`EMBEDDINGS_PROVIDER=supabase-gte-small`, D-014).
-   Hasta entonces, `LLM_PROVIDER=mock` da respuestas deterministas.
+   No bloquea la beta: hasta entonces, el Orientador busca publicaciones del feed sin IA (D-049). Se enciende con
+   `ORIENTADOR_IA=true` (`mock` es solo para desarrollo y tests).
+   Pasos para la beta con Mistral: `docs/beta.md` («IA del Orientador»).
 
 ☐ **F2. Proveedor de email transaccional** [responsable técnico + DPD]
    El MVP **no envía emails propios**: el acceso es por WordPress y los avisos son push o internos. Si se activa el

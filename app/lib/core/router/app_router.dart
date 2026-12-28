@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icex_atlas/core/auth/session_controller.dart';
+import 'package:icex_atlas/core/providers.dart';
 import 'package:icex_atlas/core/share/share_links.dart';
 import 'package:icex_atlas/features/auth/presentation/login_page.dart';
 import 'package:icex_atlas/features/auth/presentation/password_auth_pages.dart';
@@ -25,6 +26,7 @@ import 'package:icex_atlas/features/messaging/presentation/conversations_page.da
 import 'package:icex_atlas/features/notifications/presentation/notifications_page.dart';
 import 'package:icex_atlas/features/orientador/presentation/orientador_chat_page.dart';
 import 'package:icex_atlas/features/orientador/presentation/orientador_page.dart';
+import 'package:icex_atlas/features/orientador/presentation/post_search_page.dart';
 import 'package:icex_atlas/features/profiles/presentation/edit_profile_page.dart';
 import 'package:icex_atlas/features/profiles/presentation/follows_page.dart';
 import 'package:icex_atlas/features/profiles/presentation/profile_page.dart';
@@ -152,7 +154,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: Routes.messages, builder: (_, _) => const ConversationsPage())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.orientador, builder: (_, _) => const OrientadorPage())],
+            routes: [
+              GoRoute(
+                path: Routes.orientador,
+                builder: (_, _) => ref.read(appEnvProvider).orientadorIa
+                    ? const OrientadorPage()
+                    : const PostSearchPage(),
+              ),
+            ],
           ),
         ],
       ),
